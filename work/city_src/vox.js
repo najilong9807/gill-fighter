@@ -38,6 +38,15 @@ VModel.prototype.hd=function(){var m=this,W=m.W,D=m.D,H=m.H,W2=W*2,D2=D*2,H2=H*2
     else if(t==='hip'){var X0=2*q[1]-2,Y0=2*q[2]-2,X1=2*q[3]+3,Y1=2*q[4]+3,Z4=2*q[5],H4=2*q[6],hc=m.c(q[7]),hd2=m.c(q[8]||vxHex(q[7],.86)),mx=(X0+X1)/2,my=(Y0+Y1)/2,hx=(X1-X0)/2+.5,hy=(Y1-Y0)/2+.5;
       for(var z4=0;z4<=H4;z4++){var f=Math.sqrt(Math.max(0,1-Math.pow(z4/(H4+.6),2))),ax=hx*f,ay=hy*f;if(ax<.5)break;
         for(var y4=Math.floor(my-ay);y4<=Math.ceil(my+ay);y4++)for(var x4=Math.floor(mx-ax);x4<=Math.ceil(mx+ax);x4++){var ux=Math.abs(x4+.5-mx-.5)/ax,uy=Math.abs(y4+.5-my-.5)/ay;if(Math.pow(ux,4)+Math.pow(uy,4)<=1)sn(x4,y4,Z4+z4,hc,Math.pow(ux,3)*(x4>=mx?1:-1),Math.pow(uy,3)*(y4>=my?1:-1),z4/(H4+.6)*1.6+.2)}}}});
+  if(m.hi)m.hi.forEach(function(q){if(q[0]!=='barrel')return;var X0=2*q[1]-1,Y0=2*q[2]-1,X1=2*q[3]+2,Y1=2*q[4]+2,Z0=2*q[5],bc=m.c(q[6]),alongX=(X1-X0)>=(Y1-Y0),ry=(alongX?(Y1-Y0):(X1-X0))/2+.5,mid=alongX?(Y0+Y1)/2:(X0+X1)/2;
+    for(var u=(alongX?X0:Y0);u<=(alongX?X1:Y1);u++)for(var w=Math.floor(mid-ry);w<=Math.ceil(mid+ry);w++){var dw=w+.5-mid-.5,hh=ry*ry-dw*dw;if(hh<0)continue;var H=Math.sqrt(hh)*.75;for(var zz=0;zz<=H;zz++){var X=alongX?u:w,Y=alongX?w:u;sn(X,Y,Z0+zz,bc,alongX?0:dw,alongX?dw:0,H*.9+.2)}}});
+  if(m.fish)m.fish.forEach(function(f){var CX=2*f[0]+.5,CY=2*f[1]+.5,L=f[3],Lb=L*.82,Rb=L*.5,Lt=L*.7,fc=m.c(f[4]),fc2=m.c(f[5]),eye=m.c('#22304d'),dir=f[6],ax,ay,az,Zc;
+    if(dir===1){ax=0;ay=0;az=1;Zc=2*f[2]+Lt+Lb}else{var ang=[0,0,Math.PI/2,-Math.PI/2][dir]||0;ax=Math.cos(ang)*.87;ay=Math.sin(ang)*.87;az=-.5;Zc=2*f[2]+Lb*.5+Rb*.6+1}
+    var sx=-ay,sy=ax,sz2=0,sl=Math.hypot(sx,sy)||1;sx/=sl;sy/=sl;if(dir===1){sx=1;sy=0}var ux=ay*sz2-az*sy,uy=az*sx-ax*sz2,uz=ax*sy-ay*sx,B=Math.ceil(Lb+Lt+Rb+2);
+    for(var z=Math.max(0,Math.floor(Zc-B));z<=Zc+B;z++)for(var y=Math.floor(CY-B);y<=CY+B;y++)for(var x=Math.floor(CX-B);x<=CX+B;x++){var dx=x+.5-CX,dy=y+.5-CY,dz=z+.5-Zc,u=dx*ax+dy*ay+dz*az,ws=dx*sx+dy*sy,wu=dx*ux+dy*uy+dz*uz;
+      var e=(u*u)/(Lb*Lb)+(ws*ws)/(Rb*Rb*.42)+(wu*wu)/(Rb*Rb);if(e<=1){var isEye=u>Lb*.45&&u<Lb*.75&&Math.abs(ws)>Rb*.38&&wu>Rb*.05&&wu<Rb*.5;sn(x,y,z,isEye?eye:fc,ws*2.2*sx+wu*ux,ws*2.2*sy+wu*uy,ws*2.2*0+wu*uz+.2);continue}
+      if(u<-Lb+1.5&&u>-Lb-Lt){var tt=(-u-(Lb-1.5))/Lt;if(Math.abs(ws)<=1.2&&Math.abs(wu)<=Rb*(.3+1.15*tt)&&!(tt>.75&&Math.abs(wu)<Rb*(tt-.75)*1.6))sn(x,y,z,fc2,ux*wu+sx*ws,uy*wu+sy*ws,uz*wu+.3);continue}
+      if(u>-Lb*.3&&u<Lb*.25&&wu>Rb*.7&&wu<Rb*1.45&&Math.abs(ws)<=.7)sn(x,y,z,fc2,ux,uy,uz)}});
   var FR=m.c('#fbf6ec'),SILL=m.c('#e6dccb'),DF=m.c('#6b3f22'),KNOB=m.c('#ffd166'),GLH={},MORT={},ROOFD={},SHUT=m.c(m.shutter||'#5c8fe6'),HOOD=m.c(m.doorHood||'#e8606f'),POT=m.c('#b8643a'),LEAF=m.c('#5fbf4a'),LEAF2=m.c('#8fe07a'),PLANT={};
   function isWD(v){return role(v,'win')||role(v,'door')||role(v,'glass')}
   for(z=0;z<H;z++)for(y=0;y<D;y++)for(x=0;x<W;x++){var v=o(x,y,z),w=role(v,'win'),d=role(v,'door');if(!w&&!d)continue;
@@ -72,10 +81,10 @@ VModel.prototype.hd=function(){var m=this,W=m.W,D=m.D,H=m.H,W2=W*2,D2=D*2,H2=H*2
 VModel.prototype.done=function(){var m=this,hz=0,W=m.W,D=m.D,H=m.H,V=m.V,NN=m.NRM;m.TOP=[];m.SIDE=[];if(!m.res)m.res=10;var g0=Math.max(1,Math.round(m.res/5));
   var RGB=m.P.map(function(c){if(!c)return null;var n=parseInt(c.slice(1),16);return [n>>16,n>>8&255,n&255,(VXROLE.glass[c]||VXROLE.win[c])?1:0]});
   function at(x,y,z){return (x<0||y<0||z<0||x>=W||y>=D||z>=H)?0:V[(z*D+y)*W+x]}
-  function put(d,o,c,k){d[o]=Math.min(255,c[0]*k);d[o+1]=Math.min(255,c[1]*k);d[o+2]=Math.min(255,c[2]*k);d[o+3]=255}
+  function put(d,o,c,k,sp){var w=k>.8?[1.04,1.0,.94]:k<.64?[.93,.97,1.07]:[1,1,1];sp=sp||0;d[o]=Math.min(255,c[0]*k*w[0]+sp);d[o+1]=Math.min(255,c[1]*k*w[1]+sp);d[o+2]=Math.min(255,c[2]*k*w[2]+sp);d[o+3]=255}
   for(var z=0;z<H;z++){var any=false,ti=null,si=null;
     for(var y=0;y<D;y++)for(var x=0;x<W;x++){var v=V[(z*D+y)*W+x];if(!v)continue;if(!any){any=true;ti=new ImageData(W,D);si=new ImageData(W,D)}
-      var c=RGB[v],idx=(z*D+y)*W+x,nr=NN&&NN[idx];if(nr){var lb=.5+.55*Math.max(0,nr[0]*.34+nr[1]*.62+nr[2]*.71)+.08*Math.max(0,nr[2]);var o0=(y*W+x)*4;put(ti.data,o0,c,lb);put(si.data,o0,c,lb*.93);continue}
+      var c=RGB[v],idx=(z*D+y)*W+x,nr=NN&&NN[idx];if(nr){var nl=nr[0]*.34+nr[1]*.62+nr[2]*.71,lb=.5+.55*Math.max(0,nl)+.08*Math.max(0,nr[2]),hv=nr[0]*.2+nr[1]*.36+nr[2]*.91,sp=Math.pow(Math.max(0,hv),28)*90;var o0=(y*W+x)*4;put(ti.data,o0,c,lb,sp);put(si.data,o0,c,lb*.93,sp*.7);continue}
       var h=((x*73856093)^(y*19349663)^(z*83492791))>>>0,j=c[3]?1:1+((h%1000)/1000-.5)*.07;
       var sb=0,e=0;if(!at(x,y+1,z)){sb=.9;e++}if(!at(x+1,y,z)){sb=Math.max(sb,.74);e++}if(!at(x-1,y,z)){sb=Math.max(sb,.6);e++}if(!at(x,y-1,z)){sb=Math.max(sb,.56);e++}if(!e)sb=.66;
       if(z<g0)sb*=.86;var tb;if(at(x,y,z+1))tb=sb;else{var ao=0;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)if((dx||dy)&&at(x+dx,y+dy,z+1))ao++;tb=(e?1.06:1)*(1-.045*ao)}
@@ -102,11 +111,12 @@ function vxTier(k,L){L=Math.max(1,L|0);if(k.charAt(0)==='z')return Math.min(5,L)
 function vxModel(k,L){var t=vxTier(k,L),key=k+'|'+t;if(VXC[key])return VXC[key];var f=VXM[k]||(k.charAt(0)==='z'&&VXM['z'+k.charAt(1)]);if(!f)return null;
   var s=sz(k),m=null;try{m=f(t,s,k);if(m){if(m.hd&&!m.noHD)m.hd();m.done()}}catch(e){try{console.error('vox',k,e)}catch(x){}m=null}VXC[key]=m;return m}
 /* 구운 그림 */
-var VX_SM=false,VX_T=TW/Math.SQRT2,VX_U=6.788,VX_K=TH/TW,VX_DZ=.9,VXB={},VXBN=0,vxBudget=0;
+var VX_OUT=true,VX_SM=false,VX_T=TW/Math.SQRT2,VX_U=6.788,VX_K=TH/TW,VX_DZ=.9,VXB={},VXBN=0,vxBudget=0;
 function vxZB(z){return Math.pow(2,Math.round(Math.log(z*DPR)/Math.LN2*3)/3)} /* 확대 단계(1/3 옥타브) */
 function vxBake(m,ai,zb){var NT=VX_N;if(NT)m.night();var TOPS=NT?m.TOPN:m.TOP,SIDES=NT?m.SIDEN:m.SIDE;var S=Math.min(m.u*zb,9),a=Math.PI/4+ai*Math.PI/60,dz=S*VX_DZ*VX_K*2/1.155,R=Math.ceil(Math.hypot(m.W,m.D)/2*S)+2,hh=Math.ceil(m.hz*dz)+3,c=document.createElement('canvas');
   c.width=R*2;c.height=Math.ceil(R*2*VX_K)+hh;var g=c.getContext('2d');g.imageSmoothingEnabled=VX_SM;g.imageSmoothingQuality='high';var reps=Math.max(1,Math.ceil(dz)),cx=R,cy=hh+R*VX_K;
   for(var z=0;z<m.hz;z++){if(!TOPS[z])continue;for(var q=0;q<reps;q++){var oy=z*dz+q*dz/reps;g.setTransform(1,0,0,1,0,0);g.translate(cx,cy-oy);g.scale(1,VX_K);g.rotate(a);g.drawImage(q===reps-1?TOPS[z]:SIDES[z],-m.W/2*S,-m.D/2*S,m.W*S,m.D*S)}}
+  if(VX_OUT&&S>=2){var o=document.createElement('canvas');o.width=c.width;o.height=c.height;var og=o.getContext('2d');[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){og.drawImage(c,d[0],d[1])});og.globalCompositeOperation='source-in';og.fillStyle=NT?'rgba(10,14,40,.6)':'rgba(40,36,70,.42)';og.fillRect(0,0,o.width,o.height);og.globalCompositeOperation='source-over';og.drawImage(c,0,0);o.ox=cx;o.oy=cy;o.sc=S/(m.u*zb);o.hpx=m.hz*dz;return o}
   c.ox=cx;c.oy=cy;c.sc=S/(m.u*zb);c.hpx=m.hz*dz;return c}
 /* 돌리는 중(마지막 각도 바뀜 0.3초 안)에는 절반 해상도로 빨리 구움 → 멈추면 제 해상도로 조금씩 다시 */
 var VX_LR=null,VX_FAST=0;
@@ -121,7 +131,8 @@ function vxTrim(){VXB={};VXBN=0}
 var VX_ON=true;
 /* art · drawArt · thumb 바꿔 끼우기 — cityart.js(그림 파일) · ux.js 가 이 파일보다 뒤에 붙으니, 다 읽힌 뒤 가장 바깥에서 감쌈 */
 function vxHook(){
-var _artVX=art;art=function(k,L,bp){if(VX_ON&&!bp&&(VXM[k]||(k&&k.charAt(0)==='z'&&VXM['z'+k.charAt(1)]))){var ck=k+'|'+vxTier(k,L);if(!(ck in VXC)&&vxMB<=0)return {vox:1,pending:1,ok:true,top:GY-40}; /* 처음 들어올 때 모형 만들기를 한 화면 12ms 로 나눔(멈칫 없이 하나씩 나타남) */var t0=performance.now(),m=vxModel(k,L);vxMB-=performance.now()-t0;if(m){var s=sz(k);return {vox:1,k:k,L:L,m:m,key:k+'|'+vxTier(k,L),ok:true,top:GY-(m.hz*m.u*VX_DZ*VX_K*2/1.155+4)}}}
+var _artVX=art;art=function(k,L,bp){if(VX_ON&&!bp&&k&&k.charAt(0)==='z'&&k.length===3&&VXBID!=null){var d=(+k.charAt(2)||0)+3*(((VXBID*2654435761)>>>0)%2);k=k.slice(0,2)+d} /* 집 · 가게 · 공방 6모양: 저장된 0~2 + 건물 번호로 둘 중 하나 */
+  if(VX_ON&&!bp&&(VXM[k]||(k&&k.charAt(0)==='z'&&VXM['z'+k.charAt(1)]))){var ck=k+'|'+vxTier(k,L);if(!(ck in VXC)&&vxMB<=0)return {vox:1,pending:1,ok:true,top:GY-40}; /* 처음 들어올 때 모형 만들기를 한 화면 12ms 로 나눔(멈칫 없이 하나씩 나타남) */var t0=performance.now(),m=vxModel(k,L);vxMB-=performance.now()-t0;if(m){var s=sz(k);return {vox:1,k:k,L:L,m:m,key:k+'|'+vxTier(k,L),ok:true,top:GY-(m.hz*m.u*VX_DZ*VX_K*2/1.155+4)}}}
   if(VX_ON&&bp){var a=art(k,L,false);if(a&&a.vox){return {vox:1,bp:1,k:k,L:L,m:a.m,key:a.key,ok:true,top:a.top}}}return _artVX.apply(this,arguments)};
 var _drawArtVX=drawArt;drawArt=function(a,c,alpha,clipY,sy){if(!a||!a.vox)return _drawArtVX.apply(this,arguments);if(a.pending)return;
   var zb=vxZB(cam.z),sp=vxSprite(a.m,a.key,zb);if(!sp)return;var f=cam.z*DPR/(sp.zb*sp.sc),w=sp.width*f/DPR,h=sp.height*f/DPR;
@@ -138,7 +149,7 @@ var RPI=null,RPP=null,RPK='';function roadPat(){try{if(!RPI){RPI=document.create
 /* 바위 · 덤불도 블록으로(땅 그림 drawTer) */
 var _terVX=drawTer;drawTer=function(p,v,seed,t){if(!VX_ON||(v!==1&&v!==2))return _terVX.apply(this,arguments);if(cam.z<.2)return;var k=(v===1?'t_rock':'t_bush')+(Math.abs(seed|0)%3);if(!((k+'|1') in VXC)&&vxMB<=0)return;var t0=performance.now(),m=vxModel(k,1);vxMB-=performance.now()-t0;if(!m)return _terVX.apply(this,arguments);drawArt({vox:1,k:k,m:m,key:k+'|1',ok:true},p)};
 /* 한 화면마다 굽는 시간 8ms */
-var vxMB=12;var _frVX=drawWorld;drawWorld=function(){vxBudget=8;vxMB=12;VX_NK=vxNightK();VX_N=VX_NK>.5;var rr=cam.r||0;if(VX_LR!==null&&rr!==VX_LR)VX_FAST=performance.now()+300;VX_LR=rr;return _frVX.apply(this,arguments)};
+var vxMB=12;var _frVX=drawWorld;drawWorld=function(){vxBudget=8;vxMB=12;VX_NK=vxNightK();VX_N=VX_NK>.5;var rr=cam.r||0;if(VX_LR!==null&&rr!==VX_LR)VX_FAST=performance.now()+300;VX_LR=rr;var r=_frVX.apply(this,arguments);VXBID=null;return r};
 
 /* ---------- 화면 돌리기 단추 · 부드럽게 돌기 ---------- */
 var ROTGO=null;

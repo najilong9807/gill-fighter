@@ -15,7 +15,7 @@ function vxShade(hex,k){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&2
 function vxHex(hex,k){var n=parseInt(hex.slice(1),16),r=Math.min(255,Math.round((n>>16)*k)),g=Math.min(255,Math.round((n>>8&255)*k)),b=Math.min(255,Math.round((n&255)*k));return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
 function vxMix(a,b,t){var x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),f=function(s){return Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t)};return '#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)}
 /* 색의 쓰임(voxart.js 가 채움): win 창 · door 문 · brick 벽돌 · roof 지붕 · glass 유리 */
-var VXROLE={win:{},door:{},brick:{},roof:{},glass:{}};
+var VXROLE={win:{},door:{},brick:{},roof:{},glass:{},smooth:{}};
 /* ---- 디테일 단계(늑구 '살짝 밋밋해 · 창문도 좀 있고 실제 느낌'): 블록을 2배로 잘게 나누고
    창 → 흰 창틀 + 창턱(밖으로 한 칸) + 유리 윗줄 반사 · 문 → 짙은 문틀 + 금색 손잡이 · 벽돌 → 줄눈 · 지붕 → 기와 줄 ---- */
 VModel.prototype.hd=function(){var m=this,W=m.W,D=m.D,H=m.H,W2=W*2,D2=D*2,H2=H*2,V2=new Uint8Array(W2*D2*H2),R=VXROLE,P=m.P,x,y,z,a,b;
@@ -24,7 +24,7 @@ VModel.prototype.hd=function(){var m=this,W=m.W,D=m.D,H=m.H,W2=W*2,D2=D*2,H2=H*2
   function s2(x,y,z,c){if(x<0||y<0||z<0||x>=W2||y>=D2||z>=H2)return;V2[(z*D2+y)*W2+x]=c}
   function role(v,r){return v&&R[r][P[v]]}
   for(z=0;z<H;z++)for(y=0;y<D;y++)for(x=0;x<W;x++){var v=o(x,y,z);if(!v)continue;for(var k=0;k<8;k++)s2(2*x+(k&1),2*y+(k>>1&1),2*z+(k>>2),v)}
-  var FR=m.c('#fbf6ec'),SILL=m.c('#e6dccb'),DF=m.c('#6b3f22'),KNOB=m.c('#ffd166'),GLH={},MORT={},ROOFD={};
+  var FR=m.c('#fbf6ec'),SILL=m.c('#e6dccb'),DF=m.c('#6b3f22'),KNOB=m.c('#ffd166'),GLH={},MORT={},ROOFD={},SHUT=m.c(m.shutter||'#5c8fe6'),HOOD=m.c(m.doorHood||'#e8606f'),POT=m.c('#b8643a'),LEAF=m.c('#5fbf4a'),LEAF2=m.c('#8fe07a'),PLANT={};
   function isWD(v){return role(v,'win')||role(v,'door')||role(v,'glass')}
   for(z=0;z<H;z++)for(y=0;y<D;y++)for(x=0;x<W;x++){var v=o(x,y,z),w=role(v,'win'),d=role(v,'door');if(!w&&!d)continue;
     var N=[[1,0],[-1,0],[0,1],[0,-1]],n=null;for(var q=0;q<4;q++)if(!o(x+N[q][0],y+N[q][1],z)){n=N[q];break}if(!n)continue;
@@ -32,8 +32,15 @@ VModel.prototype.hd=function(){var m=this,W=m.W,D=m.D,H=m.H,W2=W*2,D2=D*2,H2=H*2
     for(a=-1;a<=2;a++)for(b=-1;b<=2;b++){var X=ox!=null?ox:2*x+a,Y=oy!=null?oy:2*y+a,Z=2*z+b,cur=g2(X,Y,Z);
       if(a>=0&&a<=1&&b>=0&&b<=1){if(w&&b===1){var gc=P[v],key=gc;if(!GLH[key])GLH[key]=m.c(vxMix(gc,'#ffffff',.45));s2(X,Y,Z,GLH[key])}continue}
       if(!cur||isWD(cur))continue;if(d&&b<0)continue;s2(X,Y,Z,w?FR:DF)}
+    if(w&&m.shutter&&!isWD(o(x,y,z-1))){for(b=0;b<=1+(isWD(o(x,y,z+1))?2:0);b++)[-2,3].forEach(function(aa){var Xs=ox!=null?ox:2*x+aa,Ys=oy!=null?oy:2*y+aa,cs=g2(Xs,Ys,2*z+b);if(cs&&!isWD(cs)&&cs!==FR)s2(Xs,Ys,2*z+b,SHUT)})}
+    if(d&&m.doorHood&&!isWD(o(x,y,z+1))){for(a=-1;a<=2;a++){var Xh=ox!=null?ox+n[0]:2*x+a,Yh=oy!=null?oy+n[1]:2*y+a;if(!g2(Xh,Yh,2*z+2))s2(Xh,Yh,2*z+2,HOOD);var Xh2=ox!=null?ox+2*n[0]:2*x+a,Yh2=oy!=null?oy+2*n[1]:2*y+a;if(!g2(Xh2,Yh2,2*z+2))s2(Xh2,Yh2,2*z+2,HOOD)}}
+    if(d&&!isWD(o(x,y,z-1))&&!PLANT[x+','+y]){PLANT[x+','+y]=1;var t2=n[0]?[0,1]:[1,0],side=2;var Xp=(ox!=null?ox+n[0]:2*x)+t2[0]*(-side),Yp=(oy!=null?oy+n[1]:2*y)+t2[1]*(-side),zp=2*z;if(!g2(Xp,Yp,zp)&&g2(Xp,Yp,zp-1)){s2(Xp,Yp,zp,POT);s2(Xp,Yp,zp+1,LEAF);s2(Xp,Yp,zp+2,LEAF2)}}
     if(w&&!isWD(o(x,y,z-1))){for(a=-1;a<=2;a++){var X2=ox!=null?ox+n[0]:2*x+a,Y2=oy!=null?oy+n[1]:2*y+a;if(!g2(X2,Y2,2*z-1))s2(X2,Y2,2*z-1,SILL)}}
     if(d&&isWD(o(x,y,z+1))&&!isWD(o(x,y,z-1))){var Xk=ox!=null?ox+n[0]:2*x+1,Yk=oy!=null?oy+n[1]:2*y+1;if(!g2(Xk,Yk,2*z+1))s2(Xk,Yk,2*z+1,KNOB)}}
+  /* 지붕 계단 다듬기: 원래 블록이 지붕이고, 같은 높이 바깥이 비었고, 바로 위 안쪽에 지붕이 이어지면 → 2배 블록의 윗층 바깥 줄을 비움(계단이 반 칸씩) */
+  for(z=0;z<H;z++)for(y=0;y<D;y++)for(x=0;x<W;x++){var rv=o(x,y,z);if(!rv||!(R.roof[P[rv]]||R.smooth[P[rv]]))continue;if(o(x,y,z+1))continue;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d2){if(o(x+d2[0],y+d2[1],z))return;if(!o(x-d2[0],y-d2[1],z+1))return;
+      for(var q2=0;q2<2;q2++){var X=d2[0]?(d2[0]>0?2*x+1:2*x):2*x+q2,Y=d2[1]?(d2[1]>0?2*y+1:2*y):2*y+q2;s2(X,Y,2*z+1,0)}})}
   /* 벽돌 줄눈 · 지붕 기와 줄 */
   for(z=0;z<H2;z++)for(y=0;y<D2;y++)for(x=0;x<W2;x++){var u=V2[(z*D2+y)*W2+x];if(!u)continue;var c=P[u];
     if(R.brick[c]){if(z%3===2||((x+y+(Math.floor(z/3)%2)*3)%6===0)){if(!MORT[c])MORT[c]=m.c(vxMix(c,'#f3e6d6',.45));V2[(z*D2+y)*W2+x]=MORT[c]}}
@@ -45,7 +52,7 @@ VModel.prototype.hd=function(){var m=this,W=m.W,D=m.D,H=m.H,W2=W*2,D2=D*2,H2=H*2
     if(z===4&&g2(x,y,3)){if(!PL[c2])PL[c2]=m.c(vxHex(c2,.8));V2[(z*D2+y)*W2+x]=PL[c2];continue}
     var up=g2(x,y,z+1);if(z>6&&(!up||R.roof[P[up]])&&g2(x,y,z-1)&&g2(x,y,z-2)){if(!CO[c2])CO[c2]=m.c(vxMix(c2,'#ffffff',.35));V2[(z*D2+y)*W2+x]=CO[c2]}}
   if(m.flowers)for(z=0;z<H2;z++)for(y=0;y<D2;y++)for(x=0;x<W2;x++){if(V2[(z*D2+y)*W2+x]!==SL||((x*7+y*13+z)%5))continue;if(!g2(x,y,z+1))s2(x,y,z+1,FLW[(x+y+z)%3])}
-  m.V=V2;m.W=W2;m.D=D2;m.H=H2;m.res=(m.res||10)*2;return m};
+  m.V=V2;m.W=W2;m.D=D2;m.H=H2;m.res=(m.res||10)*2;if(m.post2)try{m.post2(m)}catch(e){}return m};
 /* ---- 빛: 해는 마을에 붙어 있음(+y 쪽이 가장 밝고, +x 중간, 반대쪽 어두움) → 돌리면 밝은 벽 · 어두운 벽이 바뀜
    + 바닥 가까이 · 위가 막힌 곳 그늘 + 윗면 모서리 살짝 밝게 + 블록마다 아주 조금 다른 색(덜 밋밋하게) ---- */
 VModel.prototype.done=function(){var m=this,hz=0,W=m.W,D=m.D,H=m.H,V=m.V;m.TOP=[];m.SIDE=[];if(!m.res)m.res=10;var g0=Math.max(1,Math.round(m.res/5));

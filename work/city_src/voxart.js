@@ -31,7 +31,7 @@ function roofCross(m,cx,cy,z,col){for(var k=-2;k<=2;k++){m.set(cx+k,cy,z,col);m.
 function star5(m,cx,cy,z,col){[[0,-2],[0,-1],[-2,0],[-1,0],[0,0],[1,0],[2,0],[0,1],[-1,2],[1,2],[1,1],[-1,1]].forEach(function(p){m.set(cx+p[0],cy+p[1],z,col)})}
 var V=VXM;
 /* 색의 쓰임 → vox.js 디테일 단계(창틀 · 문틀 · 줄눈 · 기와) */
-[C.win,C.winD,C.winB].forEach(function(c){VXROLE.win[c]=1});[C.glass,'#9fe6ff',C.ice].forEach(function(c){VXROLE.glass[c]=1});[C.door].forEach(function(c){VXROLE.door[c]=1});
+[C.win,C.winD,C.winB].forEach(function(c){VXROLE.win[c]=1});[C.gold,C.goldD,C.shell,C.roofO,C.orange,C.roofG,'#3e8f50'].forEach(function(c){VXROLE.smooth[c]=1});[C.glass,'#9fe6ff',C.ice].forEach(function(c){VXROLE.glass[c]=1});[C.door].forEach(function(c){VXROLE.door[c]=1});
 [C.brick,C.brickD,C.fireR,C.fireD].forEach(function(c){VXROLE.brick[c]=1});[C.roofR,C.roofO,C.roofB,C.roofG,C.roofP,C.navyD,C.lavD,C.sirB].forEach(function(c){VXROLE.roof[c]=1});
 
 /* ---------- 🏛 산호궁 (3칸, 6단계): 조개 오두막 → 분홍 궁 → 금빛 조개 돔 · 탑 4개 → 용궁 ---------- */
@@ -39,7 +39,7 @@ V.hall=function(t){var m=M(3,48);slab(m,C.cream,C.creamD);var W=m.W,cx=W/2-.5,cy
   var h=[0,7,10,13,15,17,19][t],w=[0,7,9,10,11,11,12][t];
   for(var k=0;k<3;k++)m.box(cx-4+k,W-4+k,2-k+0,cx+5-k,W-4+k,2,C.shell);
   block(m,R(cx-w),R(cy-w+1),R(cx+w),R(cy+w-2),2,h,t>=4?C.pink:C.pinkD);wins(m,R(cx-w),R(cy-w+1),R(cx+w),R(cy+w-2),5,C.win,3,2);if(t>=3)wins(m,R(cx-w),R(cy-w+1),R(cx+w),R(cy+w-2),10,C.win,3,2);
-  for(var z=2;z<=8;z++)for(var x=R(cx-2);x<=R(cx+2);x++)if(Math.abs(x-cx)+Math.max(0,z-6)<=2.6)m.set(x,R(cy+w-2),z,C.door);
+  block(m,R(cx)-1,R(cy+w-2),R(cx)+1,R(cy+w-2),2,6,C.door);for(var k3=-2;k3<=2;k3++)m.set(R(cx)+k3,R(cy+w-2),7+(Math.abs(k3)<2?1:0),C.shell);m.set(R(cx)-2,R(cy+w-2),6,C.shell);m.set(R(cx)+2,R(cy+w-2),6,C.shell);
   if(t>=2){var tw=[[R(cx-w),R(cy-w+1)],[R(cx+w)-2,R(cy-w+1)],[R(cx-w),R(cy+w-2)-2],[R(cx+w)-2,R(cy+w-2)-2]],th=h+3+t;
     tw.forEach(function(p,i){if(t<4&&i>1)return;block(m,p[0],p[1],p[0]+2,p[1]+2,2,th,C.pinkD);m.box(p[0],p[1],th+1,p[0]+2,p[1]+2,th+1,C.gold);m.set(p[0]+1,p[1]+1,th+2,C.gold);m.set(p[0]+1,p[1]+1,th+3,C.goldD)})}
   var dr=[0,5,6,8,9,10,11][t];dome(m,cx,cy-1,h+1,dr,t>=3?C.gold:C.coral,t>=3?C.goldD:C.pinkD,t>=5?12:8);m.set(R(cx),R(cy-1),h+dr+2,C.crL);m.set(R(cx),R(cy-1),h+dr+3,t>=6?C.cr:C.crL);
@@ -77,10 +77,10 @@ V.factory=function(t){var m=M(2,40);slab(m,C.grey,C.greyD);block(m,2,3,17,16,2,9
 V.sew=function(t){var m=M(2,36);slab(m,C.sand,C.sand2);block(m,3,3,16,15,2,9+t,C.lav);wins(m,3,3,16,15,6,C.win,3,1);door(m,8,15,2,3,5,C.door);gable(m,3,3,16,15,10+t,C.roofP,C.lavD);
   cyl(m,14.5,6.5,10+t,16+t,1.5,C.pink,C.white,2);m.box(4,17,2,4,17,6,C.woodD);m.box(11,17,2,11,17,6,C.woodD);m.box(4,17,6,11,17,6,C.woodD);m.box(5,17,3,6,17,5,C.sky);m.box(8,17,3,9,17,5,C.pink);return m};
 /* ---------- 📦 조개 창고 (2칸): 커다란 조개 지붕 창고 + 상자 더미 ---------- */
-V.store=function(t){var m=M(2,32);slab(m,C.stone,C.stone2);block(m,3,4,16,15,2,8+t,C.wood);for(var x=3;x<=16;x+=3)m.box(x,15,2,x,15,8+t,C.woodD);door(m,7,15,2,5,5,C.woodD);
+V.store=function(t){var m=M(2,32);slab(m,C.stone,C.stone2);block(m,3,4,16,15,2,8+t,C.wood);for(var x=3;x<=16;x+=3)m.box(x,15,2,x,15,8+t,C.woodD);door(m,7,15,2,5,5,C.woodD);wins(m,3,4,16,15,5,C.win,4,1);
   dome(m,9.5,9.5,9+t,7,C.shell,C.pink,10);[[2,17,0],[5,17,0],[16,17,0],[15,17,3]].forEach(function(p){m.box(p[0],p[1],2+p[2],p[0]+2,p[1]+1,4+p[2],C.wood);m.set(p[0]+1,p[1]+1,3+p[2],C.woodD)});return m};
 /* ---------- 🐢 거북 배달소 (2칸): 거북 등껍질 지붕 + 짐 ---------- */
-V.turtle=function(t){var m=M(2,30);slab(m,C.sand,C.sand2);block(m,4,4,15,15,2,6+t,C.creamD);door(m,8,15,2,3,4,C.door);
+V.turtle=function(t){var m=M(2,30);slab(m,C.sand,C.sand2);block(m,4,4,15,15,2,6+t,C.creamD);wins(m,4,4,15,15,4,C.win,3,1);door(m,8,15,2,3,4,C.door);
   dome(m,9.5,9.5,7+t,7,C.roofG,'#3e8f50',6);for(var a=0;a<6;a++){var an=a/6*Math.PI*2;m.set(R(9.5+Math.cos(an)*4),R(9.5+Math.sin(an)*4),12+t,C.kelpD)}
   m.box(8,1,4,11,3,7,C.roofG);m.set(9,1,6,C.dark);m.set(10,1,6,C.dark);[[3,16],[14,16]].forEach(function(p){m.box(p[0],p[1],2,p[0]+2,p[1]+2,4,C.wood)});return m};
 /* ---------- 🍽 식당 (2칸): 크림 벽 + 주황 줄무늬 차양 + 경단 꼬치 간판 + 테이블 ---------- */
@@ -128,14 +128,16 @@ V.port=function(t){var m=M(2,44);slab(m,C.water,C.waterD,0);m.box(0,0,1,19,7,2,C
 
 /* ---------- 🏠 집 · 🛍 가게 · 🔧 공방 (1칸, 5단계 × 3모양) ---------- */
 var HW=[C.pink,C.cream,C.sky],HR=[C.roofR,C.roofO,C.roofB];
-V.zR=function(t,s,k){var v=+k.charAt(2)||0,m=M(1,40);m.flowers=1;var wall=HW[v],h=3+t*2;slab(m,C.sand,C.sand2,0);
+V.zR=function(t,s,k){var v=+k.charAt(2)||0,m=M(1,40);m.flowers=1;m.shutter=['#3e8f50','#5c8fe6','#e8606f'][v];m.doorHood=HR[v];var wall=HW[v],h=3+t*2;
+  if(t>=4)m.post2=function(m){/* 2배 좌표: 층마다 앞쪽(+y) 발코니 · 난간 */var y0=16,rail='#fbf6ec',fl='#d9c7a8';for(var z=14;z<m.H-14;z+=12){if(!m.get(9,y0-1,z))break;m.box(6,y0,z,13,y0+2,z,fl);for(var x=6;x<=13;x++){m.set(x,y0+2,z+1,rail);if(x%2===0)m.set(x,y0+2,z+2,rail)}m.box(6,y0+2,z+3,13,y0+2,z+3,rail);m.set(7,y0+1,z+1,'#ff7aa2');m.set(12,y0+1,z+1,'#5fbf4a')}};slab(m,C.sand,C.sand2,0);
   if(t>=4){block(m,2,2,7,7,2,4+t*3,wall);for(var z=5;z<=4+t*3;z+=3)wins(m,2,2,7,7,z,C.win,2,1);door(m,4,7,2,2,3,C.door);var rz=5+t*3;
     if(v===0)pyr(m,2,2,7,7,rz,HR[v],null,1);else if(v===1)dome(m,4.5,4.5,rz,3,HR[v],C.pinkD,8);else{m.box(1,1,rz,8,8,rz,C.greyD);kelp(m,3,3,3,rz+1);coral(m,6,6,rz+1)}
     return m}
   block(m,1,1,8,8,2,h,wall);wins(m,1,1,8,8,4,C.win,3,t>=3?2:1);door(m,4,8,2,2,3,C.door);
   if(v===0)pyr(m,1,1,8,8,h+1,HR[v],null,1);else if(v===1){dome(m,4.5,4.5,h+1,4,C.pink,C.pinkD,8);m.set(4,4,h+6,C.gold)}else{gable(m,1,1,8,8,h+1,HR[v],C.sirB)}
   m.box(7,2,h+1,7,2,h+3,C.brick);if(t>=2){kelp(m,0,9,3);coral(m,9,9)}return m};
-V.zC=function(t,s,k){var v=+k.charAt(2)||0,m=M(1,40),aw=[C.roofR,C.teal,C.orange][v],h=3+t*2;slab(m,C.stone,C.stone2,0);
+V.zC=function(t,s,k){var v=+k.charAt(2)||0,m=M(1,40),aw=[C.roofR,C.teal,C.orange][v],h=3+t*2;
+  m.post2=function(m){var z=2*h-2;for(var y=16;y<=19;y++)m.set(18,y,z+1,'#6b3f22');m.box(18,18,z-3,18,19,z,'#fbf6ec');m.box(18,18,z-2,18,19,z-1,aw);m.doorHood=0};slab(m,C.stone,C.stone2,0);
   block(m,1,1,8,7,2,h,t>=3?C.creamD:C.cream);wins(m,1,1,8,7,4,C.win,3,1);door(m,3,7,2,4,3,C.winD);
   for(var x=0;x<=9;x++){var c=x%2?aw:C.white;m.set(x,8,h-1,c);m.set(x,9,h-2,c)}m.box(1,1,h+1,8,7,h+1,C.woodD);
   m.box(2,3,h+2,7,4,h+4,aw);m.box(3,3,h+3,6,3,h+3,C.white);[[1,9],[7,9]].forEach(function(p){m.box(p[0],p[1],2,p[0]+1,p[1],3,C.wood);m.set(p[0],p[1],4,C.gold)});

@@ -5,6 +5,8 @@
    - 모형은 2배 해상도(한 칸 20블록) 그대로 만듦: 앞 = +x(가는 방향) */
 (function(){
 var R=Math.round;
+function vxShade(h,k){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;function c(v){return Math.max(0,Math.min(255,Math.round(k>1?v+(255-v)*(k-1):v*k)))}return '#'+((1<<24)|(c(r)<<16)|(c(g)<<8)|c(b)).toString(16).slice(1)}
+function hsh(h,k){var n=parseInt(h.slice(1),16);function c(v){return Math.max(0,Math.min(255,Math.round(k>1?v+(255-v)*(k-1):v*k)))}return '#'+((1<<24)|(c(n>>16)<<16)|(c(n>>8&255)<<8)|c(n&255)).toString(16).slice(1)}
 var Q=2;function F(W,D,H){var m=new VModel(W*Q,D*Q,H*Q),P=VModel.prototype;m.res=20*Q;m.NRM={};
   m.set=function(x,y,z,c){x=Math.round(x);y=Math.round(y);z=Math.round(z);for(var a=0;a<Q;a++)for(var b=0;b<Q;b++)for(var d=0;d<Q;d++)P.set.call(m,x*Q+a,y*Q+b,z*Q+d,c)};
   m.get=function(x,y,z){return P.get.call(m,Math.round(x)*Q,Math.round(y)*Q,Math.round(z)*Q)};m.fine=function(X,Y,Z,c,n){P.set.call(m,X,Y,Z,c);if(n&&c){var L=Math.hypot(n[0],n[1],n[2])||1;m.NRM[(Z*m.D+Y)*m.W+X]=[n[0]/L,n[1]/L,n[2]/L]}};return m}
@@ -17,33 +19,37 @@ function rbox(m,x0,y0,z0,x1,y1,z1,col,f){blob(m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,(x
 var HAT={quarry:'hard',kiln:'hard',factory:'chef',store:'hard',pump:'hard',zI:'hard',diner:'chef',clinic:'nurse',police:'police',fire:'fire',farm:'straw',school:'grad',port:'sailor',turtle:'sailor',train:'sailor',pearl:'beret',sew:'beret',zC:'visor',aqua:'visor'};
 var UNI={quarry:'#c98a3c',kiln:'#a65a3a',factory:'#f3f3f3',store:'#c98a3c',pump:'#4f8fdc',zI:'#6d7487',diner:'#ffffff',clinic:'#7fe0c8',police:'#2c3a78',fire:'#e2483f',farm:'#7ed957',school:'#ffd25e',port:'#ffffff',turtle:'#3fae6a',train:'#5c8fe6',pearl:'#ff9fc4',sew:'#b48cff',zC:'#ff7d8f',aqua:'#2fb5a7'};
 var HATC={hard:'#ffd23f',chef:'#ffffff',nurse:'#ffffff',police:'#2c3a78',fire:'#e2483f',straw:'#e8c46a',grad:'#2b2b38',sailor:'#ffffff',beret:'#d16dd6',visor:'#ff7d4d'};
-function hat(m,type,cx,cy,top){var c=HATC[type];if(!c)return;
-  if(type==='hard'){ell(m,cx,cy,top,3.4,3.4,2,c);for(var x=R(cx-4);x<=R(cx+4);x++)m.set(x,R(cy),top-1,c);m.set(R(cx)+4,R(cy),top-1,c)}
-  else if(type==='chef'){for(var z=top;z<=top+4;z++)ell(m,cx,cy,z,2.6,2.6,.6,c);ell(m,cx,cy,top+5,3.2,3.2,1.4,c)}
-  else if(type==='nurse'){for(var z2=top;z2<=top+1;z2++)ell(m,cx,cy,z2,2.8,2.8,.6,c);m.set(R(cx)+3,R(cy),top+1,'#ff3d55');m.set(R(cx)+3,R(cy),top+2,'#ff3d55')}
-  else if(type==='police'){ell(m,cx,cy,top,3,3,1.2,c);for(var x2=R(cx);x2<=R(cx+4);x2++)m.set(x2,R(cy),top-1,'#22304d');m.set(R(cx)+3,R(cy),top+1,'#ffd166')}
-  else if(type==='fire'){ell(m,cx,cy,top,3.4,3.4,2.2,c);for(var y=R(cy-4);y<=R(cy+4);y++)m.set(R(cx)-3,y,top-1,c);m.set(R(cx)+3,R(cy),top+1,'#ffd166')}
-  else if(type==='straw'){for(var y2=R(cy-5);y2<=R(cy+5);y2++)for(var x3=R(cx-5);x3<=R(cx+5);x3++)if(Math.hypot(x3-cx,y2-cy)<=5)m.set(x3,y2,top,c);ell(m,cx,cy,top+1,2.4,2.4,1.4,c);m.set(R(cx),R(cy)+2,top+1,'#e2483f')}
-  else if(type==='grad'){ell(m,cx,cy,top,2.6,2.6,1,c);m.box(R(cx-3),R(cy-3),top+1,R(cx+3),R(cy+3),top+1,c);m.set(R(cx)+3,R(cy)+3,top,'#ffd166')}
-  else if(type==='sailor'){ell(m,cx,cy,top,3,3,1.2,c);for(var a=0;a<12;a++){var an=a/12*Math.PI*2;m.set(R(cx+Math.cos(an)*3),R(cy+Math.sin(an)*3),top-1,'#3d7bff')}}
+function hat(m,type,cx,cy,top){var c=HATC[type];if(!c)return;var D=function(x,y,z,rx,ry,rz,col,pw){blob(m,x,y,z,rx,ry,rz,col,null,pw||2)};
+  if(type==='hard'){D(cx,cy,top-.6,4.6,4,.45,c,2.5);D(cx,cy,top+.4,3.4,3.3,1.9,c);D(cx,cy,top+1.6,3,.5,.5,'#fff3b0')}
+  else if(type==='chef'){D(cx,cy,top+1.6,2.5,2.5,2.4,c,3);D(cx,cy,top+4.4,3.3,3.3,1.7,c);D(cx-.9,cy-1.2,top+5.2,1.6,1.6,1.1,c);D(cx+.9,cy+1.2,top+5.2,1.6,1.6,1.1,c)}
+  else if(type==='nurse'){D(cx,cy,top+.6,2.8,2.8,1.1,c,3);D(cx+2.6,cy,top+1,.25,.9,.3,'#ff3d55',3);D(cx+2.6,cy,top+1,.25,.3,.9,'#ff3d55',3)}
+  else if(type==='police'){D(cx+1.6,cy,top-.5,2.6,2.8,.4,'#22304d',2.5);D(cx,cy,top+.4,3,3,1.4,c);D(cx+2.6,cy,top+.9,.4,.6,.6,'#ffd166')}
+  else if(type==='fire'){D(cx-.6,cy,top-.6,4.4,4.2,.5,c,2.5);D(cx,cy,top+.6,3.3,3.3,2.1,c);D(cx+3,cy,top+1,.4,.8,.8,'#ffd166')}
+  else if(type==='straw'){D(cx,cy,top,5.3,5.3,.45,c,2.5);D(cx,cy,top+1.2,2.5,2.5,1.5,c);D(cx,cy,top+.7,2.6,2.6,.45,'#e2483f',2)}
+  else if(type==='grad'){D(cx,cy,top,2.7,2.7,1.1,c,3);D(cx,cy,top+1.3,3.6,3.6,.35,c,6);D(cx+2.6,cy+2.6,top+.4,.4,.4,.9,'#ffd166')}
+  else if(type==='sailor'){D(cx,cy,top,3.2,3.2,1.3,c);D(cx,cy,top-.7,3.4,3.4,.4,'#3d7bff',2.5)}
   else if(type==='beret'){ell(m,cx-.5,cy,top,3.2,3.2,1.2,c);m.set(R(cx),R(cy),top+2,c)}
   else if(type==='visor'){ell(m,cx,cy,top,2.6,2.6,1.2,c);for(var x4=R(cx);x4<=R(cx+4);x4++)m.set(x4,R(cy),top-1,c)}}
 /* 물고기 주민: 다리 · 몸(옷) · 팔 · 물고기 머리(꼬리 · 등지느러미 · 눈) */
 function resident(fc,oc,hatT,fr){var m=F(16,14,24),cy=6.5;
-  var la=fr?.8:-.2;blob(m,6.5+la,4.5,1.6,1.1,1.1,2.2,'#22304d',null,3);blob(m,6.5-la,8.5,1.6,1.1,1.1,2.2,'#22304d',null,3);blob(m,6.5+la+.3,4.5,.2,1.4,1.1,.7,'#3a2f4f',null,3);blob(m,6.5-la+.3,8.5,.2,1.4,1.1,.7,'#3a2f4f',null,3);
+  var la=fr?.8:-.2;blob(m,6.5+la,4.5,1.8,1.15,1.15,2.2,'#22304d',null,2.4);blob(m,6.5-la,8.5,1.8,1.15,1.15,2.2,'#22304d',null,2.4);blob(m,6.5+la+.3,4.5,.2,1.4,1.1,.7,'#3a2f4f',null,3);blob(m,6.5-la+.3,8.5,.2,1.4,1.1,.7,'#3a2f4f',null,3);
   rbox(m,5,3.6,3.6,8.2,9.4,8.6,oc);blob(m,6.6,6.5,4.3,2,3.1,.6,'#6b3f22',null,4);
   var sw=fr?.8:-.8;blob(m,6.5+sw,2.6,6.8,1,.9,2,oc,null,3);blob(m,6.5-sw,10.4,6.8,1,.9,2,oc,null,3);ell(m,6.5+sw*1.3,2.6,4.7,.9,.9,.9,fc);ell(m,6.5-sw*1.3,10.4,4.7,.9,.9,.9,fc);
-  ell(m,7.5,cy,12.5,4.4,3.1,3.4,fc);for(var y=5;y<=8;y++)m.set(11,y,12,'#f6f2e4');
-  blob(m,2.4,6.5,12.5,1.4,.6,2.8,fc,null,2);blob(m,7.2,6.5,16.2,1.6,.5,1.2,fc,null,2);
-  [[4],[9]].forEach(function(p){m.set(10,p[0],13,'#ffffff');m.set(10,p[0],14,'#ffffff');m.set(11,p[0],13,'#22304d')});m.set(12,6,11,'#c96a5a');m.set(12,7,11,'#c96a5a');
-  if(hatT)hat(m,hatT,7.5,cy,16);return m}
+  /* 사람 머리 + 물고기 얼굴: 동그랗게 선 머리 · 앞을 보는 큰 눈 · 뾰로통 입술 · 귀 자리 지느러미 · 볼 아가미 · 정수리 작은 지느러미 */
+  var dk=hsh(fc,.72),lt=hsh(fc,1.25);ell(m,7.4,cy,13.2,3.3,3.2,3.7,fc);ell(m,8.6,cy,11.6,2.2,2.4,1.5,lt);
+  [[4.9],[8.1]].forEach(function(p){ell(m,10.1,p[0],14.1,1,1.15,1.3,'#ffffff');ell(m,10.85,p[0]+(p[0]<6?.15:-.15),13.9,.45,.55,.65,'#22304d');ell(m,11.05,p[0]+(p[0]<6?.35:-.05),14.3,.15,.15,.18,'#ffffff')});
+  ell(m,10.7,cy,11.9,.75,1.2,.5,'#e86a7a');ell(m,10.8,cy,11.1,.7,1.05,.45,'#d4566a');
+  blob(m,7,2.9,13.2,1.2,.4,1.4,dk,null,2);blob(m,7,10.1,13.2,1.2,.4,1.4,dk,null,2);
+  [[3.95],[9.05]].forEach(function(p){for(var k=0;k<2;k++)blob(m,8.6-k*.8,p[0]+(p[0]<6?.25:-.25),12.4,.18,.2,.9,dk,null,2)});
+  blob(m,6.6,cy,17,1.6,.35,.9,dk,null,2);
+  if(hatT)hat(m,hatT,7.4,cy,16.2);return m}
 /* 땅 손님: 수달 · 펭귄 — 머리 둘레 목깃 + 등에 산소통(헬멧 유리는 화면에서 반투명으로) */
 function landling(kind,fr){var m=F(16,14,24),cy=6.5,la=fr?1:0,body=kind==='otter'?'#9b6b45':'#2b2b38',belly=kind==='otter'?'#d9b48a':'#ffffff',foot=kind==='otter'?'#6b4a30':'#ff9f43';
   blob(m,6.8+la,4.5,.8,1.5,1.1,.9,foot,null,3);blob(m,6.8-la,8.5,.8,1.5,1.1,.9,foot,null,3);ell(m,7,cy,7,3.2,3.2,4.2,body);ell(m,8.3,cy,7,2,2.4,3.4,belly);blob(m,6.5,2.8,7.5,.9,.9,2,body,null,3);blob(m,6.5,10.2,7.5,.9,.9,2,body,null,3);
-  ell(m,7.5,cy,13,3.2,3,2.8,body);if(kind==='otter'){ell(m,10,cy,12.5,1.5,1.8,1.3,belly);m.set(11,6,13,'#22304d');m.set(11,7,13,'#22304d');m.set(7,4,15,body);m.set(7,9,15,body);m.box(2,6,3,3,7,5,body)}
-  else{m.box(11,6,12,12,7,12,'#ff9f43');for(var y2=5;y2<=8;y2++)m.set(10,y2,12,'#ffffff')}
-  m.set(10,5,14,'#ffffff');m.set(10,8,14,'#ffffff');m.set(10,5,14,'#22304d');m.set(10,8,14,'#22304d');
-  for(var a=0;a<16;a++){var an=a/16*Math.PI*2;m.set(R(7.5+Math.cos(an)*4),R(cy+Math.sin(an)*4),9,'#c9ced8')}
+  ell(m,7.5,cy,13,3.2,3,2.8,body);if(kind==='otter'){ell(m,10,cy,12.5,1.5,1.8,1.3,belly);ell(m,11.4,cy,13,.6,.8,.5,'#22304d');ell(m,7,3.8,15.3,.8,.8,.7,body);ell(m,7,9.2,15.3,.8,.8,.7,body);blob(m,2.6,cy,4,1,.9,1.8,body,null,2)}
+  else{ell(m,11.2,cy,12.3,1.4,.9,.5,'#ff9f43');ell(m,9.6,cy,12.6,1.2,2,1,'#ffffff')}
+  [[4.9],[8.1]].forEach(function(p){ell(m,10.1,p[0],14,.8,.7,.8,'#ffffff');ell(m,10.7,p[0],14,.4,.4,.45,'#22304d')});
+  for(var a=0;a<20;a++){var an=a/20*Math.PI*2;ell(m,7.5+Math.cos(an)*3.8,cy+Math.sin(an)*3.8,9.4,.75,.75,.6,'#c9ced8')}
   blob(m,3.4,5.4,7.6,1.1,1.1,2.8,'#e8ecf2',function(x,y,z,c){return z>9.6?'#8b90a0':(z>6.6&&z<7.6?'#ff7d4d':c)},2.6);blob(m,3.4,7.8,7.6,1.1,1.1,2.8,'#e8ecf2',function(x,y,z,c){return z>9.6?'#8b90a0':(z>6.6&&z<7.6?'#ff7d4d':c)},2.6);m.set(4,6,11,'#8b90a0');m.set(4,7,11,'#8b90a0');return m}
 /* 게 일꾼: 주황 몸 + 연두 조끼 + 노란 안전모 + 눈 자루 + 집게 + 다리 */
 function crab(fr){var m=F(16,16,14),cx=8,cy=8;ell(m,cx,cy,4,5,4,2.6,'#ff7a4d',null,function(x,y,z,c){return (y>=cy-1&&y<=cy+1&&z<=4)?'#c9ee3f':c});

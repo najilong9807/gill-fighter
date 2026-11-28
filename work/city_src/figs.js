@@ -7,9 +7,11 @@
 var R=Math.round;
 function vxShade(h,k){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;function c(v){return Math.max(0,Math.min(255,Math.round(k>1?v+(255-v)*(k-1):v*k)))}return '#'+((1<<24)|(c(r)<<16)|(c(g)<<8)|c(b)).toString(16).slice(1)}
 function hsh(h,k){var n=parseInt(h.slice(1),16);function c(v){return Math.max(0,Math.min(255,Math.round(k>1?v+(255-v)*(k-1):v*k)))}return '#'+((1<<24)|(c(n>>16)<<16)|(c(n>>8&255)<<8)|c(n&255)).toString(16).slice(1)}
-var Q=2;function F(W,D,H){var m=new VModel(W*Q,D*Q,H*Q),P=VModel.prototype;m.res=20*Q;m.NRM={};
+var Q=3;function F(W,D,H){var m=new VModel(W*Q,D*Q,H*Q),P=VModel.prototype;m.res=20*Q;m.NRM={};
   m.set=function(x,y,z,c){x=Math.round(x);y=Math.round(y);z=Math.round(z);for(var a=0;a<Q;a++)for(var b=0;b<Q;b++)for(var d=0;d<Q;d++)P.set.call(m,x*Q+a,y*Q+b,z*Q+d,c)};
   m.get=function(x,y,z){return P.get.call(m,Math.round(x)*Q,Math.round(y)*Q,Math.round(z)*Q)};m.fine=function(X,Y,Z,c,n){P.set.call(m,X,Y,Z,c);if(n&&c){var L=Math.hypot(n[0],n[1],n[2])||1;m.NRM[(Z*m.D+Y)*m.W+X]=[n[0]/L,n[1]/L,n[2]/L]}};return m}
+/* 고리(목깃): 가운데 (cx,cy,cz) · 큰 반지름 R · 굵기 r */
+function torus(m,cx,cy,cz,Rr,r,col){for(var Z=Math.floor((cz-r-1)*Q);Z<=(cz+r+1)*Q;Z++)for(var Y=Math.floor((cy-Rr-r-1)*Q);Y<=(cy+Rr+r+1)*Q;Y++)for(var X=Math.floor((cx-Rr-r-1)*Q);X<=(cx+Rr+r+1)*Q;X++){var u=cc(X)-cx,v=cc(Y)-cy,w=cc(Z)-cz,d=Math.hypot(u,v),q=d-Rr;if(q*q+w*w<=r*r){var k=d?q/d:0;m.fine(X,Y,Z,col,[u*k,v*k,w+.15*r])}}}
 function cc(X){return (X+.5)/Q-.5} /* 세밀 칸 → 거친 좌표 */
 /* 둥근 덩이: |x|^p + |y|^p + |z|^p <= 1 (p=2 공 · 4 둥근 상자) */
 function blob(m,cx,cy,cz,rx,ry,rz,col,f,pw){pw=pw||2;for(var Z=Math.floor((cz-rz-1)*Q);Z<=(cz+rz+1)*Q;Z++)for(var Y=Math.floor((cy-ry-1)*Q);Y<=(cy+ry+1)*Q;Y++)for(var X=Math.floor((cx-rx-1)*Q);X<=(cx+rx+1)*Q;X++){var u=(cc(X)-cx)/rx,v=(cc(Y)-cy)/ry,w=(cc(Z)-cz)/rz;
@@ -32,9 +34,9 @@ function hat(m,type,cx,cy,top){var c=HATC[type];if(!c)return;var D=function(x,y,
   else if(type==='visor'){ell(m,cx,cy,top,2.6,2.6,1.2,c);for(var x4=R(cx);x4<=R(cx+4);x4++)m.set(x4,R(cy),top-1,c)}}
 /* 물고기 주민: 다리 · 몸(옷) · 팔 · 물고기 머리(꼬리 · 등지느러미 · 눈) */
 function resident(fc,oc,hatT,fr){var m=F(16,14,24),cy=6.5;
-  var la=fr?.8:-.2;blob(m,6.5+la,4.5,1.8,1.15,1.15,2.2,'#22304d',null,2.4);blob(m,6.5-la,8.5,1.8,1.15,1.15,2.2,'#22304d',null,2.4);blob(m,6.5+la+.3,4.5,.2,1.4,1.1,.7,'#3a2f4f',null,3);blob(m,6.5-la+.3,8.5,.2,1.4,1.1,.7,'#3a2f4f',null,3);
-  rbox(m,5,3.6,3.6,8.2,9.4,8.6,oc);blob(m,6.6,6.5,4.3,2,3.1,.6,'#6b3f22',null,4);
-  var sw=fr?.8:-.8;blob(m,6.5+sw,2.6,6.8,1,.9,2,oc,null,3);blob(m,6.5-sw,10.4,6.8,1,.9,2,oc,null,3);ell(m,6.5+sw*1.3,2.6,4.7,.9,.9,.9,fc);ell(m,6.5-sw*1.3,10.4,4.7,.9,.9,.9,fc);
+  var la=fr?.8:-.2;blob(m,6.5+la,4.5,1.8,1.15,1.15,2.2,'#22304d',null,2.1);blob(m,6.5-la,8.5,1.8,1.15,1.15,2.2,'#22304d',null,2.1);blob(m,6.5+la+.3,4.5,.2,1.4,1.1,.7,'#3a2f4f',null,2.2);blob(m,6.5-la+.3,8.5,.2,1.4,1.1,.7,'#3a2f4f',null,2.2);
+  blob(m,6.6,6.5,6.1,2.1,3.4,2.9,oc,null,2.6);blob(m,6.6,6.5,4.3,2.05,3.2,.6,'#6b3f22',null,2.6);
+  var sw=fr?.8:-.8;blob(m,6.5+sw,2.6,6.8,1,.9,2,oc,null,2.2);blob(m,6.5-sw,10.4,6.8,1,.9,2,oc,null,2.2);ell(m,6.5+sw*1.3,2.6,4.7,.9,.9,.9,fc);ell(m,6.5-sw*1.3,10.4,4.7,.9,.9,.9,fc);
   /* 사람 머리 + 물고기 얼굴: 동그랗게 선 머리 · 앞을 보는 큰 눈 · 뾰로통 입술 · 귀 자리 지느러미 · 볼 아가미 · 정수리 작은 지느러미 */
   var dk=hsh(fc,.72),lt=hsh(fc,1.25);ell(m,7.4,cy,13.6,3.8,3.7,4.25,fc);ell(m,8.78,cy,11.76,2.53,2.76,1.73,lt);
   [[4.66],[8.34]].forEach(function(p){var o=p[0]<6;ell(m,10.5,p[0],14.64,1.15,1.32,1.5,'#ffffff');ell(m,11.37,p[0]+(o?.17:-.17),14.4,.52,.63,.75,'#22304d');ell(m,11.6,p[0]+(o?.4:-.06),14.87,.17,.17,.2,'#ffffff')});
@@ -45,11 +47,11 @@ function resident(fc,oc,hatT,fr){var m=F(16,14,24),cy=6.5;
   if(hatT)hat(m,hatT,7.4,cy,17.05);return m}
 /* 땅 손님: 수달 · 펭귄 — 머리 둘레 목깃 + 등에 산소통(헬멧 유리는 화면에서 반투명으로) */
 function landling(kind,fr){var m=F(16,14,24),cy=6.5,la=fr?1:0,body=kind==='otter'?'#9b6b45':'#2b2b38',belly=kind==='otter'?'#d9b48a':'#ffffff',foot=kind==='otter'?'#6b4a30':'#ff9f43';
-  blob(m,6.8+la,4.5,.8,1.5,1.1,.9,foot,null,3);blob(m,6.8-la,8.5,.8,1.5,1.1,.9,foot,null,3);ell(m,7,cy,7,3.2,3.2,4.2,body);ell(m,8.3,cy,7,2,2.4,3.4,belly);blob(m,6.5,2.8,7.5,.9,.9,2,body,null,3);blob(m,6.5,10.2,7.5,.9,.9,2,body,null,3);
+  blob(m,6.8+la,4.5,.8,1.5,1.1,.9,foot,null,2.2);blob(m,6.8-la,8.5,.8,1.5,1.1,.9,foot,null,2.2);ell(m,7,cy,7,3.2,3.2,4.2,body);ell(m,8.3,cy,7,2,2.4,3.4,belly);blob(m,6.5,2.8,7.5,.9,.9,2,body,null,3);blob(m,6.5,10.2,7.5,.9,.9,2,body,null,3);
   ell(m,7.5,cy,13,3.2,3,2.8,body);if(kind==='otter'){ell(m,10,cy,12.5,1.5,1.8,1.3,belly);ell(m,11.4,cy,13,.6,.8,.5,'#22304d');ell(m,7,3.8,15.3,.8,.8,.7,body);ell(m,7,9.2,15.3,.8,.8,.7,body);blob(m,2.6,cy,4,1,.9,1.8,body,null,2)}
   else{ell(m,11.2,cy,12.3,1.4,.9,.5,'#ff9f43');ell(m,9.6,cy,12.6,1.2,2,1,'#ffffff')}
   [[4.9],[8.1]].forEach(function(p){ell(m,10.1,p[0],14,.8,.7,.8,'#ffffff');ell(m,10.7,p[0],14,.4,.4,.45,'#22304d')});
-  for(var a=0;a<20;a++){var an=a/20*Math.PI*2;ell(m,7.5+Math.cos(an)*3.8,cy+Math.sin(an)*3.8,9.4,.75,.75,.6,'#c9ced8')}
+  torus(m,7.5,cy,9.4,3.8,.75,'#c9ced8')
   blob(m,3.4,5.4,7.6,1.1,1.1,2.8,'#e8ecf2',function(x,y,z,c){return z>9.6?'#8b90a0':(z>6.6&&z<7.6?'#ff7d4d':c)},2.6);blob(m,3.4,7.8,7.6,1.1,1.1,2.8,'#e8ecf2',function(x,y,z,c){return z>9.6?'#8b90a0':(z>6.6&&z<7.6?'#ff7d4d':c)},2.6);m.set(4,6,11,'#8b90a0');m.set(4,7,11,'#8b90a0');return m}
 /* 게 일꾼: 주황 몸 + 연두 조끼 + 노란 안전모 + 눈 자루 + 집게 + 다리 */
 function crab(fr){var m=F(16,16,14),cx=8,cy=8;ell(m,cx,cy,4,5,4,2.6,'#ff7a4d',null,function(x,y,z,c){return (y>=cy-1&&y<=cy+1&&z<=4)?'#c9ee3f':c});

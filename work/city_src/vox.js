@@ -149,7 +149,7 @@ var RPI=null,RPP=null,RPK='';function roadPat(){try{if(!RPI){RPI=document.create
 /* 바위 · 덤불도 블록으로(땅 그림 drawTer) */
 var _terVX=drawTer;drawTer=function(p,v,seed,t){if(!VX_ON||(v!==1&&v!==2))return _terVX.apply(this,arguments);if(cam.z<.2)return;var k=(v===1?'t_rock':'t_bush')+(Math.abs(seed|0)%3);if(!((k+'|1') in VXC)&&vxMB<=0)return;var t0=performance.now(),m=vxModel(k,1);vxMB-=performance.now()-t0;if(!m)return _terVX.apply(this,arguments);drawArt({vox:1,k:k,m:m,key:k+'|1',ok:true},p)};
 /* ---- 블록 인물 · 탈것(figs.js): 작은 모형을 2배 해상도로 바로 만들고(디테일 단계 없음), 가는 방향(ex, 라디안)만큼 돌려 그림 ---- */
-function vxFig(key,fn){if(key in VXC)return VXC[key];var m=null;try{m=fn();if(m){m.noHD=1;m.res=20;m.done()}}catch(e){try{console.error('fig',key,e)}catch(x){}m=null}VXC[key]=m;return m}
+function vxFig(key,fn){if(key in VXC)return VXC[key];var m=null;try{m=fn();if(m){m.noHD=1;m.res=m.res||20;m.done()}}catch(e){try{console.error("fig",key,e)}catch(x){}m=null}VXC[key]=m;return m}
 function vxDrawFig(m,key,x,y,ex,alpha){if(!m)return;var zb=vxZB(cam.z),sp=vxSprite(m,key,zb,ex);if(!sp)return;var f=cam.z*DPR/(sp.zb*sp.sc);ctx.save();if(alpha!=null)ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=f>1.4?false:true;ctx.drawImage(sp,x-sp.ox*f/DPR,y-sp.oy*f/DPR,sp.width*f/DPR,sp.height*f/DPR);ctx.restore()}
 /* 한 화면마다 굽는 시간 8ms */
 var vxMB=12;var _frVX=drawWorld;drawWorld=function(){vxBudget=8;vxMB=12;VX_NK=vxNightK();VX_N=VX_NK>.5;var rr=cam.r||0;if(VX_LR!==null&&rr!==VX_LR)VX_FAST=performance.now()+300;VX_LR=rr;var r=_frVX.apply(this,arguments);VXBID=null;return r};

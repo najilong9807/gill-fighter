@@ -37,6 +37,9 @@ var B={
  police: {n:'해마 순찰대',at:9,cm:.4,tm:.5,role:'범위 안 건물이 4단계 이상 자람',need:[['school',-1]]},
  aqua:   {n:'아가미 수족관',at:12,cm:.6,tm:.65,role:'관광객 → 진주 · 본게임 수족관과 연결',need:[['pearl',-1]]},
  port:   {n:'고래 항구',at:15,cm:.6,tm:.7,role:'먼 바다 교역 · 희귀 재료',need:[['train',-1]]},
+ market: {n:'조개 시장',at:5,cm:.4,tm:.5,role:'장보는 인구 + · 세금 +',need:[['factory',-1]]},
+ fair:   {n:'해파리 놀이공원',at:8,cm:.5,tm:.55,role:'행복 + · 인구 한도 +',need:[['diner',-1]]},
+ light:  {n:'산호 등대',at:11,cm:.55,tm:.6,role:'세금 + · 넓은 범위 땅값 +',need:[['school',-1]]},
  palace: {n:'용왕 궁전',at:20,cm:.7,tm:.75,role:'최종 랜드마크 · 마을 전체 진주 +',need:[['aqua',-1],['port',-1]]}
 };
 /* 산호궁 Lv.N 에 필요한 건물(모두 Lv.N-1) — 돌아가며 바뀌어 모든 건물을 키우게 함 */

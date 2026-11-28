@@ -161,7 +161,7 @@ var _hudJQ=hud;hud=function(){var r=_hudJQ.apply(this,arguments);try{var n=jqPen
 /* 1.1.34(늑구 '모든 건물 그렇게 — 업그레이드만 유도하지 말고 추가 건물 짓게'): 산호궁 · 거북 배달소 · 열차역 · 항구 · 수족관 · 용왕 궁전(하나뿐인 시설) 말고 모두 여러 채.
    2채째는 그 건물이 열린 레벨 + 2(최소 🏛 Lv.4), 3채째는 + 6(최소 Lv.8). 생산 · 인구 한도 · 산소 · 범위 시설은 채마다 그대로 더해짐.
    게 일꾼 숙소는 한 채 더마다 일꾼 +1, 조개 창고는 한 채 더마다 그 창고 한도의 절반을 더함. */
-var MULTI={pump:1,quarry:1,farm:1,crab:1,factory:1,store:1,diner:1,sew:1,school:1,kiln:1,pearl:1,clinic:1,fire:1,police:1};
+var MULTI={pump:1,quarry:1,farm:1,crab:1,factory:1,store:1,diner:1,sew:1,school:1,kiln:1,pearl:1,clinic:1,fire:1,police:1,market:1,fair:1,light:1};
 function multiAt(k,i){var a=B[k].at;return i<=1?a:i===2?Math.max(4,a+2):Math.max(8,a+6)}
 function multiMax(k){if(!MULTI[k])return 1;var L=hallLv(),n=1;if(L>=multiAt(k,2))n=2;if(L>=multiAt(k,3))n=3;return n}
 var _crabsMaxM=crabsMax;crabsMax=function(){var n=G.b.filter(function(b){return b.k==='crab'&&b.lv>0}).length;return _crabsMaxM()+Math.max(0,n-1)};

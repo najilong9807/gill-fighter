@@ -12,23 +12,66 @@ VModel.prototype.get=function(x,y,z){x=Math.round(x);y=Math.round(y);z=Math.roun
 VModel.prototype.box=function(x0,y0,z0,x1,y1,z1,col){for(var z=Math.round(z0);z<=z1;z++)for(var y=Math.round(y0);y<=y1;y++)for(var x=Math.round(x0);x<=x1;x++)this.set(x,y,z,col)};
 VModel.prototype.top=function(x,y){for(var z=this.H-1;z>=0;z--)if(this.get(x,y,z))return z+1;return 0};
 function vxShade(hex,k){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return 'rgb('+Math.min(255,Math.round(r*k))+','+Math.min(255,Math.round(g*k))+','+Math.min(255,Math.round(b*k))+')'}
-VModel.prototype.done=function(){var m=this,hz=0;m.TOP=[];m.SIDE=[];
-  for(var z=0;z<m.H;z++){var any=false,t=null,s=null,tc,sc2;
-    for(var y=0;y<m.D;y++)for(var x=0;x<m.W;x++){var v=m.V[(z*m.D+y)*m.W+x];if(!v)continue;if(!any){any=true;t=document.createElement('canvas');s=document.createElement('canvas');t.width=s.width=m.W;t.height=s.height=m.D;tc=t.getContext('2d');sc2=s.getContext('2d')}
-      var col=m.P[v],cov=(z+1<m.H&&m.V[((z+1)*m.D+y)*m.W+x])?.66:1;tc.fillStyle=vxShade(col,cov); /* 위가 덮인 블록은 윗면도 옆면 색(벽에 층마다 밝은 줄이 생기던 것) */tc.fillRect(x,y,1,1);sc2.fillStyle=vxShade(col,.66);sc2.fillRect(x,y,1,1)}
-    m.TOP.push(t);m.SIDE.push(s);if(any)hz=z+1}
-  m.hz=hz;m.V=null;return m};
+function vxHex(hex,k){var n=parseInt(hex.slice(1),16),r=Math.min(255,Math.round((n>>16)*k)),g=Math.min(255,Math.round((n>>8&255)*k)),b=Math.min(255,Math.round((n&255)*k));return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+function vxMix(a,b,t){var x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),f=function(s){return Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t)};return '#'+((1<<24)|(f(16)<<16)|(f(8)<<8)|f(0)).toString(16).slice(1)}
+/* 색의 쓰임(voxart.js 가 채움): win 창 · door 문 · brick 벽돌 · roof 지붕 · glass 유리 */
+var VXROLE={win:{},door:{},brick:{},roof:{},glass:{}};
+/* ---- 디테일 단계(늑구 '살짝 밋밋해 · 창문도 좀 있고 실제 느낌'): 블록을 2배로 잘게 나누고
+   창 → 흰 창틀 + 창턱(밖으로 한 칸) + 유리 윗줄 반사 · 문 → 짙은 문틀 + 금색 손잡이 · 벽돌 → 줄눈 · 지붕 → 기와 줄 ---- */
+VModel.prototype.hd=function(){var m=this,W=m.W,D=m.D,H=m.H,W2=W*2,D2=D*2,H2=H*2,V2=new Uint8Array(W2*D2*H2),R=VXROLE,P=m.P,x,y,z,a,b;
+  function o(x,y,z){return (x<0||y<0||z<0||x>=W||y>=D||z>=H)?0:m.V[(z*D+y)*W+x]}
+  function g2(x,y,z){return (x<0||y<0||z<0||x>=W2||y>=D2||z>=H2)?0:V2[(z*D2+y)*W2+x]}
+  function s2(x,y,z,c){if(x<0||y<0||z<0||x>=W2||y>=D2||z>=H2)return;V2[(z*D2+y)*W2+x]=c}
+  function role(v,r){return v&&R[r][P[v]]}
+  for(z=0;z<H;z++)for(y=0;y<D;y++)for(x=0;x<W;x++){var v=o(x,y,z);if(!v)continue;for(var k=0;k<8;k++)s2(2*x+(k&1),2*y+(k>>1&1),2*z+(k>>2),v)}
+  var FR=m.c('#fbf6ec'),SILL=m.c('#e6dccb'),DF=m.c('#6b3f22'),KNOB=m.c('#ffd166'),GLH={},MORT={},ROOFD={};
+  function isWD(v){return role(v,'win')||role(v,'door')||role(v,'glass')}
+  for(z=0;z<H;z++)for(y=0;y<D;y++)for(x=0;x<W;x++){var v=o(x,y,z),w=role(v,'win'),d=role(v,'door');if(!w&&!d)continue;
+    var N=[[1,0],[-1,0],[0,1],[0,-1]],n=null;for(var q=0;q<4;q++)if(!o(x+N[q][0],y+N[q][1],z)){n=N[q];break}if(!n)continue;
+    var ox=n[0]?(n[0]>0?2*x+1:2*x):null,oy=n[1]?(n[1]>0?2*y+1:2*y):null,tx=n[0]?0:1;
+    for(a=-1;a<=2;a++)for(b=-1;b<=2;b++){var X=ox!=null?ox:2*x+a,Y=oy!=null?oy:2*y+a,Z=2*z+b,cur=g2(X,Y,Z);
+      if(a>=0&&a<=1&&b>=0&&b<=1){if(w&&b===1){var gc=P[v],key=gc;if(!GLH[key])GLH[key]=m.c(vxMix(gc,'#ffffff',.45));s2(X,Y,Z,GLH[key])}continue}
+      if(!cur||isWD(cur))continue;if(d&&b<0)continue;s2(X,Y,Z,w?FR:DF)}
+    if(w&&!isWD(o(x,y,z-1))){for(a=-1;a<=2;a++){var X2=ox!=null?ox+n[0]:2*x+a,Y2=oy!=null?oy+n[1]:2*y+a;if(!g2(X2,Y2,2*z-1))s2(X2,Y2,2*z-1,SILL)}}
+    if(d&&isWD(o(x,y,z+1))&&!isWD(o(x,y,z-1))){var Xk=ox!=null?ox+n[0]:2*x+1,Yk=oy!=null?oy+n[1]:2*y+1;if(!g2(Xk,Yk,2*z+1))s2(Xk,Yk,2*z+1,KNOB)}}
+  /* 벽돌 줄눈 · 지붕 기와 줄 */
+  for(z=0;z<H2;z++)for(y=0;y<D2;y++)for(x=0;x<W2;x++){var u=V2[(z*D2+y)*W2+x];if(!u)continue;var c=P[u];
+    if(R.brick[c]){if(z%3===2||((x+y+(Math.floor(z/3)%2)*3)%6===0)){if(!MORT[c])MORT[c]=m.c(vxMix(c,'#f3e6d6',.45));V2[(z*D2+y)*W2+x]=MORT[c]}}
+    else if(R.roof[c]&&z%2){if(!ROOFD[c])ROOFD[c]=m.c(vxHex(c,.86));V2[(z*D2+y)*W2+x]=ROOFD[c]}}
+  /* 벽 아래 받침돌(조금 어둡게) · 벽 꼭대기 처마 줄(조금 밝게) · 집은 창턱에 꽃 */
+  var PL={},CO={},FLW=[m.c('#ff7aa2'),m.c('#ffd166'),m.c('#ff5d6c')],SL=SILL;
+  for(z=4;z<H2;z++)for(y=0;y<D2;y++)for(x=0;x<W2;x++){var u2=V2[(z*D2+y)*W2+x];if(!u2||u2===FR||u2===SL||u2===DF||u2===KNOB)continue;var c2=P[u2];if(R.win[c2]||R.door[c2]||R.glass[c2]||R.roof[c2])continue;
+    var side=!g2(x+1,y,z)||!g2(x-1,y,z)||!g2(x,y+1,z)||!g2(x,y-1,z);if(!side)continue;
+    if(z===4&&g2(x,y,3)){if(!PL[c2])PL[c2]=m.c(vxHex(c2,.8));V2[(z*D2+y)*W2+x]=PL[c2];continue}
+    var up=g2(x,y,z+1);if(z>6&&(!up||R.roof[P[up]])&&g2(x,y,z-1)&&g2(x,y,z-2)){if(!CO[c2])CO[c2]=m.c(vxMix(c2,'#ffffff',.35));V2[(z*D2+y)*W2+x]=CO[c2]}}
+  if(m.flowers)for(z=0;z<H2;z++)for(y=0;y<D2;y++)for(x=0;x<W2;x++){if(V2[(z*D2+y)*W2+x]!==SL||((x*7+y*13+z)%5))continue;if(!g2(x,y,z+1))s2(x,y,z+1,FLW[(x+y+z)%3])}
+  m.V=V2;m.W=W2;m.D=D2;m.H=H2;m.res=(m.res||10)*2;return m};
+/* ---- 빛: 해는 마을에 붙어 있음(+y 쪽이 가장 밝고, +x 중간, 반대쪽 어두움) → 돌리면 밝은 벽 · 어두운 벽이 바뀜
+   + 바닥 가까이 · 위가 막힌 곳 그늘 + 윗면 모서리 살짝 밝게 + 블록마다 아주 조금 다른 색(덜 밋밋하게) ---- */
+VModel.prototype.done=function(){var m=this,hz=0,W=m.W,D=m.D,H=m.H,V=m.V;m.TOP=[];m.SIDE=[];if(!m.res)m.res=10;var g0=Math.max(1,Math.round(m.res/5));
+  var RGB=m.P.map(function(c){if(!c)return null;var n=parseInt(c.slice(1),16);return [n>>16,n>>8&255,n&255,(VXROLE.glass[c]||VXROLE.win[c])?1:0]});
+  function at(x,y,z){return (x<0||y<0||z<0||x>=W||y>=D||z>=H)?0:V[(z*D+y)*W+x]}
+  function put(d,o,c,k){d[o]=Math.min(255,c[0]*k);d[o+1]=Math.min(255,c[1]*k);d[o+2]=Math.min(255,c[2]*k);d[o+3]=255}
+  for(var z=0;z<H;z++){var any=false,ti=null,si=null;
+    for(var y=0;y<D;y++)for(var x=0;x<W;x++){var v=V[(z*D+y)*W+x];if(!v)continue;if(!any){any=true;ti=new ImageData(W,D);si=new ImageData(W,D)}
+      var c=RGB[v],h=((x*73856093)^(y*19349663)^(z*83492791))>>>0,j=c[3]?1:1+((h%1000)/1000-.5)*.07;
+      var sb=0,e=0;if(!at(x,y+1,z)){sb=.9;e++}if(!at(x+1,y,z)){sb=Math.max(sb,.74);e++}if(!at(x-1,y,z)){sb=Math.max(sb,.6);e++}if(!at(x,y-1,z)){sb=Math.max(sb,.56);e++}if(!e)sb=.66;
+      if(z<g0)sb*=.86;var tb;if(at(x,y,z+1))tb=sb;else{var ao=0;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)if((dx||dy)&&at(x+dx,y+dy,z+1))ao++;tb=(e?1.06:1)*(1-.045*ao)}
+      var o=(y*W+x)*4;put(ti.data,o,c,tb*j);put(si.data,o,c,sb*j)}
+    var t=null,s=null;if(any){t=document.createElement('canvas');s=document.createElement('canvas');t.width=s.width=W;t.height=s.height=D;t.getContext('2d').putImageData(ti,0,0);s.getContext('2d').putImageData(si,0,0);hz=z+1}
+    m.TOP.push(t);m.SIDE.push(s)}
+  m.hz=hz;m.V=null;m.u=VX_T/m.res;return m};
 /* 단계: 그림 단계 표(CITY_ART t)가 있으면 그대로, 집은 레벨 그대로 */
 function vxTier(k,L){L=Math.max(1,L|0);if(k.charAt(0)==='z')return Math.min(5,L);var a=(typeof CITY_ART!=='undefined'&&CITY_ART[k]&&CITY_ART[k].t)||[1],t=1;for(var i=0;i<a.length;i++)if(L>=a[i])t=i+1;return t}
 function vxModel(k,L){var t=vxTier(k,L),key=k+'|'+t;if(VXC[key])return VXC[key];var f=VXM[k]||(k.charAt(0)==='z'&&VXM['z'+k.charAt(1)]);if(!f)return null;
-  var s=sz(k),m=null;try{m=f(t,s,k);if(m)m.done()}catch(e){try{console.error('vox',k,e)}catch(x){}m=null}VXC[key]=m;return m}
+  var s=sz(k),m=null;try{m=f(t,s,k);if(m){if(m.hd&&!m.noHD)m.hd();m.done()}}catch(e){try{console.error('vox',k,e)}catch(x){}m=null}VXC[key]=m;return m}
 /* 구운 그림 */
-var VX_U=6.788,VX_K=TH/TW,VX_DZ=.9,VXB={},VXBN=0,vxBudget=0;
+var VX_T=TW/Math.SQRT2,VX_U=6.788,VX_K=TH/TW,VX_DZ=.9,VXB={},VXBN=0,vxBudget=0;
 function vxZB(z){return Math.pow(2,Math.round(Math.log(z*DPR)/Math.LN2*3)/3)} /* 확대 단계(1/3 옥타브) */
-function vxBake(m,ai,zb){var S=Math.min(VX_U*zb,9),a=Math.PI/4+ai*Math.PI/60,dz=S*VX_DZ*VX_K*2/1.155,R=Math.ceil(Math.hypot(m.W,m.D)/2*S)+2,hh=Math.ceil(m.hz*dz)+3,c=document.createElement('canvas');
+function vxBake(m,ai,zb){var S=Math.min(m.u*zb,9),a=Math.PI/4+ai*Math.PI/60,dz=S*VX_DZ*VX_K*2/1.155,R=Math.ceil(Math.hypot(m.W,m.D)/2*S)+2,hh=Math.ceil(m.hz*dz)+3,c=document.createElement('canvas');
   c.width=R*2;c.height=Math.ceil(R*2*VX_K)+hh;var g=c.getContext('2d');g.imageSmoothingEnabled=false;var reps=Math.max(1,Math.ceil(dz)),cx=R,cy=hh+R*VX_K;
   for(var z=0;z<m.hz;z++){if(!m.TOP[z])continue;for(var q=0;q<reps;q++){var oy=z*dz+q*dz/reps;g.setTransform(1,0,0,1,0,0);g.translate(cx,cy-oy);g.scale(1,VX_K);g.rotate(a);g.drawImage(q===reps-1?m.TOP[z]:m.SIDE[z],-m.W/2*S,-m.D/2*S,m.W*S,m.D*S)}}
-  c.ox=cx;c.oy=cy;c.sc=S/(VX_U*zb);c.hpx=m.hz*dz;return c}
+  c.ox=cx;c.oy=cy;c.sc=S/(m.u*zb);c.hpx=m.hz*dz;return c}
 /* 돌리는 중(마지막 각도 바뀜 0.3초 안)에는 절반 해상도로 빨리 구움 → 멈추면 제 해상도로 조금씩 다시 */
 var VX_LR=null,VX_FAST=0;
 function vxGet(m,key,zb,ai,bake){var ck=key+'|'+zb,B=VXB[ck]||(VXB[ck]={});if(B[ai])return B[ai];if(bake){var t0=performance.now();B[ai]=vxBake(m,ai,zb);B[ai].zb=zb;VXBN++;vxBudget-=performance.now()-t0;if(VXBN>1400)vxTrim();return B[ai]}return null}
@@ -42,9 +85,9 @@ function vxTrim(){VXB={};VXBN=0}
 var VX_ON=true;
 /* art · drawArt · thumb 바꿔 끼우기 — cityart.js(그림 파일) · ux.js 가 이 파일보다 뒤에 붙으니, 다 읽힌 뒤 가장 바깥에서 감쌈 */
 function vxHook(){
-var _artVX=art;art=function(k,L,bp){if(VX_ON&&!bp&&(VXM[k]||(k&&k.charAt(0)==='z'&&VXM['z'+k.charAt(1)]))){var m=vxModel(k,L);if(m){var s=sz(k);return {vox:1,k:k,L:L,m:m,key:k+'|'+vxTier(k,L),ok:true,top:GY-(m.hz*VX_U*VX_DZ*VX_K*2/1.155+4)}}}
+var _artVX=art;art=function(k,L,bp){if(VX_ON&&!bp&&(VXM[k]||(k&&k.charAt(0)==='z'&&VXM['z'+k.charAt(1)]))){var ck=k+'|'+vxTier(k,L);if(!(ck in VXC)&&vxMB<=0)return {vox:1,pending:1,ok:true,top:GY-40}; /* 처음 들어올 때 모형 만들기를 한 화면 12ms 로 나눔(멈칫 없이 하나씩 나타남) */var t0=performance.now(),m=vxModel(k,L);vxMB-=performance.now()-t0;if(m){var s=sz(k);return {vox:1,k:k,L:L,m:m,key:k+'|'+vxTier(k,L),ok:true,top:GY-(m.hz*m.u*VX_DZ*VX_K*2/1.155+4)}}}
   if(VX_ON&&bp){var a=art(k,L,false);if(a&&a.vox){return {vox:1,bp:1,k:k,L:L,m:a.m,key:a.key,ok:true,top:a.top}}}return _artVX.apply(this,arguments)};
-var _drawArtVX=drawArt;drawArt=function(a,c,alpha,clipY,sy){if(!a||!a.vox)return _drawArtVX.apply(this,arguments);
+var _drawArtVX=drawArt;drawArt=function(a,c,alpha,clipY,sy){if(!a||!a.vox)return _drawArtVX.apply(this,arguments);if(a.pending)return;
   var zb=vxZB(cam.z),sp=vxSprite(a.m,a.key,zb);if(!sp)return;var f=cam.z*DPR/(sp.zb*sp.sc),w=sp.width*f/DPR,h=sp.height*f/DPR;
   ctx.save();if(alpha!=null)ctx.globalAlpha*=alpha;if(a.bp)ctx.globalAlpha*=.32;if(clipY!=null){ctx.beginPath();ctx.rect(0,clipY,VW,VH);ctx.clip()}ctx.imageSmoothingEnabled=f>1.4?false:true;
   var x=c.x-sp.ox*f/DPR,y=c.y-sp.oy*f/DPR;if(sy&&sy!==1){ctx.translate(c.x,c.y);ctx.scale(1/Math.sqrt(sy),sy);ctx.translate(-c.x,-c.y)}ctx.drawImage(sp,x,y,w,h);ctx.restore()};
@@ -52,9 +95,9 @@ var VXT={};var _thumbVX=thumb;thumb=function(k){if(VX_ON&&(VXM[k]||(k&&k.charAt(
 }
 setTimeout(vxHook,0);
 /* 바위 · 덤불도 블록으로(땅 그림 drawTer) */
-var _terVX=drawTer;drawTer=function(p,v,seed,t){if(!VX_ON||(v!==1&&v!==2))return _terVX.apply(this,arguments);if(cam.z<.2)return;var k=(v===1?'t_rock':'t_bush')+(Math.abs(seed|0)%3),m=vxModel(k,1);if(!m)return _terVX.apply(this,arguments);drawArt({vox:1,k:k,m:m,key:k+'|1',ok:true},p)};
+var _terVX=drawTer;drawTer=function(p,v,seed,t){if(!VX_ON||(v!==1&&v!==2))return _terVX.apply(this,arguments);if(cam.z<.2)return;var k=(v===1?'t_rock':'t_bush')+(Math.abs(seed|0)%3);if(!((k+'|1') in VXC)&&vxMB<=0)return;var t0=performance.now(),m=vxModel(k,1);vxMB-=performance.now()-t0;if(!m)return _terVX.apply(this,arguments);drawArt({vox:1,k:k,m:m,key:k+'|1',ok:true},p)};
 /* 한 화면마다 굽는 시간 8ms */
-var _frVX=drawWorld;drawWorld=function(){vxBudget=8;var rr=cam.r||0;if(VX_LR!==null&&rr!==VX_LR)VX_FAST=performance.now()+300;VX_LR=rr;return _frVX.apply(this,arguments)};
+var vxMB=12;var _frVX=drawWorld;drawWorld=function(){vxBudget=8;vxMB=12;var rr=cam.r||0;if(VX_LR!==null&&rr!==VX_LR)VX_FAST=performance.now()+300;VX_LR=rr;return _frVX.apply(this,arguments)};
 
 /* ---------- 화면 돌리기 단추 · 부드럽게 돌기 ---------- */
 var ROTGO=null;

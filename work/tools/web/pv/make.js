@@ -49,7 +49,8 @@ await ev("endRun(false,true)");await warm(10);await hide();await ev("showTab('ho
 await setAuto(true);await hide();await p.click('#tab-city',{timeout:8000});await p.waitForTimeout(4500);await hide();
 let cf=p.frames().find(x=>x.url().includes('city.html'));
 await cf.evaluate(()=>{const x=document.getElementById('pX');if(x)x.click();window.__cityArt.focus('hall',0.9);['toast','goal'].forEach(i=>{const t=document.getElementById(i);if(t)t.style.display='none'});[...document.querySelectorAll('body *')].forEach(e=>{const r=e.getBoundingClientRect();if(r.top>40&&r.top<130&&r.width>300&&r.height>30&&r.height<120&&getComputedStyle(e).position!=='static')e.style.visibility='hidden'})});await p.waitForTimeout(2500);await hide();
-await setAuto(false);await cap(CAP[5],true);await rec(135);
+await cf.evaluate(()=>{try{window.__vox.night(0);window.__vox.rot(-.35)}catch(e){}});await p.waitForTimeout(1500);
+await setAuto(false);await cap(CAP[5],true);await rec(135,i=>cf.evaluate(r=>{try{window.__vox.rot(r)}catch(e){}},-.35+i*.0065));/* 1.1.35: 블록 마을이 천천히 돌아감 */
 // 6) 물고기 꾸미기(상점)
 await setAuto(true);await hide();await ev("showTab('sea');try{seaJump('secDeco',0)}catch(e){}");await p.waitForTimeout(1500);await p.evaluate(()=>{['banner','toast'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display='none'})});await setAuto(false);
 await cap('');await rec(75);

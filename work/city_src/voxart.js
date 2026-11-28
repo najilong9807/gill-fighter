@@ -21,8 +21,14 @@ function wins(m,x0,y0,x1,y1,z,col,step,h){step=step||3;h=h||2;for(var k=0;k<h;k+
 function door(m,x,y1,z0,w,h,col){for(var z=z0;z<z0+h;z++)for(var k=0;k<w;k++)m.set(x+k,y1,z,col)}
 function pyr(m,x0,y0,x1,y1,z,col,col2,over){over=over==null?1:over;var k=0;while(x0-over+k<=x1+over-k&&y0-over+k<=y1+over-k){m.box(x0-over+k,y0-over+k,z+k,x1+over-k,y1+over-k,z+k,(k%2&&col2)?col2:col);k++}return z+k}
 function gable(m,x0,y0,x1,y1,z,col,col2){var k=0;while(y0-1+k<=y1+1-k){m.box(x0-1,y0-1+k,z+k,x1+1,y1+1-k,z+k,(k%2&&col2)?col2:col);k++}return z+k}
-function dome(m,cx,cy,z0,r,cA,cB,seg){seg=seg||8;for(var z=0;z<=r;z++){var rr=Math.sqrt(Math.max(0,r*r-z*z));for(var y=R(cy-r-1);y<=R(cy+r+1);y++)for(var x=R(cx-r-1);x<=R(cx+r+1);x++){var d=Math.hypot(x-cx,y-cy);if(d<=rr+.3){var a=Math.atan2(y-cy,x-cx);m.set(x,y,z0+z,(cB&&Math.floor((a+Math.PI)/(Math.PI*2/seg))%2)?cB:cA)}}}return z0+r}
-function cyl(m,cx,cy,z0,z1,r,col,col2,every){for(var z=z0;z<=z1;z++)for(var y=R(cy-r-1);y<=R(cy+r+1);y++)for(var x=R(cx-r-1);x<=R(cx+r+1);x++)if(Math.hypot(x-cx,y-cy)<=r+.2)m.set(x,y,z,(col2&&every&&(z-z0)%every===0)?col2:col)}
+/* 둥근 모양(돔 · 원통 · 양파 돔 · 둥근 지붕)은 2배로 잘게 나눈 뒤 그 해상도에서 바로 그림(vox.js hd → hiDraw) — 계단 없이 둥글게 */
+function domeLo(m,cx,cy,z0,r,cA,cB,seg){seg=seg||8;for(var z=0;z<=r;z++){var rr=Math.sqrt(Math.max(0,r*r-z*z));for(var y=R(cy-r-1);y<=R(cy+r+1);y++)for(var x=R(cx-r-1);x<=R(cx+r+1);x++){var d=Math.hypot(x-cx,y-cy);if(d<=rr+.3){var a=Math.atan2(y-cy,x-cx);m.set(x,y,z0+z,(cB&&Math.floor((a+Math.PI)/(Math.PI*2/seg))%2)?cB:cA)}}}return z0+r}
+function cylLo(m,cx,cy,z0,z1,r,col,col2,every){for(var z=z0;z<=z1;z++)for(var y=R(cy-r-1);y<=R(cy+r+1);y++)for(var x=R(cx-r-1);x<=R(cx+r+1);x++)if(Math.hypot(x-cx,y-cy)<=r+.2)m.set(x,y,z,(col2&&every&&(z-z0)%every===0)?col2:col)}
+function hi(m,a){if(m.noHi)return false;(m.hi||(m.hi=[])).push(a);return true}
+function dome(m,cx,cy,z0,r,cA,cB,seg){if(!hi(m,['dome',cx,cy,z0,r,cA,cB,seg||8]))domeLo(m,cx,cy,z0,r,cA,cB,seg);return z0+r}
+function cyl(m,cx,cy,z0,z1,r,col,col2,every){if(!hi(m,['cyl',cx,cy,z0,z1,r,col,col2,every]))cylLo(m,cx,cy,z0,z1,r,col,col2,every)}
+function onion(m,cx,cy,z0,r,h,cA,cB){if(!hi(m,['onion',cx,cy,z0,r,h,cA,cB]))domeLo(m,cx,cy,z0,r,cA,cB,6);return z0+h}
+function hip(m,x0,y0,x1,y1,z0,h,col,col2){if(!hi(m,['hip',x0,y0,x1,y1,z0,h,col,col2||null]))pyr(m,x0,y0,x1,y1,z0,col,col2,1);return z0+h}
 function kelp(m,x,y,h,z0){z0=z0||2;for(var z=z0;z<z0+h;z++){var o=R(Math.sin(z*.8+x)*.7);m.set(x+o,y,z,z%2?C.kelp:C.kelpD)}}
 function coral(m,x,y,z0,col){z0=z0||2;col=col||C.coral;m.set(x,y,z0,col);m.set(x,y,z0+1,col);m.set(x+1,y,z0+2,col);m.set(x-1,y,z0+2,col);m.set(x,y,z0+3,col)}
 function shellTop(m,x,y,z){m.set(x,y,z,C.shell);m.set(x-1,y,z,C.shell);m.set(x+1,y,z,C.shell);m.set(x,y,z+1,C.shell)}
@@ -41,13 +47,13 @@ V.hall=function(t){var m=M(3,48);slab(m,C.cream,C.creamD);var W=m.W,cx=W/2-.5,cy
   block(m,R(cx-w),R(cy-w+1),R(cx+w),R(cy+w-2),2,h,t>=4?C.pink:C.pinkD);wins(m,R(cx-w),R(cy-w+1),R(cx+w),R(cy+w-2),5,C.win,3,2);if(t>=3)wins(m,R(cx-w),R(cy-w+1),R(cx+w),R(cy+w-2),10,C.win,3,2);
   block(m,R(cx)-1,R(cy+w-2),R(cx)+1,R(cy+w-2),2,6,C.door);for(var k3=-2;k3<=2;k3++)m.set(R(cx)+k3,R(cy+w-2),7+(Math.abs(k3)<2?1:0),C.shell);m.set(R(cx)-2,R(cy+w-2),6,C.shell);m.set(R(cx)+2,R(cy+w-2),6,C.shell);
   if(t>=2){var tw=[[R(cx-w),R(cy-w+1)],[R(cx+w)-2,R(cy-w+1)],[R(cx-w),R(cy+w-2)-2],[R(cx+w)-2,R(cy+w-2)-2]],th=h+3+t;
-    tw.forEach(function(p,i){if(t<4&&i>1)return;block(m,p[0],p[1],p[0]+2,p[1]+2,2,th,C.pinkD);m.box(p[0],p[1],th+1,p[0]+2,p[1]+2,th+1,C.gold);m.set(p[0]+1,p[1]+1,th+2,C.gold);m.set(p[0]+1,p[1]+1,th+3,C.goldD)})}
+    tw.forEach(function(p,i){if(t<4&&i>1)return;block(m,p[0],p[1],p[0]+2,p[1]+2,2,th,C.pinkD);dome(m,p[0]+1,p[1]+1,th+1,1.9,C.gold,C.goldD,6);m.set(p[0]+1,p[1]+1,th+4,C.goldD)})}
   var dr=[0,5,6,8,9,10,11][t];dome(m,cx,cy-1,h+1,dr,t>=3?C.gold:C.coral,t>=3?C.goldD:C.pinkD,t>=5?12:8);m.set(R(cx),R(cy-1),h+dr+2,C.crL);m.set(R(cx),R(cy-1),h+dr+3,t>=6?C.cr:C.crL);
   if(t>=6){for(var a=0;a<16;a++){var an=a/16*Math.PI*2;m.set(R(cx+Math.cos(an)*(w+1)),R(cy+Math.sin(an)*(w-1)),2,C.goldD)}}
   kelp(m,2,W-3,6);kelp(m,W-3,W-3,7);coral(m,3,3);return m};
 /* ---------- 👑 용왕 궁전 (3칸): 하얀 · 청록 궁 + 탑 3개 + 진주 ---------- */
 V.palace=function(t){var m=M(3,48);slab(m,C.white,C.ice);var W=m.W,cx=W/2-.5,cy=W/2-.5;block(m,4,5,W-5,W-6,2,13+2*t,C.mintW);wins(m,4,5,W-5,W-6,5,C.winB,3,2);wins(m,4,5,W-5,W-6,10,C.winB,3,2);
-  [[5,6,22+3*t],[W-8,6,22+3*t],[R(cx)-1,R(cy)-1,28+4*t]].forEach(function(p){block(m,p[0],p[1],p[0]+3,p[1]+3,2,p[2],C.teal);pyr(m,p[0],p[1],p[0]+3,p[1]+3,p[2]+1,C.roofB,C.sirB,1)});
+  [[5,6,22+3*t],[W-8,6,22+3*t],[R(cx)-1,R(cy)-1,28+4*t]].forEach(function(p){block(m,p[0],p[1],p[0]+3,p[1]+3,2,p[2],C.teal);onion(m,p[0]+1.5,p[1]+1.5,p[2]+1,2.7,6,C.roofB,C.sirB);m.set(R(p[0]+1.5),R(p[1]+1.5),p[2]+8,C.gold)});
   dome(m,cx,cy+3,15+2*t,5,C.gold,C.goldD,10);m.set(R(cx),R(cy+3),22+2*t,C.white);door(m,R(cx)-1,W-6,2,3,6,C.goldD);return m};
 /* ---------- 💨 산소 펌프 (1칸): 청록 원통 + 유리 꼭대기 + 거품 ---------- */
 V.pump=function(t){var m=M(1,30);slab(m,C.greyD,C.grey);cyl(m,4.5,4.5,2,8+2*t,2.6,C.teal,C.tealD,3);cyl(m,4.5,4.5,9+2*t,11+2*t,2.2,C.glass);
@@ -90,7 +96,7 @@ V.diner=function(t){var m=M(2,36);slab(m,C.stone,C.stone2);block(m,3,3,16,13,2,8
   [[4,17],[13,17]].forEach(function(p){m.box(p[0],p[1],2,p[0]+2,p[1],3,C.wood);m.set(p[0]+1,p[1],4,C.white);m.set(p[0]-1,p[1],2,C.woodD);m.set(p[0]+3,p[1],2,C.woodD)});return m};
 /* ---------- 🎓 학교 (2칸): 노란 벽 + 빨간 지붕 + 종탑 + 깃발 + 시계 ---------- */
 V.school=function(t){var m=M(2,44);slab(m,C.sandE,C.sand2);block(m,2,4,17,14,2,9+2*t,C.yel);wins(m,2,4,17,14,5,C.winD,3,2);if(t>=2)wins(m,2,4,17,14,10,C.winD,3,2);door(m,8,14,2,3,5,C.door);
-  var rz=gable(m,2,4,17,14,10+2*t,C.roofR,C.fireD);block(m,8,7,11,10,10+2*t,rz+5,C.cream);m.box(9,8,rz+2,10,9,rz+3,C.gold);pyr(m,8,7,11,10,rz+6,C.roofR,null,1);
+  var rz=gable(m,2,4,17,14,10+2*t,C.roofR,C.fireD);block(m,8,7,11,10,10+2*t,rz+5,C.cream);m.box(9,8,rz+2,10,9,rz+3,C.gold);dome(m,9.5,8.5,rz+6,2.3,C.roofR,C.fireD,8);m.set(9,8,rz+9,C.gold);
   for(var a=0;a<8;a++){var an=a/8*Math.PI*2;m.set(R(9.5+Math.cos(an)*1.6),14,R(7+2*t+Math.sin(an)*1.6),C.white)}m.set(9,14,7+2*t,C.dark);
   for(var z=2;z<=rz+6;z++)m.set(18,17,z,C.metal);m.box(18,14,rz+3,18,16,rz+6,C.flag);m.box(3,16,2,6,18,2,C.sand2);return m};
 /* ---------- 🏥 병원 (2칸): 흰 벽 + 민트 띠 + 지붕 · 벽에 큰 빨간 십자 ---------- */
@@ -115,7 +121,7 @@ V.pearl=function(t){var m=M(2,26);slab(m,C.stone,C.stone2);m.box(1,1,2,18,18,2,C
 /* ---------- 🚋 해류 열차역 (2칸): 플랫폼 + 지붕 + 시계탑 + 레일 ---------- */
 V.train=function(t){var m=M(2,40);slab(m,C.stone,C.stone2);for(var y=0;y<20;y++){m.set(3,y,2,C.metal);m.set(6,y,2,C.metal);if(y%2)m.box(3,y,2,6,y,2,C.woodD)}
   m.box(8,1,2,18,18,3,C.creamD);for(var y=2;y<=17;y+=5){m.box(9,y,4,9,y,10+t,C.woodD);m.box(17,y,4,17,y,10+t,C.woodD)}m.box(7,1,11+t,18,18,11+t,C.roofB);m.box(8,2,12+t,17,17,12+t,C.sirB);
-  block(m,11,7,14,10,12+t,20+2*t,C.cream);m.box(12,10,17+2*t,13,10,18+2*t,C.white);pyr(m,11,7,14,10,21+2*t,C.roofB,null,1);m.box(3,8,3,6,13,6,C.teal);m.box(3,8,7,6,13,7,C.tealD);return m};
+  block(m,11,7,14,10,12+t,20+2*t,C.cream);m.box(12,10,17+2*t,13,10,18+2*t,C.white);dome(m,12.5,8.5,21+2*t,2.3,C.roofB,C.sirB,8);m.set(12,8,24+2*t,C.gold);m.box(3,8,3,6,13,6,C.teal);m.box(3,8,7,6,13,7,C.tealD);return m};
 /* ---------- 🐠 아가미 수족관 (2칸): 유리 돔 안에 물고기 ---------- */
 V.aqua=function(t){var m=M(2,40);slab(m,C.shell,C.pink);m.box(2,2,2,17,17,3,C.pinkD);dome(m,9.5,9.5,4,6+t,C.glass,'#9fe6ff',10);
   var f=[[7,8,7,C.orange],[12,10,9,C.yel],[9,12,6,C.sirR],[11,7,11,C.sky]];f.forEach(function(p){m.set(p[0],p[1],p[2],p[3]);m.set(p[0]+1,p[1],p[2],p[3]);m.set(p[0]-1,p[1],p[2],C.white)});
@@ -131,10 +137,10 @@ var HW=[C.pink,C.cream,C.sky],HR=[C.roofR,C.roofO,C.roofB];
 V.zR=function(t,s,k){var v=+k.charAt(2)||0,m=M(1,40);m.flowers=1;m.shutter=['#3e8f50','#5c8fe6','#e8606f'][v];m.doorHood=HR[v];var wall=HW[v],h=3+t*2;
   if(t>=4)m.post2=function(m){/* 2배 좌표: 층마다 앞쪽(+y) 발코니 · 난간 */var y0=16,rail='#fbf6ec',fl='#d9c7a8';for(var z=14;z<m.H-14;z+=12){if(!m.get(9,y0-1,z))break;m.box(6,y0,z,13,y0+2,z,fl);for(var x=6;x<=13;x++){m.set(x,y0+2,z+1,rail);if(x%2===0)m.set(x,y0+2,z+2,rail)}m.box(6,y0+2,z+3,13,y0+2,z+3,rail);m.set(7,y0+1,z+1,'#ff7aa2');m.set(12,y0+1,z+1,'#5fbf4a')}};slab(m,C.sand,C.sand2,0);
   if(t>=4){block(m,2,2,7,7,2,4+t*3,wall);for(var z=5;z<=4+t*3;z+=3)wins(m,2,2,7,7,z,C.win,2,1);door(m,4,7,2,2,3,C.door);var rz=5+t*3;
-    if(v===0)pyr(m,2,2,7,7,rz,HR[v],null,1);else if(v===1)dome(m,4.5,4.5,rz,3,HR[v],C.pinkD,8);else{m.box(1,1,rz,8,8,rz,C.greyD);kelp(m,3,3,3,rz+1);coral(m,6,6,rz+1)}
+    if(v===0)hip(m,2,2,7,7,rz,4,HR[v]);else if(v===1)dome(m,4.5,4.5,rz,3,HR[v],C.pinkD,8);else{m.box(1,1,rz,8,8,rz,C.greyD);kelp(m,3,3,3,rz+1);coral(m,6,6,rz+1)}
     return m}
   block(m,1,1,8,8,2,h,wall);wins(m,1,1,8,8,4,C.win,3,t>=3?2:1);door(m,4,8,2,2,3,C.door);
-  if(v===0)pyr(m,1,1,8,8,h+1,HR[v],null,1);else if(v===1){dome(m,4.5,4.5,h+1,4,C.pink,C.pinkD,8);m.set(4,4,h+6,C.gold)}else{gable(m,1,1,8,8,h+1,HR[v],C.sirB)}
+  if(v===0)hip(m,1,1,8,8,h+1,5,HR[v]);else if(v===1){dome(m,4.5,4.5,h+1,4,C.pink,C.pinkD,8);m.set(4,4,h+6,C.gold)}else{gable(m,1,1,8,8,h+1,HR[v],C.sirB)}
   m.box(7,2,h+1,7,2,h+3,C.brick);if(t>=2){kelp(m,0,9,3);coral(m,9,9)}return m};
 V.zC=function(t,s,k){var v=+k.charAt(2)||0,m=M(1,40),aw=[C.roofR,C.teal,C.orange][v],h=3+t*2;
   m.post2=function(m){var z=2*h-2;for(var y=16;y<=19;y++)m.set(18,y,z+1,'#6b3f22');m.box(18,18,z-3,18,19,z,'#fbf6ec');m.box(18,18,z-2,18,19,z-1,aw);m.doorHood=0};slab(m,C.stone,C.stone2,0);
@@ -187,7 +193,7 @@ var POST={
 Object.keys(POST).forEach(function(k){var f=V[k];V[k]=function(t,s,kk){var m=f(t,s,kk);if(m){var pp=m.post2;m.post2=function(mm){if(pp)pp(mm);POST[k](mm)}}return m}});
 /* ---------- 땅: 바위(🪨 치우면 산호석) · 다시마 덤불(🌿 치우면 다시마) — 3모양씩 ---------- */
 [0,1,2].forEach(function(v){SZ['t_rock'+v]=1;SZ['t_bush'+v]=1;
-  V['t_rock'+v]=function(){var m=M(1,16),rnd=vxRnd(11+v*7);[[4.5,4.5,3.2,4+v],[2.5,6,1.8,2],[6.5,3,2,3-v%2]].forEach(function(q,i){if(i===2&&v===0)return;for(var z=0;z<q[3];z++){var r=q[2]*Math.sqrt(1-z/(q[3]+.6));cyl(m,q[0],q[1],z,z,r,(z+i)%2?C.st:C.st2)}});
+  V['t_rock'+v]=function(){var m=M(1,16);m.noHi=1;var rnd=vxRnd(11+v*7);[[4.5,4.5,3.2,4+v],[2.5,6,1.8,2],[6.5,3,2,3-v%2]].forEach(function(q,i){if(i===2&&v===0)return;for(var z=0;z<q[3];z++){var r=q[2]*Math.sqrt(1-z/(q[3]+.6));cyl(m,q[0],q[1],z,z,r,(z+i)%2?C.st:C.st2)}});
     for(var k=0;k<6;k++){var x=R(2+rnd()*6),y=R(2+rnd()*6),zt=m.top(x,y);if(zt>1)m.set(x,y,zt-1,C.stH)}m.set(4,4,m.top(4,4),C.kelp);return m};
   V['t_bush'+v]=function(){var m=M(1,18),rnd=vxRnd(5+v*9);for(var k=0;k<6+v;k++){var x=R(2+rnd()*6),y=R(2+rnd()*6),h=4+R(rnd()*6);kelp(m,x,y,h,0);for(var z=1;z<h;z+=2){m.set(x+(z%4?1:-1),y,z,C.kelp);m.set(x,y+(z%4?-1:1),z+1,C.kelpD)}}if(v===1)coral(m,3,7,0);if(v===2){m.set(6,6,0,C.shell);m.set(7,6,0,C.shell)}return m}});
 /* 열차 정거장 · 기타 이름은 transit.js 등에서 추가되는 장식 — 모형 없으면 예전 그림 그대로 */

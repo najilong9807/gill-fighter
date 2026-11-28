@@ -24,6 +24,19 @@ VModel.prototype.hd=function(){var m=this,W=m.W,D=m.D,H=m.H,W2=W*2,D2=D*2,H2=H*2
   function s2(x,y,z,c){if(x<0||y<0||z<0||x>=W2||y>=D2||z>=H2)return;V2[(z*D2+y)*W2+x]=c}
   function role(v,r){return v&&R[r][P[v]]}
   for(z=0;z<H;z++)for(y=0;y<D;y++)for(x=0;x<W;x++){var v=o(x,y,z);if(!v)continue;for(var k=0;k<8;k++)s2(2*x+(k&1),2*y+(k>>1&1),2*z+(k>>2),v)}
+  /* 둥근 모양을 2배 해상도에서 바로 그림 */
+  if(m.hi)m.hi.forEach(function(q){var t=q[0];
+    if(t==='dome'){var CX=2*q[1]+.5,CY=2*q[2]+.5,Z0=2*q[3],Rr=2*q[4]+.6,cA=m.c(q[5]),cB=q[6]?m.c(q[6]):cA,seg=q[7]||8;
+      for(var zz=0;zz<=Math.ceil(Rr);zz++){var rr=Rr*Math.sqrt(Math.max(0,1-(zz/(Rr+.01))*(zz/(Rr+.01))));if(rr<.45&&zz>0){if(zz<=Rr+.5)s2(Math.floor(CX),Math.floor(CY),Z0+zz,cA);continue}
+        for(var yy=Math.floor(CY-rr-1);yy<=Math.ceil(CY+rr+1);yy++)for(var xx=Math.floor(CX-rr-1);xx<=Math.ceil(CX+rr+1);xx++){var dd=Math.hypot(xx+.5-CX-.5,yy+.5-CY-.5);if(dd<=rr){var an=Math.atan2(yy-CY,xx-CX);s2(xx,yy,Z0+zz,Math.floor((an+Math.PI)/(Math.PI*2/seg))%2?cB:cA)}}}}
+    else if(t==='cyl'){var CX2=2*q[1]+.5,CY2=2*q[2]+.5,Rc=2*q[5]+.5,ca=m.c(q[6]),cb=q[7]?m.c(q[7]):ca,ev=q[8];
+      for(var z2=2*q[3];z2<=2*q[4]+1;z2++){var band=cb!==ca&&ev&&(Math.floor(z2/2)-q[3])%ev===0;for(var y2=Math.floor(CY2-Rc-1);y2<=Math.ceil(CY2+Rc+1);y2++)for(var x2=Math.floor(CX2-Rc-1);x2<=Math.ceil(CX2+Rc+1);x2++)if(Math.hypot(x2-CX2,y2-CY2)<=Rc)s2(x2,y2,z2,band?cb:ca)}}
+    else if(t==='onion'){var CX3=2*q[1]+.5,CY3=2*q[2]+.5,Z3=2*q[3],R3=2*q[4]+.5,H3=2*q[5],oa=m.c(q[6]),ob=q[7]?m.c(q[7]):oa;
+      for(var z3=0;z3<=H3;z3++){var tt=z3/H3,r3=R3*Math.min(1,(0.62+0.9*Math.sin(Math.PI*Math.min(1,tt*1.25)))*Math.pow(1-tt,0.85));if(r3<.5){s2(Math.floor(CX3),Math.floor(CY3),Z3+z3,oa);continue}
+        for(var y3=Math.floor(CY3-r3-1);y3<=Math.ceil(CY3+r3+1);y3++)for(var x3=Math.floor(CX3-r3-1);x3<=Math.ceil(CX3+r3+1);x3++)if(Math.hypot(x3-CX3,y3-CY3)<=r3){var a3=Math.atan2(y3-CY3,x3-CX3);s2(x3,y3,Z3+z3,Math.floor((a3+Math.PI)/(Math.PI/4))%2?ob:oa)}}}
+    else if(t==='hip'){var X0=2*q[1]-2,Y0=2*q[2]-2,X1=2*q[3]+3,Y1=2*q[4]+3,Z4=2*q[5],H4=2*q[6],hc=m.c(q[7]),hd2=m.c(q[8]||vxHex(q[7],.86)),mx=(X0+X1)/2,my=(Y0+Y1)/2,hx=(X1-X0)/2+.5,hy=(Y1-Y0)/2+.5;
+      for(var z4=0;z4<=H4;z4++){var f=Math.sqrt(Math.max(0,1-Math.pow(z4/(H4+.6),2))),ax=hx*f,ay=hy*f;if(ax<.5)break;
+        for(var y4=Math.floor(my-ay);y4<=Math.ceil(my+ay);y4++)for(var x4=Math.floor(mx-ax);x4<=Math.ceil(mx+ax);x4++){var ux=Math.abs(x4+.5-mx-.5)/ax,uy=Math.abs(y4+.5-my-.5)/ay;if(Math.pow(ux,4)+Math.pow(uy,4)<=1)s2(x4,y4,Z4+z4,z4%2?hd2:hc)}}}});
   var FR=m.c('#fbf6ec'),SILL=m.c('#e6dccb'),DF=m.c('#6b3f22'),KNOB=m.c('#ffd166'),GLH={},MORT={},ROOFD={},SHUT=m.c(m.shutter||'#5c8fe6'),HOOD=m.c(m.doorHood||'#e8606f'),POT=m.c('#b8643a'),LEAF=m.c('#5fbf4a'),LEAF2=m.c('#8fe07a'),PLANT={};
   function isWD(v){return role(v,'win')||role(v,'door')||role(v,'glass')}
   for(z=0;z<H;z++)for(y=0;y<D;y++)for(x=0;x<W;x++){var v=o(x,y,z),w=role(v,'win'),d=role(v,'door');if(!w&&!d)continue;

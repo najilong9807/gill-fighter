@@ -122,7 +122,7 @@ function vxBake(m,ai,zb){var NT=VX_N;if(NT)m.night();var TOPS=NT?m.TOPN:m.TOP,SI
 var VX_LR=null,VX_FAST=0;
 function vxGet(m,key,zb,ai,bake){var ck=key+'|'+zb+(VX_N?'|N':''),B=VXB[ck]||(VXB[ck]={});if(B[ai])return B[ai];if(bake){var t0=performance.now();B[ai]=vxBake(m,ai,zb);B[ai].zb=zb;VXBN++;vxBudget-=performance.now()-t0;if(VXBN>1400)vxTrim();return B[ai]}return null}
 function vxNear(key,zb,ai){var B=VXB[key+'|'+zb+(VX_N?'|N':'')];if(!B)return null;var best=null,bd=999;for(var k in B){var d=Math.abs(((+k-ai)%120+180)%120-60);if(d<bd){bd=d;best=B[k]}}return best}
-function vxSprite(m,key,zb){var r=((cam.r||0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ai=Math.round(r/(Math.PI/60))%120,fast=performance.now()<VX_FAST,zl=Math.max(.5,zb/2);
+function vxSprite(m,key,zb,ex){var r=(((cam.r||0)+(ex||0))%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ai=Math.round(r/(Math.PI/60))%120,fast=performance.now()<VX_FAST,zl=Math.max(.5,zb/2);
   if(!fast){var s=vxGet(m,key,zb,ai,vxBudget>0);if(s)return s}
   var af=fast?Math.round(ai/3)*3%120:ai; /* 돌리는 중엔 9°마다 */
   return vxGet(m,key,zl,af,vxBudget>0)||vxNear(key,zb,ai)||vxNear(key,zl,ai)||vxGet(m,key,zl,af,true)}
@@ -148,6 +148,9 @@ var RPI=null,RPP=null,RPK='';function roadPat(){try{if(!RPI){RPI=document.create
   if(!RPP)RPP=ctx.createPattern(RPI,'repeat');var R=rbUp(),o=sc(-.5,-.5),z=cam.z,key=R.r+'|'+z+'|'+Math.round(o.x)+'|'+Math.round(o.y);if(RPK!==key){RPK=key;RPP.setTransform(new DOMMatrix([R.ix*z/32,R.iy*z/32,R.jx*z/32,R.jy*z/32,o.x,o.y]))}return RPP}catch(e){return null}}
 /* 바위 · 덤불도 블록으로(땅 그림 drawTer) */
 var _terVX=drawTer;drawTer=function(p,v,seed,t){if(!VX_ON||(v!==1&&v!==2))return _terVX.apply(this,arguments);if(cam.z<.2)return;var k=(v===1?'t_rock':'t_bush')+(Math.abs(seed|0)%3);if(!((k+'|1') in VXC)&&vxMB<=0)return;var t0=performance.now(),m=vxModel(k,1);vxMB-=performance.now()-t0;if(!m)return _terVX.apply(this,arguments);drawArt({vox:1,k:k,m:m,key:k+'|1',ok:true},p)};
+/* ---- 블록 인물 · 탈것(figs.js): 작은 모형을 2배 해상도로 바로 만들고(디테일 단계 없음), 가는 방향(ex, 라디안)만큼 돌려 그림 ---- */
+function vxFig(key,fn){if(key in VXC)return VXC[key];var m=null;try{m=fn();if(m){m.noHD=1;m.res=20;m.done()}}catch(e){try{console.error('fig',key,e)}catch(x){}m=null}VXC[key]=m;return m}
+function vxDrawFig(m,key,x,y,ex,alpha){if(!m)return;var zb=vxZB(cam.z),sp=vxSprite(m,key,zb,ex);if(!sp)return;var f=cam.z*DPR/(sp.zb*sp.sc);ctx.save();if(alpha!=null)ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=f>1.4?false:true;ctx.drawImage(sp,x-sp.ox*f/DPR,y-sp.oy*f/DPR,sp.width*f/DPR,sp.height*f/DPR);ctx.restore()}
 /* 한 화면마다 굽는 시간 8ms */
 var vxMB=12;var _frVX=drawWorld;drawWorld=function(){vxBudget=8;vxMB=12;VX_NK=vxNightK();VX_N=VX_NK>.5;var rr=cam.r||0;if(VX_LR!==null&&rr!==VX_LR)VX_FAST=performance.now()+300;VX_LR=rr;var r=_frVX.apply(this,arguments);VXBID=null;return r};
 

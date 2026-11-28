@@ -162,7 +162,7 @@ function rotTick(){if(!ROTGO)return;var e=Math.min(1,(performance.now()-ROTGO.t0
 var VLAB_ON=true;function drawVLab(){if(!VLAB_ON||cam.z<.3||!VLAB.length)return;var r=cam.z<.55?10:12;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(r+3)+'px sans-serif';
   VLAB.forEach(function(l){var y=Math.max(70,l.y-r);ctx.fillStyle='rgba(255,253,247,.94)';ctx.strokeStyle=OUT;ctx.lineWidth=2;ctx.beginPath();ctx.arc(l.x,y,r,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(l.x-4,y+r-1);ctx.lineTo(l.x,y+r+5);ctx.lineTo(l.x+4,y+r-1);ctx.fill();ctx.fillStyle=OUT;ctx.fillText(l.ic,l.x,y+1)});ctx.restore()}
 var _fxVX=drawFX;drawFX=function(){rotTick();try{drawVLab()}catch(e){}return _fxVX.apply(this,arguments)};
-(function(){var s=$('side');if(!s||$('bRotL'))return;var st=document.createElement('style');st.textContent='#rotBox{display:flex;gap:4px}#rotBox button{width:44px;height:44px;font-size:20px;font-weight:900;padding:0}';document.head.appendChild(st);
+(function(){var s=$('side');if(!s||$('bRotL'))return;var st=document.createElement('style');st.textContent='#rotBox{display:flex;flex-direction:column;gap:8px}#rotBox button{width:44px;height:44px;font-size:20px;font-weight:900;padding:0}';document.head.appendChild(st);
   var d=document.createElement('div');d.id='rotBox';d.innerHTML='<button id="bRotL" type="button" aria-label="왼쪽으로 돌리기">⟲</button><button id="bRotR" type="button" aria-label="오른쪽으로 돌리기">⟳</button>';s.appendChild(d);
   var step=Math.PI/4;$('bRotL').onclick=function(){var r=ROTGO?ROTGO.to:(cam.r||0);rotTo(Math.round((r-step)/step)*step);try{snd('tap')}catch(e){}};
   $('bRotR').onclick=function(){var r=ROTGO?ROTGO.to:(cam.r||0);rotTo(Math.round((r+step)/step)*step);try{snd('tap')}catch(e){}}})();

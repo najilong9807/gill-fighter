@@ -30,14 +30,14 @@ const setAuto=async v=>{await p.evaluate(v=>__auto(v),v);for(const f of frames()
 const cdp=await c.newCDPSession(p);const D=__dirname+'/fr_'+LG;fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(D);let N=0;
 const rec=async(n,each)=>{for(let i=0;i<n;i++){if(each)await each(i);await adv(1000/FPS);const r=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:93,clip:{x:0,y:0,width:443,height:960,scale:2}});fs.writeFileSync(D+'/'+String(N++).padStart(5,'0')+'.jpg',Buffer.from(r.data,'base64'))}};
 const warm=async n=>{for(let i=0;i<n;i++)await adv(1000/FPS)};
-const PILOT=`window.__pre=function(){if(state!=='play')return;if(P.surv){var a=t*.9;joy={id:-7,ox:0,oy:0,x:Math.cos(a)*50,y:Math.sin(a)*35};return}var best=null,bd=1e9,ax=0,ay=0;for(var i=0;i<fish.length;i++){var f=fish[i],dx=f.x-P.x,dy=f.y-P.y,d=Math.hypot(dx,dy)+1;if(f.s>P.s*1.05){if(d<P.s*6+f.s*2){ax-=dx/d*3;ay-=dy/d*3}}else if(f.s<P.s*.92&&d<bd){bd=d;best=f}}if(best){ax+=(best.x-P.x)/bd;ay+=(best.y-P.y)/bd}else{ax=1}var m=Math.hypot(ax,ay)||1;joy={id:-7,ox:0,oy:0,x:ax/m*56,y:ay/m*56}}`;
-await ev(PILOT);await setAuto(false);
+const PILOT=`window.__pre=function(){if(state!=='play')return;var srv=P.surv;/* 1.1.35: 생존 구간도 제자리 빙빙 대신 앞으로 헤엄치며 작은 물고기를 먹고 큰 떼는 피함 */var best=null,bd=1e9,ax=0,ay=0;for(var i=0;i<fish.length;i++){var f=fish[i],dx=f.x-P.x,dy=f.y-P.y,d=Math.hypot(dx,dy)+1;if(f.s>P.s*1.05){if(d<P.s*6+f.s*2){ax-=dx/d*3;ay-=dy/d*3}}else if(f.s<P.s*.92&&d<bd){bd=d;best=f}}if(best){ax+=(best.x-P.x)/bd;ay+=(best.y-P.y)/bd}else if(srv){ax=Math.cos(t*.22);ay=Math.sin(t*.22)*.3}else{ax=1}var m=Math.hypot(ax,ay)||1;joy={id:-7,ox:0,oy:0,x:ax/m*56,y:ay/m*56}}`;
+await ev(PILOT);await ev("(function(){if(window.__svA||typeof svUpOpen!=='function')return 0;window.__svA=1;var o=svUpOpen;svUpOpen=function(){o.apply(this,arguments);SV.upAt=-1e9;var b=document.querySelector('#svUp .svc');if(b)b.click()};return 1})()");/* 1.1.35: 생존 레벨 업 창은 바로 골라 닫음(멈춘 채 찍히지 않게) */await setAuto(false);
 // 1) 싱글: 작게 태어나 → 쑥쑥
 await ev("showTab('home')");await ev("startRun('single');P.revives=9;P.fx.ghost=99;state");await hide();await warm(6);
 await cap(CAP[0]);await rec(126);await ev("P.k.grow*=3.5");await cap(CAP[1]);await rec(124);
 // 2) 심해 생존
 await ev("endRun(false,true)");await warm(10);await hide();await ev("showTab('home')");await ev("svStart(1)");await warm(170);await hide();
-await cap(CAP[2]);await rec(120,async i=>{if(i%15==0)await hide()});
+await cap(CAP[2]);await rec(120,async i=>{await hide()});
 // 3) 심해 탐험 지도
 await ev("endRun(false,true)");await warm(10);await hide();await ev("showTab('home')");await ev("campOpen(7)");await warm(20);
 await cap(CAP[3]);await rec(105);

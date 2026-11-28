@@ -14,7 +14,7 @@ function visStart(now){if(!G.gate||document.hidden)return;var L=visList().filter
   setTimeout(function(){if(!VIS||VIS.f!==f)return;var el=$('arrN');if(!el){toast('🐠 내 물고기 '+f.n+' 놀러 왔어요 · 눌러서 쓰다듬어요');return}
     el.hidden=false;el.dataset.vis='1';el.style.top=$('tut').hidden?'':Math.round($('tut').getBoundingClientRect().bottom+10)+'px';el.innerHTML='🐠 내 물고기 '+f.n+' 놀러 왔어요 <b>보러 가기 ›</b>';clearTimeout(el.t);el.t=setTimeout(function(){el.hidden=true;delete el.dataset.vis},15000)},1800)}
 /* 알림 '보러 가기': 내 물고기 쪽으로 카메라 */
-(function(){var el=$('arrN');if(!el)return;var o=el.onclick;el.onclick=function(){if(el.dataset.vis&&VIS){el.hidden=true;delete el.dataset.vis;var v=VIS;CAMGO={x:(v.fx-v.fy)*TW/2,y:(v.fx+v.fy)*TH/2-30,z:Math.max(cam.z,1.1),t:1600};return}return o&&o.apply(this,arguments)}})();
+(function(){var el=$('arrN');if(!el)return;var o=el.onclick;el.onclick=function(){if(el.dataset.vis&&VIS){el.hidden=true;delete el.dataset.vis;var v=VIS;CAMGO={x:wpos(v.fx,v.fy).x,y:wpos(v.fx,v.fy).y-30,z:Math.max(cam.z,1.1),t:1600};return}return o&&o.apply(this,arguments)}})();
 function visTick(dt,now){if(!VIS){if(now>=VIS_NEXT)visStart(now);return}var v=VIS;v.hop=Math.max(0,v.hop-dt*2.4);
   if(v.st==='in'){v.al=Math.min(1,v.al+dt*.8);if(swimTo(v,G.gate.x-.3,G.gate.y,dt,1.4)){v.st='road';v.u=0}return}
   if(v.st==='road'||v.st==='back'){var n=v.p.length-1,sp=1.25*dt;v.u=v.st==='road'?Math.min(n,v.u+sp):Math.max(0,v.u-sp);var q=pathPt(v,v.u);if(q[0]-q[1]!==v.fx-v.fy)v.dir=(q[0]-q[1])>(v.fx-v.fy)?1:-1;v.fx=q[0];v.fy=q[1];

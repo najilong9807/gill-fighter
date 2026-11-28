@@ -5,6 +5,7 @@
 - 1.1.35 편리성: conv.js(같은 재료 한 번에 거두기 · 같은 건물 ◀ ▶ · 주문 모두 배달 · 🦀 칩 공사 목록 · 마을 누르면 본게임 알림 띠 닫기 · 건물 · 집 놓을 때 바위 · 덤불 치우고 길 이어 한 번에 짓기 fixPlan) — build.py 가 mid.js 뒤에 붙임. 새 문구 번역은 work/lang_src/town_1135.py · town_1135b.py
 - 1.1.35 더 살아 있게: life.js(🫧 보물 방울 하루 8번 · 🐟 물고기 떼 · 올릴 수 있는 건물 초록 ⬆ = game.js badge/UPOK) — build.py 가 conv.js 뒤에 붙임. 오늘의 마을 일 Lv.3 → Lv.2(mid.js). 새 문구 work/lang_src/town_1135c.py(본게임 입구 '마을이 열렸어요' 말풍선 · 결과 창 상자 줄 누르면 마을도 같이) · 소식 두 줄 news_1135b.py
 - 1.1.35 테스터 피드백: move.js(🚚 옮기기 — 건물 · 집 · 장식을 꾹 누르면(0.45초) 하나만 들어 올려 끌기 · 창의 단추는 여러 개 이어서 옮기기 모드(끝내기), 고스트로 자리 고르고 ✓, MVB 는 game.js 에서 그리기 · OCC 빠짐) · game.js roadNeeded 고침(길 안 닿던 건물 하나 때문에 모든 도로 철거가 막히던 것) · cityz.js 수요 막대 옆 '더 지어요 · 알맞아요 · 넘쳐요'. 문구 work/lang_src/town_1135d.py · 소식 news_1135c.py
+- 1.1.35 블록 마을: vox.js(블록 엔진 — 층 단면 쌓기 · 3° 각도마다 구워 두기 · art/drawArt/thumb/drawTer 를 다 읽힌 뒤 바깥에서 감쌈 · ⟲ ⟳ 단추 · 건물 아이콘 이름표 VLAB) + voxart.js(모형: 건물 20종 × 단계 · 집/가게/공방 3모양 × 5단계 · 장식 21 · 바위/덤불). 화면 돌리기는 game.js 의 sc · tileAt · diamond · corners · dep(앞뒤 순서) · camAt · clampCam 이 cam.r 을 씀(두 손가락 비틀기도 game.js pinch). 문구 town_1135f.py · 소식 news_1135d.py
 - 본체: shell.html(화면 틀) + game.js(+cityz · gate · desc · extra~extra4 · ux가 자리표시로 들어감)
 - 본게임 연결: work/parts/city_entry.js — 아래 탭 다섯째 칸 '마을'(svart/ic_town.webp, 원본 ic_town.svg) · GF_WALLET · 탭 빨간 점(gfcity.hint) · 오늘의 미션 'town' · GF_GO/GF_BUZZ
   고친 뒤: work/index.html 안 같은 자리에도 똑같이 넣기(부트 줄 바로 앞) → 저장소 맨 위에서 python3 work/city_src/to_patch.py

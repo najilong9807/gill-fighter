@@ -56,4 +56,4 @@ function rcWq(){var S=G.wq;if(S&&S.all&&G.rcwq!==S.wk){G.rcwq=S.wk;rcAdd('wq',1)
   '.rcs{display:flex;gap:3px}.rcs i{width:11px;height:11px;border-radius:6px;border:1.5px solid var(--ink);background:#fff}.rcs i.on{background:#ffcf3a}';document.head.appendChild(st);
   setTimeout(rcDot,600);setInterval(function(){try{rcWq();rcDot()}catch(e){}},3000)})();
 window.__rc=function(){return rcList().map(function(r){return r.k+':'+rcVal(r)+'/'+rcGot(r)}).join(' ')};
-window.__rcGate=function(){closePanel();cam.x=(G.gate.x-G.gate.y)*TW/2+60;cam.y=(G.gate.x+G.gate.y)*TH/2-60;cam.z=1.6;return G.name||''};
+window.__rcGate=function(){closePanel();camAt(G.gate.x,G.gate.y,-60);cam.x+=60;cam.z=1.6;return G.name||''};

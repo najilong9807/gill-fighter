@@ -43,7 +43,7 @@
       mvStart(b,MULTI);drag=null;VEL={x:0,y:0};GDRAG={};try{if(EMB&&window.parent.GF_BUZZ)window.parent.GF_BUZZ(25)}catch(er){}snd('pop');
       placeBar()},450)}}); /* 고스트는 제자리에서 시작 → 끄는 대로 따라감(game.js GDRAG) */
   cv.addEventListener('pointermove',function(e){if(LP&&Math.abs(e.clientX-LP.x)+Math.abs(e.clientY-LP.y)>8){clearTimeout(LP.t);LP=null}});
-  function lpOff(){if(LP){clearTimeout(LP.t);LP=null}}
+  function lpOff(e){if(LP){clearTimeout(LP.t);LP=null}}
   cv.addEventListener('pointerup',lpOff);cv.addEventListener('pointercancel',lpOff);
   window.__move={start:function(i,m){mvStart(G.b[i],m)},n:function(){return G.b.length},find:function(k){for(var i=0;i<G.b.length;i++)if(G.b[i].k===k)return i;return -1},at:function(i){var b=G.b[i];return b&&{k:b.k,x:b.x,y:b.y,lv:b.lv}},
     gh:function(){return GH&&{x:GH.x,y:GH.y,why:GH.why,k:GH.k}},set:function(x,y){GH.x=x;GH.y=y;placeBar()},multi:function(){return MULTI},center:function(i){var c=centerOf(G.b[i]);return {x:c.x,y:c.y}},

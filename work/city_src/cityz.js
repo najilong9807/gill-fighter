@@ -155,7 +155,8 @@ function zonePanel(b){var el=$('panel'),z=b.k.charAt(1),Z=ZN[z],L=b.lv,lv=landVa
 function lifePanel(){var el=$('panel'),c=CS,h='<button class="x" id="pX">✕</button><h2>🐟 마을 현황</h2>';
   function bar(v){var x=Math.round((v+1)*50);return '<span class="meter"><i style="width:'+x+'%;background:'+(v>.1?'#35C27A':v<-.1?'#E5484D':'#F2B233')+'"></i></span>'}
   h+='<div class="box">인구 <b>'+c.pop+' / '+c.lim+'</b> <small>(한도는 식당 · 학교 · 병원 · 랜드마크가 올려요)</small><br>일꾼 '+c.workers+' / 일자리 '+c.jobs+' → 생산 효율 <b>'+Math.round((.5+.5*c.w)*100)+'%</b><br>상점에서 장보는 인구 '+c.served+' / '+c.pop+'<br>🍡 경단 '+fmt(G.res.dango||0)+' <small>(시간당 −'+c.eat.toFixed(1)+')</small>'+(c.clothOn?' · 👕 옷 '+fmt(G.res.cloth||0)+' <small>(−'+c.wear.toFixed(1)+')</small>':'')+'<br>행복 <b>'+c.happy+'</b>'+(c.food?'':' · <span class="no">배고파요! 경단 공장을 돌려요</span>')+(c.cloth?'':' · <span class="no">옷이 없어요</span>')+'<br>🧾 세금 시간당 <b>'+c.tax.toFixed(1)+'🫧</b> <small>(장보는 인구 × 행복 · 산호궁 말풍선으로 걷어요)</small></div>';
-  h+='<div class="box">수요<br>🏠 집 '+bar(c.dem.R)+'<br>🛍 가게 '+bar(c.dem.C)+'<br>🔧 공방 '+bar(c.dem.I)+'</div>';
+  function dtx(v){return ' <b class="'+(v>.1?'ok':v<-.1?'no':'')+'">'+(v>.1?'더 지어요':v<-.1?'넘쳐요':'알맞아요')+'</b>'} /* 1.1.35: 막대만으론 뜻을 몰라서(테스터 '가게 수요가 젤 높고 공방은 없다는 거임?') 글로도 */
+  h+='<div class="box">수요 <small>(막대가 길수록 더 지으면 좋아요)</small><br>🏠 집 '+bar(c.dem.R)+dtx(c.dem.R)+'<br>🛍 가게 '+bar(c.dem.C)+dtx(c.dem.C)+'<br>🔧 공방 '+bar(c.dem.I)+dtx(c.dem.I)+(c.pop>=c.lim?'<br><small class="no">인구 한도가 꽉 찼어요 · 식당 · 학교 · 병원 · 랜드마크를 올리면 집이 더 필요해져요</small>':'')+'</div>';
   var L=hallLv();if(L<D.HMAX)h+='<p class="role">🏛 산호궁 Lv.'+(L+1)+'에는 인구 '+POPREQ(L+1)+'이(가) 필요해요</p>';
   el.innerHTML=h;el.hidden=false;$('pX').onclick=function(){closePanel()};panelFor=null}
 /* 시험용: 작업복 줄 세우기 (tools/web 에서 씀) */

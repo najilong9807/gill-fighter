@@ -71,7 +71,8 @@ function sc(i,j){return {x:VW/2+((i-j)*TW/2-cam.x)*cam.z,y:VH/2+((i+j)*TH/2-cam.
 function tileAt(sx,sy){var wx=(sx-VW/2)/cam.z+cam.x,wy=(sy-VH/2)/cam.z+cam.y,a=wx/(TW/2),b=wy/(TH/2);return {i:Math.floor((a+b)/2+.5),j:Math.floor((b-a)/2+.5)}}
 function centerOf(b){var s=sz(b.k);return sc(b.x+(s-1)/2,b.y+(s-1)/2)}
 function inb(i,j){return i>=0&&j>=0&&i<N&&j<N}
-var OCC={};function occ(){OCC={};G.b.forEach(function(b){var s=sz(b.k);for(var i=0;i<s;i++)for(var j=0;j<s;j++)OCC[(b.x+i)+','+(b.y+j)]=b})}occ();
+var MVB=null; /* 1.1.35 옮기는 중인 건물(move.js) — 그리지 않고 자리도 비워 둠 */
+var OCC={};function occ(){OCC={};G.b.forEach(function(b){if(b===MVB)return;var s=sz(b.k);for(var i=0;i<s;i++)for(var j=0;j<s;j++)OCC[(b.x+i)+','+(b.y+j)]=b})}occ();
 function isRoad(i,j){return !!G.road[i+','+j]}
 function siteWhy(k,x,y){var s=sz(k),road=false;for(var i=0;i<s;i++)for(var j=0;j<s;j++){var X=x+i,Y=y+j,t=X+','+Y;if(!inb(X,Y))return '땅 밖이에요';if(!own(X,Y))return '아직 우리 땅이 아니에요 · 영토를 확장해요';if(OCC[t])return '다른 건물이 있어요';if(G.road[t])return '도로 위에는 못 지어요';if(G.ter[t])return '바위 · 덤불을 먼저 치워요'}
   for(i=-1;i<=s;i++)for(j=-1;j<=s;j++){if((i<0||i>=s)&&(j<0||j>=s))continue;if(i>=0&&i<s&&j>=0&&j<s)continue;if(isRoad(x+i,y+j))road=true}
@@ -226,7 +227,7 @@ function badge(x,y,L,hot,up){if(up===1){ctx.save();ctx.fillStyle='#5fd16a';ctx.s
 var BUBS=[];
 function drawWorld(t,now){var items=[];
   for(var key in G.ter){var q=key.split(','),i=+q[0],j=+q[1],p=sc(i,j);if(p.x<-80||p.x>VW+80||p.y<-80||p.y>VH+80)continue;items.push({z:i+j,ter:G.ter[key],p:p,s:i*7+j})}
-  G.b.forEach(function(b){var s=sz(b.k),c=centerOf(b);if(c.x<-300||c.x>VW+300||c.y<-200||c.y>VH+500)return;items.push({z:b.x+b.y+2*(s-1)+.5,b:b,c:c})});
+  G.b.forEach(function(b){if(b===MVB)return;var s=sz(b.k),c=centerOf(b);if(c.x<-300||c.x>VW+300||c.y<-200||c.y>VH+500)return;items.push({z:b.x+b.y+2*(s-1)+.5,b:b,c:c})});
   WALK.forEach(function(f){var q=walkerPos(f);items.push({z:q.i+q.j+.3,w:f})});if(typeof VEH!=='undefined')VEH.forEach(function(v){var q=vehPos(v);items.push({z:q.i+q.j+.35,v:v})});if(G.gate){WILDF.forEach(function(w){items.push({z:w.fx+w.fy,wf:w})});items.push({z:G.gate.x+G.gate.y+.45,gate:1})}
   if(GH){var s2=sz(GH.k);items.push({z:GH.x+GH.y+2*(s2-1)+.6,g:GH,c:sc(GH.x+(s2-1)/2,GH.y+(s2-1)/2)})}
   items.sort(function(a,b){return a.z-b.z});BUBS=[];var ji=0;
@@ -271,7 +272,7 @@ function paintAt(x,y){var t=tileAt(x,y),k=t.i+','+t.j;if(k===lastPaint||!inb(t.i
   else if(TOOL==='clear'){if(G.zone[k]&&!OCC[k]){delete G.zone[k];var pz=sc(t.i,t.j);dust(pz.x,pz.y,4,.5);return}if(G.road[k]){if(roadNeeded(t.i,t.j)){toast('건물에 이어진 마지막 도로는 철거할 수 없어요');return}delete G.road[k];WAL.add('pearl',Math.floor(D_ROAD/2));return}
     if(G.ter[k]){var cst=G.ter[k]===1?60:25;if(WAL.get('pearl')<cst){toast('진주 '+cst+' 필요해요');return}var rk=G.ter[k]===1,gv=rk?40:20,gr=rk?'stone':'kelp';WAL.add('pearl',-cst);delete G.ter[k];G.res[gr]=Math.min(Math.max(cap(gr),G.res[gr]||0),(G.res[gr]||0)+gv);var p2=sc(t.i,t.j);dust(p2.x,p2.y,10,1);float(p2.x,p2.y-20,'-'+cst+'🫧 +'+gv+(rk?'🪨':'🌿')) /* 1.1.34 정세영 님 '바닥에 돌 캐면 왜 돌로 안 줘' */}}}
 var D_ROAD=10;
-function roadNeeded(i,j){var k=i+','+j;delete G.road[k];var bad=G.b.some(function(b){return siteRoad(b)===false});G.road[k]=1;return bad}
+function roadNeeded(i,j){var k=i+','+j,had=G.b.filter(function(b){return !isD(b.k)&&siteRoad(b)});delete G.road[k];var bad=had.some(function(b){return !siteRoad(b)});G.road[k]=1;return bad} /* 1.1.35: 원래 길이 안 닿던 건물 · 장식이 하나라도 있으면 모든 도로 철거를 막던 것 → 이 도로를 빼서 길이 끊기는 건물만 봄 */
 function siteRoad(b){var s=sz(b.k);for(var i=-1;i<=s;i++)for(var j=-1;j<=s;j++){if((i<0||i>=s)&&(j<0||j>=s))continue;if(i>=0&&i<s&&j>=0&&j<s)continue;if(isRoad(b.x+i,b.y+j))return true}return false}
 function tap(x,y){
   if(!GH&&!TOOL)for(var si=0;si<SIGNS.length;si++){var sg=SIGNS[si];if(Math.abs(x-sg.x)<48&&Math.abs(y-sg.y)<24){landPanel(sg);return}}

@@ -44,7 +44,7 @@
   function schSpawn(){var dir=Math.random()<.5?1:-1,n=5+Math.floor(Math.random()*5),y=VH*(.14+Math.random()*.4),c=FC[Math.floor(Math.random()*FC.length)],sp=(38+Math.random()*30)*dir,F=[];
     for(var i=0;i<n;i++)F.push({dx:-dir*(i*16+Math.random()*12),dy:(Math.random()-.5)*36,s:.75+Math.random()*.45,ph:Math.random()*6});
     SCH.push({x:dir>0?-60:VW+60,y:y,dir:dir,v:sp,F:F,c:c,t:performance.now()})}
-  function fish(x,y,s,dir,c,w){ctx.save();ctx.translate(x,y);ctx.scale(dir*s,s);ctx.fillStyle=c[0];ctx.strokeStyle='rgba(34,48,77,.55)';ctx.lineWidth=1.2;
+  function fish(x,y,s,dir,c,w){if(window.VXS&&VXS.on()){VXS.fishS(x,y,c[0],dir,s*.55,null,performance.now(),w);return}ctx.save();ctx.translate(x,y);ctx.scale(dir*s,s);ctx.fillStyle=c[0];ctx.strokeStyle='rgba(34,48,77,.55)';ctx.lineWidth=1.2;
     ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(-13,-5+w);ctx.lineTo(-13,5+w);ctx.closePath();ctx.fillStyle=c[1];ctx.fill();ctx.stroke();
     ctx.fillStyle=c[0];ctx.beginPath();ctx.ellipse(0,0,8,4.6,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#22304d';ctx.beginPath();ctx.arc(4,-1,1.1,0,7);ctx.fill();ctx.restore()}
   function schDraw(t,dt){if(RM)return;if(t>=schNext){if(SCH.length<2)schSpawn();schNext=t+15000+Math.random()*20000}

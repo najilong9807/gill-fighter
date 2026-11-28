@@ -309,7 +309,7 @@ function focus(b){var s=sz(b.k);camAt(b.x+(s-1)/2,b.y+(s-1)/2,-60/cam.z)}
 /* ===== 메뉴 정리: 아래 [🐢 주문 · 📦 창고] [🔨 짓기] [☰ 메뉴] / 짓기 안 분류 / 도구 쓸 땐 얇은 줄만 ===== */
 var TAB=null,CAT='road';
 var CATS=[['road','🛣 도로'],['zone','🏠 집 · 가게'],['base','⚙ 기반'],['prod','🏭 생산'],['trade','🐢 교역'],['pub','🏫 공공'],['mark','✨ 랜드마크'],['deco','🌸 장식'],['clear','🧹 철거']];
-var CATOF={pump:'base',crab:'base',store:'base',quarry:'prod',farm:'prod',factory:'prod',sew:'prod',kiln:'prod',pearl:'prod',turtle:'trade',train:'trade',port:'trade',diner:'pub',school:'pub',clinic:'pub',fire:'pub',police:'pub',aqua:'mark',palace:'mark'};
+var CATOF={pump:'base',crab:'base',store:'base',quarry:'prod',farm:'prod',factory:'prod',sew:'prod',kiln:'prod',pearl:'prod',turtle:'trade',train:'trade',port:'trade',diner:'pub',school:'pub',clinic:'pub',fire:'pub',police:'pub',aqua:'mark',palace:'mark',market:'trade',fair:'mark',light:'mark'};
 function setTab(t){if(!t){closeBuild();endTool();return}if(t==='build')t='base';if(t==='road'||t==='clear'){startTool(t);return}openBuild(t)}
 function openBuild(c){endTool();closePanel();GH=null;$('place').hidden=true;TAB='build';$('bBuild').classList.add('on');var tr=$('tray');tr.hidden=false;showCat(c||CAT)}
 function closeBuild(){TAB=null;$('bBuild').classList.remove('on');$('tray').hidden=true}

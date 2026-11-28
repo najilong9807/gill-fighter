@@ -50,15 +50,15 @@ V.hall=function(t){var m=M(3,48);slab(m,C.cream,C.creamD);var W=m.W,cx=W/2-.5,cy
   block(m,R(cx-w),R(cy-w+1),R(cx+w),R(cy+w-2),2,h,t>=4?C.pink:C.pinkD);wins(m,R(cx-w),R(cy-w+1),R(cx+w),R(cy+w-2),5,C.win,3,2);if(t>=3)wins(m,R(cx-w),R(cy-w+1),R(cx+w),R(cy+w-2),10,C.win,3,2);
   block(m,R(cx)-1,R(cy+w-2),R(cx)+1,R(cy+w-2),2,6,C.door);for(var k3=-2;k3<=2;k3++)m.set(R(cx)+k3,R(cy+w-2),7+(Math.abs(k3)<2?1:0),C.shell);m.set(R(cx)-2,R(cy+w-2),6,C.shell);m.set(R(cx)+2,R(cy+w-2),6,C.shell);
   if(t>=2){var tw=[[R(cx-w),R(cy-w+1)],[R(cx+w)-2,R(cy-w+1)],[R(cx-w),R(cy+w-2)-2],[R(cx+w)-2,R(cy+w-2)-2]],th=h+3+t;
-    tw.forEach(function(p,i){if(t<4&&i>1)return;block(m,p[0],p[1],p[0]+2,p[1]+2,2,th,C.pinkD);dome(m,p[0]+1,p[1]+1,th+1,1.9,C.gold,C.goldD,6);m.set(p[0]+1,p[1]+1,th+4,C.goldD)})}
+    tw.forEach(function(p,i){if(t<4&&i>1)return;block(m,p[0],p[1],p[0]+2,p[1]+2,2,th,C.pinkD);dome(m,p[0]+1,p[1]+1,th+1,1.5,C.gold,C.goldD,6);m.set(p[0]+1,p[1]+1,th+4,C.goldD)})}
   var dr=[0,4,5,6,7,8,8.5][t];dome(m,cx,cy-1,h+1,dr,t>=3?C.gold:C.coral,t>=3?C.goldD:C.pinkD,t>=5?12:8);m.set(R(cx),R(cy-1),h+dr+2,C.crL);m.set(R(cx),R(cy-1),h+dr+3,t>=6?C.cr:C.crL);
   if(t>=6){for(var a=0;a<16;a++){var an=a/16*Math.PI*2;m.set(R(cx+Math.cos(an)*(w+1)),R(cy+Math.sin(an)*(w-1)),2,C.goldD)}}
   if(t>=2){[[R(cx)-6,W-3],[R(cx)+6,W-3]].forEach(function(p,i){m.box(p[0]-1,p[1]-1,2,p[0]+1,p[1]+1,3,C.stone);fishStatue(m,p[0],p[1],4,5+(t>=4?1:0),C.gold,C.goldD,i?2:3)})}
   kelp(m,2,W-3,6);kelp(m,W-3,W-3,7);coral(m,3,3);return m};
 /* ---------- 👑 용왕 궁전 (3칸): 하얀 · 청록 궁 + 탑 3개 + 진주 ---------- */
 V.palace=function(t){var m=M(3,48);slab(m,C.white,C.ice);var W=m.W,cx=W/2-.5,cy=W/2-.5;block(m,4,5,W-5,W-6,2,13+2*t,C.mintW);wins(m,4,5,W-5,W-6,5,C.winB,3,2);wins(m,4,5,W-5,W-6,10,C.winB,3,2);
-  [[5,6,22+3*t],[W-8,6,22+3*t],[R(cx)-1,R(cy)-1,28+4*t]].forEach(function(p){block(m,p[0],p[1],p[0]+3,p[1]+3,2,p[2],C.teal);onion(m,p[0]+1.5,p[1]+1.5,p[2]+1,2.7,6,C.roofB,C.sirB);m.set(R(p[0]+1.5),R(p[1]+1.5),p[2]+8,C.gold)});
-  dome(m,cx,cy+3,15+2*t,5,C.gold,C.goldD,10);m.set(R(cx),R(cy+3),22+2*t,C.white);door(m,R(cx)-1,W-6,2,3,6,C.goldD);return m};
+  [[5,6,22+3*t],[W-8,6,22+3*t],[R(cx)-1,R(cy)-1,28+4*t]].forEach(function(p){block(m,p[0],p[1],p[0]+3,p[1]+3,2,p[2],C.teal);onion(m,p[0]+1.5,p[1]+1.5,p[2]+1,1.9,6,C.roofB,C.sirB);m.set(R(p[0]+1.5),R(p[1]+1.5),p[2]+8,C.gold)});
+  dome(m,cx,cy+3,14+2*t,5,C.gold,C.goldD,10);m.set(R(cx),R(cy+3),22+2*t,C.white);door(m,R(cx)-1,W-6,2,3,6,C.goldD);return m};
 /* ---------- 💨 산소 펌프 (1칸): 청록 원통 + 유리 꼭대기 + 거품 ---------- */
 V.pump=function(t){var m=M(1,30);slab(m,C.greyD,C.grey);cyl(m,4.5,4.5,2,8+2*t,2.6,C.teal,C.tealD,3);cyl(m,4.5,4.5,9+2*t,11+2*t,2.2,C.glass);
   m.box(1,4,4,2,5,5,C.metal);m.box(7,4,3,8,5,4,C.metal);m.set(4,4,13+2*t,C.white);m.set(5,4,15+2*t,C.white);m.set(4,5,17+2*t,C.white);if(t>=3)cyl(m,4.5,4.5,8,8,3.4,C.gold);return m};
@@ -73,7 +73,7 @@ V.quarry=function(t){var m=M(2,40);slab(m,C.sand,C.sand2);var rnd=vxRnd(3);
 V.farm=function(t){var m=M(2,30);slab(m,C.sandE,C.sand2);m.box(1,1,2,18,18,2,C.woodD);m.box(2,2,2,17,13,2,C.waterD);
   for(var r=3;r<=12;r+=3)for(var x=3;x<=16;x+=2)kelp(m,x,r,3+t+((x+r)%3),3);
   block(m,3,14,10,18,2,7,C.wood);gable(m,3,14,10,18,8,C.roofR,C.fireD);door(m,6,18,2,2,4,C.woodD);m.box(12,15,3,13,16,4,C.wood);m.set(12,15,5,C.kelp);m.box(15,15,3,16,16,3,C.wood);
-  if(t>=2){block(m,12,16,14,18,2,9,C.creamD);dome(m,13,17,10,2,C.roofG)}if(t>=3)cyl(m,16.5,16.5,2,12,1.5,C.creamD,C.roofG,4);return m};
+  if(t>=2){block(m,12,16,14,18,2,9,C.creamD);dome(m,13,17,10,1.5,C.roofG)}if(t>=3)cyl(m,16.5,16.5,2,12,1.5,C.creamD,C.roofG,4);return m};
 /* ---------- 🦀 게 일꾼 숙소 (2칸): 주황 게 모양 지붕 + 집게 ---------- */
 V.crab=function(t){var m=M(2,32);slab(m,C.sand,C.sand2);block(m,3,3,16,16,2,7+t,C.creamD);wins(m,3,3,16,16,5,C.win,3,1);door(m,8,16,2,3,4,C.door);
   dome(m,9.5,9.5,8+t,5.6,C.orange,C.roofO,6);[[2,6],[16,6]].forEach(function(p,i){var s=i?1:-1;m.box(p[0],p[1],10+t,p[0]+1,p[1]+1,12+t,C.orange);m.box(p[0]+s,p[1]-2,12+t,p[0]+1+s,p[1],14+t,C.roofO);m.set(p[0]+s,p[1]-3,14+t,C.roofO)});
@@ -100,7 +100,7 @@ V.diner=function(t){var m=M(2,36);slab(m,C.stone,C.stone2);block(m,3,3,16,13,2,8
   [[4,17],[13,17]].forEach(function(p){m.box(p[0],p[1],2,p[0]+2,p[1],3,C.wood);m.set(p[0]+1,p[1],4,C.white);m.set(p[0]-1,p[1],2,C.woodD);m.set(p[0]+3,p[1],2,C.woodD)});return m};
 /* ---------- 🎓 학교 (2칸): 노란 벽 + 빨간 지붕 + 종탑 + 깃발 + 시계 ---------- */
 V.school=function(t){var m=M(2,44);slab(m,C.sandE,C.sand2);block(m,2,4,17,14,2,9+2*t,C.yel);wins(m,2,4,17,14,5,C.winD,3,2);if(t>=2)wins(m,2,4,17,14,10,C.winD,3,2);door(m,8,14,2,3,5,C.door);
-  var rz=gable(m,2,4,17,14,10+2*t,C.roofR,C.fireD);block(m,8,7,11,10,10+2*t,rz+5,C.cream);m.box(9,8,rz+2,10,9,rz+3,C.gold);dome(m,9.5,8.5,rz+6,2.3,C.roofR,C.fireD,8);m.set(9,8,rz+9,C.gold);
+  var rz=gable(m,2,4,17,14,10+2*t,C.roofR,C.fireD);block(m,8,7,11,10,10+2*t,rz+5,C.cream);m.box(9,8,rz+2,10,9,rz+3,C.gold);dome(m,9.5,8.5,rz+6,2,C.roofR,C.fireD,8);m.set(9,8,rz+9,C.gold);
   for(var a=0;a<8;a++){var an=a/8*Math.PI*2;m.set(R(9.5+Math.cos(an)*1.6),14,R(7+2*t+Math.sin(an)*1.6),C.white)}m.set(9,14,7+2*t,C.dark);
   for(var z=2;z<=rz+6;z++)m.set(18,17,z,C.metal);m.box(18,14,rz+3,18,16,rz+6,C.flag);m.box(3,16,2,6,18,2,C.sand2);return m};
 /* ---------- 🏥 병원 (2칸): 흰 벽 + 민트 띠 + 지붕 · 벽에 큰 빨간 십자 ---------- */
@@ -116,7 +116,7 @@ V.police=function(t){var m=M(2,40);slab(m,C.grey,C.greyD);block(m,3,3,16,15,2,9+
   m.box(3,3,10+2*t,16,15,10+2*t,C.navyD);star5(m,9,9,11+2*t,C.gold);for(var z=7;z<=9;z++)m.box(8,16,z,11,16,z,C.gold);m.set(9,16,8,C.navyD);
   m.box(4,4,11+2*t,4,4,12+2*t,C.sirB);m.box(15,4,11+2*t,15,4,12+2*t,C.sirR);block(m,12,4,15,7,11+2*t,14+2*t,C.navy);m.set(13,5,15+2*t,C.sirB);m.set(14,5,15+2*t,C.sirR);return m};
 /* ---------- 🧱 가마 (2칸): 둥근 흙가마 + 불빛 + 벽돌 더미 ---------- */
-V.kiln=function(t){var m=M(2,34);slab(m,C.sandE,C.sand2);dome(m,8,8,2,6+t,C.brick,C.brickD,8);for(var z=2;z<=5;z++)for(var x=6;x<=10;x++)if((x-8)*(x-8)/4+(z-2)*(z-2)/9<1){m.set(x,14+t,z,C.orange);m.set(x,13+t,z,C.yel)}
+V.kiln=function(t){var m=M(2,34);slab(m,C.sandE,C.sand2);dome(m,8,8,2,Math.min(7.5,6+t),C.brick,C.brickD,8);for(var z=2;z<=5;z++)for(var x=6;x<=10;x++)if((x-8)*(x-8)/4+(z-2)*(z-2)/9<1){m.set(x,14+t,z,C.orange);m.set(x,13+t,z,C.yel)}
   block(m,12,4,14,6,4,15+2*t,C.brickD);m.set(13,5,17+2*t,C.grey);m.set(14,5,19+2*t,C.grey);[[14,14],[16,14],[15,16],[14,16]].forEach(function(p,i){m.box(p[0],p[1],2+(i>2?2:0),p[0]+1,p[1]+1,3+(i>2?2:0),C.brick)});return m};
 /* ---------- 🫧 진주 양식장 (2칸): 맑은 물 연못 + 커다란 조개 + 진주 ---------- */
 V.pearl=function(t){var m=M(2,26);slab(m,C.stone,C.stone2);m.box(1,1,2,18,18,2,C.shell);m.box(2,2,2,17,17,2,C.water);m.box(3,3,2,16,16,2,C.waterD);
@@ -125,9 +125,9 @@ V.pearl=function(t){var m=M(2,26);slab(m,C.stone,C.stone2);m.box(1,1,2,18,18,2,C
 /* ---------- 🚋 해류 열차역 (2칸): 플랫폼 + 지붕 + 시계탑 + 레일 ---------- */
 V.train=function(t){var m=M(2,40);slab(m,C.stone,C.stone2);for(var y=0;y<20;y++){m.set(3,y,2,C.metal);m.set(6,y,2,C.metal);if(y%2)m.box(3,y,2,6,y,2,C.woodD)}
   m.box(8,1,2,18,18,3,C.creamD);for(var y=2;y<=17;y+=5){m.box(9,y,4,9,y,10+t,C.woodD);m.box(17,y,4,17,y,10+t,C.woodD)}m.box(7,1,11+t,18,18,11+t,C.roofB);m.box(8,2,12+t,17,17,12+t,C.sirB);
-  block(m,11,7,14,10,12+t,20+2*t,C.cream);m.box(12,10,17+2*t,13,10,18+2*t,C.white);dome(m,12.5,8.5,21+2*t,2.3,C.roofB,C.sirB,8);m.set(12,8,24+2*t,C.gold);m.box(3,8,3,6,13,6,C.teal);m.box(3,8,7,6,13,7,C.tealD);return m};
+  block(m,11,7,14,10,12+t,20+2*t,C.cream);m.box(12,10,17+2*t,13,10,18+2*t,C.white);dome(m,12.5,8.5,21+2*t,2,C.roofB,C.sirB,8);m.set(12,8,24+2*t,C.gold);m.box(3,8,3,6,13,6,C.teal);m.box(3,8,7,6,13,7,C.tealD);return m};
 /* ---------- 🐠 아가미 수족관 (2칸): 유리 돔 안에 물고기 ---------- */
-V.aqua=function(t){var m=M(2,40);slab(m,C.shell,C.pink);m.box(2,2,2,17,17,3,C.pinkD);dome(m,9.5,9.5,4,6+t,C.glass,'#9fe6ff',10);
+V.aqua=function(t){var m=M(2,40);slab(m,C.shell,C.pink);m.box(2,2,2,17,17,3,C.pinkD);dome(m,9.5,9.5,4,Math.min(7,6+t*.5),C.glass,'#9fe6ff',10);
   var f=[[7,8,7,C.orange],[12,10,9,C.yel],[9,12,6,C.sirR],[11,7,11,C.sky]];f.forEach(function(p){m.set(p[0],p[1],p[2],p[3]);m.set(p[0]+1,p[1],p[2],p[3]);m.set(p[0]-1,p[1],p[2],C.white)});
   door(m,8,17,2,4,3,C.gold);m.box(7,18,2,12,18,5,C.pinkD);shellTop(m,9,9,11+t);return m};
 /* ---------- 🐋 고래 항구 (2칸): 부두 + 등대 + 작은 배 ---------- */
@@ -136,6 +136,25 @@ V.port=function(t){var m=M(2,44);slab(m,C.water,C.waterD,0);m.box(0,0,1,19,7,2,C
   m.box(9,10,2,17,15,4,C.wood);m.box(10,11,5,16,14,5,C.woodD);for(var z=5;z<=14+t;z++)m.set(13,12,z,C.woodD);m.box(13,8,9+t,13,12,13+t,C.white);
   m.box(10,1,3,13,4,5,C.wood);m.box(15,1,3,17,3,4,C.wood);return m};
 
+/* ---------- 새 건물 3종 ---------- */
+/* 🏪 조개 시장: 반원통 지붕 아래 아치 기둥 + 좌판 · 상자 · 깃발 */
+V.market=function(t){var m=M(2,40);slab(m,C.stone,C.stone2);var h=7+t;
+  for(var x=3;x<=16;x+=3){block(m,x,3,x,3,2,h,C.cream);block(m,x,16,x,16,2,h,C.cream)}block(m,3,3,3,16,2,h,C.cream);block(m,16,3,16,16,2,h,C.cream);m.box(3,3,h,16,16,h,C.creamD);
+  barrel(m,3,3,16,16,h+1,['#ff8fb1','#7fd6cf','#ffd166'][t-1]||'#ff8fb1');
+  [[5,6,C.kelp],[9,6,'#ff9fb2'],[13,6,C.orange],[5,11,C.shell],[9,11,C.yel],[13,11,C.sky]].forEach(function(q){m.box(q[0],q[1],2,q[0]+2,q[1]+2,3,C.wood);m.box(q[0],q[1],4,q[0]+2,q[1]+2,4,q[2])});
+  for(var k=0;k<4;k++){m.set(4+k*4,17,h-1,k%2?C.sirR:C.white);m.set(4+k*4,17,h-2,k%2?C.sirR:C.white)}if(t>=2)for(var z=h+1;z<=h+8;z++)m.set(9,9,z,C.woodD);if(t>=2)m.box(10,9,h+6,12,9,h+8,C.sirB);return m};
+/* 🎡 해파리 놀이공원: 해파리 관람차(둥근 바퀴 + 바구니) · 회전목마 천막 */
+V.fair=function(t){var m=M(2,48);slab(m,C.sand,C.sand2);var R2=5+t,cz=R2+4,cxw=6;
+  for(var a=0;a<48;a++){var an=a/48*Math.PI*2;m.set(cxw,R(9.5+Math.cos(an)*R2),R(cz+Math.sin(an)*R2),C.white)}for(var a2=0;a2<8;a2++){var an2=a2/8*Math.PI*2;for(var r=0;r<R2;r+=.5)m.set(cxw,R(9.5+Math.cos(an2)*r),R(cz+Math.sin(an2)*r),C.metal);
+    var gy=R(9.5+Math.cos(an2)*R2),gz=R(cz+Math.sin(an2)*R2)-1;m.box(cxw-1,gy-1,gz-1,cxw+1,gy+1,gz,[C.jelly,C.sky,C.yel,'#c9b8ff'][a2%4])}
+  for(var z=2;z<=cz;z++){m.set(cxw-1,R(9.5-z*.35+1),z,C.greyD);m.set(cxw-1,R(9.5+z*.35-1),z,C.greyD)}m.set(cxw,10,cz,C.gold);
+  cyl(m,14.5,13.5,2,3,3.6,C.pinkD,C.white,1);for(var z2=4;z2<=7;z2++)m.set(14,13,z2,C.gold);[[12,12],[17,12],[14,16],[15,11]].forEach(function(p){for(var z3=4;z3<=7;z3++)m.set(p[0],p[1],z3,C.white);m.box(p[0],p[1],5,p[0],p[1],5,C.orange)});
+  hip(m,11,10,18,17,8,3,C.roofR);m.set(14,13,12,C.gold);kelp(m,2,17,5);coral(m,17,3);return m};
+/* 🗼 산호 등대: 나선 줄무늬 둥근 탑 + 빛나는 진주 등 + 난간 */
+V.light=function(t){var m=M(2,56);slab(m,C.stone,C.stone2);var H=20+4*t;cyl(m,9.5,9.5,2,4,5,C.stone2);
+  for(var z=5;z<=H;z++){var rr=3.6-(z-5)/(H-5)*1.2;cyl(m,9.5,9.5,z,z,rr,(Math.floor(z/3)%2)?C.white:C.coral)}
+  cyl(m,9.5,9.5,H+1,H+1,3.6,C.greyD);for(var a=0;a<16;a++){var an=a/16*Math.PI*2;m.set(R(9.5+Math.cos(an)*3.6),R(9.5+Math.sin(an)*3.6),H+2,C.white)}
+  cyl(m,9.5,9.5,H+2,H+5,1.8,'#fff3b0');dome(m,9.5,9.5,H+6,1.8,C.coral,C.pinkD,8);m.set(9,9,H+9,C.gold);door(m,9,14,2,2,3,C.door);for(var z2=8;z2<H;z2+=5)m.set(9,13,z2,C.win);return m};
 /* ---------- 🏠 집 · 🛍 가게 · 🔧 공방 (1칸, 5단계 × 3모양) ---------- */
 var HW=[C.pink,C.cream,C.sky,'#c9f0dc','#d9ccff','#fff0c9'],HR=[C.roofR,C.roofO,C.roofB,C.roofG,C.roofP,'#ff8f8f'],SH=['#3e8f50','#5c8fe6','#e8606f','#e8606f','#ffd166','#4fb3ad'];
 function barrel(m,x0,y0,x1,y1,z0,col){hi(m,['barrel',x0,y0,x1,y1,z0,col])||gable(m,x0,y0,x1,y1,z0,col)}

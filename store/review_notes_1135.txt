@@ -1,5 +1,6 @@
 What's new in 1.1.35 (Town mode only; no new purchases, accounts, permissions, SDKs, network features or data collection):
 - Town buildings, homes, decorations, rocks and kelp are now block (voxel) models drawn by the app. The town view rotates with the new ⟲ ⟳ buttons on the right or a two-finger twist. Icons above service buildings (fire station, clinic, school...) identify them.
+- Three new optional Town buildings: Shell Market (more shoppers/taxes), Jellyfish Fair (happiness, population cap), Coral Lighthouse (taxes, land value). In-game Pearls and materials only. More home/shop/workshop looks and fish statues.
 - Building placement: if the spot has rocks/kelp or no road, one ✓ clears it, lays the shortest road and starts building for the shown in-game Pearl cost (one Undo reverts all).
 - Press and hold a building, home or decoration to drag it to a new spot, then ✓ (free). The Move button in a building's window moves several in a row.
 - Tapping one resource bubble collects that resource from the whole town. Arrows in a building window jump between buildings of the same type. The crab workers chip lists builds in progress and buildings ready to upgrade. Orders has "Deliver all".

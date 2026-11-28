@@ -5,8 +5,8 @@ function isZ(k){return !!k&&k.charAt(0)==='z'}
 function zMax(){var L=hallLv();return L>=20?5:L>=16?4:L>=12?3:L>=6?2:1}
 G.zone=G.zone||{};
 function POPREQ(L){return L<3?0:Math.round(1.4*L*L)}
-var PUB={diner:10,school:14,clinic:18,aqua:10,palace:30};
-var JOBS={quarry:3,farm:3,factory:4,sew:4,kiln:4,pearl:3,turtle:2,train:4,port:5,diner:2,school:3,clinic:4};
+var PUB={diner:10,school:14,clinic:18,aqua:10,palace:30,fair:6};
+var JOBS={quarry:3,farm:3,factory:4,sew:4,kiln:4,pearl:3,turtle:2,train:4,port:5,diner:2,school:3,clinic:4,market:3,fair:2,light:1};
 var CS={pop:0,lim:20,workers:0,jobs:0,w:1,dem:{R:.6,C:0,I:0},capC:0,served:0,happy:60,food:true,cloth:true,eat:0,wear:0};
 var O2={},LVM={};
 function NM(k){return k==='pop'?'🐟 물고기':B[k]?B[k].n:ZN[k.charAt(1)]?ZN[k.charAt(1)].n:k}
@@ -17,13 +17,14 @@ function fields(){covCalc();O2={};LVM={};G.b.forEach(function(b){if(!b.lv)return
     var ef=effOf(b.k,b.lv);r=ef[0];v=ef[1];
     if(r&&v)for(i=-r;i<=r;i++)for(j=-r;j<=r;j++){var d=Math.abs(i)+Math.abs(j);if(d>r)continue;var key=Math.round(cx+i)+','+Math.round(cy+j);LVM[key]=(LVM[key]||0)+v*(1-d/(r+1))}})}
 /* 땅값에 주는 영향 [범위, 세기] — 장식 · 공공 · 명소는 +, 광산 · 가마 · 공장은 − (배치 미리보기 · 땅값 내역도 이것을 씀) */
-function effOf(k,L){var r=0,v=0;if(k==='hall'){r=6;v=10}if(DEC[k]){r=DEC[k].r;v=DEC[k].v}if(PUB[k]){r=5;v=8+L}if(k==='park'){r=4;v=10}if(k==='aqua'||k==='palace'){r=7;v=14+L}if(k==='quarry'||k==='kiln'||k==='factory'){r=3;v=-14}return [r,v]}
+function effOf(k,L){var r=0,v=0;if(k==='hall'){r=6;v=10}if(DEC[k]){r=DEC[k].r;v=DEC[k].v}if(PUB[k]){r=5;v=8+L}if(k==='park'){r=4;v=10}if(k==='aqua'||k==='palace'){r=7;v=14+L}if(k==='quarry'||k==='kiln'||k==='factory'){r=3;v=-14}if(k==='fair'){r=5;v=10+L}if(k==='light'){r=8;v=6+L}if(k==='market'){r=3;v=4}return [r,v]}
 function landVal(x,y){var v=40+(LVM[x+','+y]||0),near=0;for(var i=-2;i<=2;i++)for(var j=-2;j<=2;j++)if(G.ter[(x+i)+','+(y+j)]===2)near++;v+=Math.min(8,near*2)+Math.max(0,((CS&&CS.happy)||60)-60)/5-Math.max(0,murkAt(x,y)-20)*.3+polV('lv');return Math.max(0,Math.min(100,Math.round(v)))}
 function roadAdj(x,y,s){s=s||1;for(var i=-1;i<=s;i++)for(var j=-1;j<=s;j++){if((i<0||i>=s)&&(j<0||j>=s))continue;if(i>=0&&i<s&&j>=0&&j<s)continue;if(isRoad(x+i,y+j))return true}return false}
 var cityT=0,cityF=0,cityG=0,cityU=0;
 function cityTick(now){if(now-cityT<1000)return;var dt=Math.min(5,(now-(cityT||now))/1000);cityT=now;if(now-cityF>2000){fields();cityF=now}
   var pop=0,lim=30+hallLv()*6,jobs=0,capC=0,jC=0,jI=0,hs=0;
-  G.b.forEach(function(b){if(!b.lv)return;if(PUB[b.k])lim+=PUB[b.k]*b.lv;if(JOBS[b.k])jobs+=JOBS[b.k]+b.lv;
+  var funH=0,litT=0; /* 1.1.35 새 건물: 🎡 놀이공원 = 행복 + · 🗼 등대 = 세금 + · 🏪 시장 = 장보는 인구 + */
+  G.b.forEach(function(b){if(!b.lv)return;if(b.k==='fair')funH+=Math.min(12,2+b.lv);if(b.k==='light')litT+=b.lv;if(b.k==='market')capC+=25*b.lv;if(PUB[b.k])lim+=PUB[b.k]*b.lv;if(JOBS[b.k])jobs+=JOBS[b.k]+b.lv;
     if(isZ(b.k)){var z=b.k.charAt(1),L=b.lv;if(z==='R'){pop+=b.occ|0}else if(z==='C'){jC+=ZN.C.jobs[L];capC+=ZN.C.serve[L]*(b.inc?.5:1)}else jI+=ZN.I.jobs[L]}});
   jobs+=jC+jI;var workers=Math.round(pop*.7),w=jobs?Math.min(1,workers/jobs):1,served=Math.min(pop,capC);
   /* 먹고 입기: 상점에서 산 만큼 창고의 경단 · 옷이 줄어요 */
@@ -31,10 +32,10 @@ function cityTick(now){if(now-cityT<1000)return;var dt=Math.min(5,(now-(cityT||n
   G.res.dango=Math.max(0,(G.res.dango||0)-eat);G.res.cloth=Math.max(0,(G.res.cloth||0)-wear);
   var food=hallLv()<3||pop===0||(G.res.dango||0)>0,cloth=!clothOn||pop===0||(G.res.cloth||0)>0,avgLV=0,nR=0;
   var mkS=0,mkN=0,jmS=0;G.b.forEach(function(b){if(isZ(b.k)&&b.k.charAt(1)==='R'&&b.lv){avgLV+=landVal(b.x,b.y);nR++;var oc=Math.max(1,b.occ|0);mkS+=murkAt(b.x,b.y)*oc;mkN+=oc;jmS+=bJam(b)*oc}});avgLV=nR?avgLV/nR:50;var murkH=mkN?Math.min(15,Math.round(mkS/mkN*.25)):0,jamH=mkN?Math.max(0,Math.min(10,Math.round((jmS/mkN-.8)*15))):0;
-  var happy=Math.round(Math.max(0,Math.min(100,35+(pop?25*served/pop:20)+(food?15:-20)+(cloth?10:-15)+avgLV*.2+cheerV()-murkH-jamH+polV('happy'))));
+  var happy=Math.round(Math.max(0,Math.min(100,35+(pop?25*served/pop:20)+(food?15:-20)+(cloth?10:-15)+avgLV*.2+cheerV()+Math.min(15,funH)-murkH-jamH+polV('happy'))));
   var dR=Math.max(-1,Math.min(1,((jobs+12)-workers)/25));if(pop>=lim)dR=Math.min(dR,-.3);if(!food)dR-=.4;
   var dC=hallLv()>=ZN.C.at?Math.max(-1,Math.min(1,(pop*.22-jC)/10+(pop>capC?.3:0))):0,dI=hallLv()>=ZN.I.at?Math.max(-1,Math.min(1,(pop*.3-jI)/12)):0;
-  G.taxH=Math.round(served*TAXR*happy*polV('tax'))/100;CS={jamH:jamH,murkH:murkH,tax:G.taxH,pop:pop,lim:lim,workers:workers,jobs:jobs,w:w,dem:{R:dR,C:dC,I:dI},capC:capC,served:served,happy:happy,food:food,cloth:cloth,clothOn:clothOn,eat:served*.06*polV('eat'),wear:clothOn?served*.03:0};
+  G.taxH=Math.round(served*TAXR*happy*polV('tax')*(1+Math.min(.2,litT*.01)))/100;CS={jamH:jamH,murkH:murkH,tax:G.taxH,pop:pop,lim:lim,workers:workers,jobs:jobs,w:w,dem:{R:dR,C:dC,I:dI},capC:capC,served:served,happy:happy,food:food,cloth:cloth,clothOn:clothOn,eat:served*.06*polV('eat'),wear:clothOn?served*.03:0};
   /* 새 건물이 올라감 */
   if(now-cityG>2500){cityG=now;var busy=G.b.filter(function(b){return isZ(b.k)&&b.job}).length;
     ['R','C','I'].forEach(function(z){if(CS.dem[z]<=.1||busy>=2+pop/40||Math.random()>.6)return;var L=[];for(var key in G.zone){if(G.zone[key]!==z||OCC[key])continue;var q=key.split(','),x=+q[0],y=+q[1];if(O2[key]&&roadAdj(x,y))L.push([x,y])}

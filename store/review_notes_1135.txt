@@ -6,6 +6,8 @@ What's new in 1.1.35 (Town mode only; no new purchases, accounts, permissions, S
 - A treasure bubble sometimes floats up (max 8 per day) and gives a little in-game Pearls, materials or build time. No ads.
 - Upgradable buildings show a green arrow; small decorative fish swim by; daily town tasks start at Coral Hall Lv.2; demand bars have text labels.
 - Fixed: roads could not be removed when any building elsewhere was not next to a road.
+- Town at night (device time 18:00-6:00): darker blue tint with lit windows. Service buildings have small vehicles/props.
+- Aquarium: fixed fish jumping to new places whenever an egg hatched or the tank was rebuilt.
 - Main game: after the first round, a "Your Town is open!" tip appears above the Town tab until Town is opened.
 How to test: Town tab (bottom) → ⟲ ⟳ on the right; press and hold a building and drag; Build → Infrastructure → Oxygen Pump onto rocks away from the road, then ✓.
 

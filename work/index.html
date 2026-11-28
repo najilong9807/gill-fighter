@@ -14870,6 +14870,8 @@ var tankSizeTKG=tankSize;tankSize=function(L){var s=tankSizeTKG(L);try{if(L&&L.b
 /* 새끼: 수족관 물고기 줄에 작은 물고기로 더함 */
 function tkBabyL(b){var L=Object.create(byId(b.id));L.baby=1;L.born=b.t;return L}
 var buildTankTKG=buildTank;buildTank=function(){buildTankTKG.apply(this,arguments);try{if(VISIT)return;TKX().baby.forEach(function(b){if(!byId(b.id))return;var dir=Math.random()<.5?-1:1,ln=Math.random();tank.push({L:tkBabyL(b),x:rnd(.1,.9)*TWW(),y:bandY(ln),dir:dir,sp:rnd(26,40),ph:Math.random()*6,ln:ln,lane:ln,turn:rnd(2,6),baby:1})});tankOrder=tank.slice().sort(function(a,b){return tankSize(b.L)-tankSize(a.L)})}catch(e){}};
+/* 1.1.35: 알이 깨거나(새끼) · 수족관 레벨이 오르는 등 buildTank 가 다시 돌 때마다 물고기가 모두 새 자리로 순간이동하던 것(늑구 '알 먹을 때마다 물고기 위치 바뀌는 버그') → 같은 물고기는 있던 자리 · 방향 · 헤엄 상태를 그대로 이어받음 */
+var buildTankKeep=buildTank;buildTank=function(){var old={};try{tank.forEach(function(f){var k=(f.baby?'b':'a')+(f.L&&f.L.id);(old[k]=old[k]||[]).push(f)})}catch(e){}var r=buildTankKeep.apply(this,arguments);try{tank.forEach(function(f){var k=(f.baby?'b':'a')+(f.L&&f.L.id),q=old[k];if(q&&q.length){var o=q.shift();for(var p in o)if(p!=='L'&&Object.prototype.hasOwnProperty.call(o,p))f[p]=o[p]}})}catch(e){}return r};window.__tankDbg={pos:function(){return tank.map(function(f){return [Math.round(f.x),Math.round(f.y)]})},rebuild:function(){buildTank()}};
 /* 먹이 주기: 수족관 물고기 성장 + 가끔 알 */
 var feedNowTKG=feedNow;feedNow=function(){var ok=feedReady(),r=feedNowTKG.apply(this,arguments);if(!ok)return r;try{var o=TKX(),ids=tankIds(),ups=0,pp=0,gg=0;
     ids.forEach(function(id){var s0=tkStage(id);o.g[id]=(o.g[id]|0)+1;var s1=tkStage(id);if(s1>s0){ups++;pp+=20*s1;if(s1===5)gg+=3}});gg=Math.min(10,gg);pp=Math.round(pp*RW_K);

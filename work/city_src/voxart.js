@@ -170,6 +170,21 @@ V.d_seal=function(){var m=D1();cyl(m,4.5,4.5,1,2,4,C.shell);cyl(m,4.5,4.5,2,2,3,
 V.d_jlan=function(){var m=D1();m.box(3,3,1,6,6,2,C.stone);for(var z=3;z<=12;z++)m.set(4,4,z,C.greyD);[[6,C.orange],[10,C.jelly],[14,C.yel]].forEach(function(q){dome(m,4.5,4.5,q[0],2,q[1]);for(var k=0;k<3;k++)m.set(3+k,4,q[0]-1-k%2,q[1])});return m};
 V.d_balloon=function(){var m=D1();for(var z=1;z<=8;z++)m.set(4,4,z,C.white);dome(m,4.5,4.5,9,3,C.sky,C.pink,6);dome(m,2.5,6.5,6,1.5,C.jelly);dome(m,6.5,2.5,7,1.5,C.yel);return m};
 V.d_stage=function(){var m=M(2,30);m.box(2,4,1,17,17,3,C.wood);m.box(2,4,4,17,5,14,C.fireR);m.box(2,4,4,3,17,14,C.fireD);m.box(16,4,4,17,17,14,C.fireD);m.box(2,4,15,17,5,15,C.gold);m.box(2,16,13,17,17,15,C.gold);m.box(2,4,15,3,17,15,C.gold);m.box(16,4,15,17,17,15,C.gold);m.box(4,16,12,15,16,12,C.fireR);[[6,10],[13,12]].forEach(function(p){m.set(p[0],p[1],4,C.yel);m.set(p[0],p[1],5,C.white)});return m};
+/* ---------- 건물별 소품(2배 좌표, 앞쪽 = y 큰 쪽 · 바닥 윗면 z=4) ---------- */
+function car(m,x0,y0,len,body,top,deco){var W2=4;m.box(x0,y0,4,x0+len,y0+W2-1,7,body);m.box(x0+2,y0,8,x0+len-3,y0+W2-1,9,top||body);m.box(x0+3,y0,8,x0+len-4,y0,9,'#bfe6ff');m.box(x0+3,y0+W2-1,8,x0+len-4,y0+W2-1,9,'#bfe6ff');
+  [[x0+1,y0-1],[x0+len-2,y0-1],[x0+1,y0+W2],[x0+len-2,y0+W2]].forEach(function(p){m.box(p[0],p[1],4,p[0]+1,p[1],5,'#2b2b38')});m.set(x0+len,y0+1,6,'#fff3b0');m.set(x0+len,y0+2,6,'#fff3b0');if(deco)deco(x0,y0,len)}
+var POST={
+ fire:function(m){car(m,20,33,13,C.fireR,C.fireR,function(x,y,l){m.box(x+2,y+1,10,x+l-2,y+2,10,C.grey);for(var k=x+2;k<=x+l-2;k+=2)m.set(k,y+1,11,C.grey);m.box(x+1,y+3,6,x+l-1,y+3,6,C.white);m.set(x+5,y+1,10,C.sirB);m.set(x+6,y+2,10,C.sirR)})},
+ police:function(m){car(m,24,33,10,C.navy,C.white,function(x,y,l){m.box(x,y+3,6,x+l,y+3,6,C.white);m.set(x+4,y+1,10,C.sirR);m.set(x+5,y+2,10,C.sirB)})},
+ clinic:function(m){car(m,26,33,10,C.white,C.white,function(x,y,l){m.box(x,y+3,5,x+l,y+3,5,C.redX);m.set(x+5,y+3,7,C.redX);m.set(x+4,y+3,7,C.redX);m.set(x+6,y+3,7,C.redX);m.set(x+5,y+3,8,C.redX);m.set(x+5,y+3,6,C.redX);m.set(x+5,y+1,10,C.sirR)})},
+ school:function(m){/* 미끄럼틀 · 그네 */for(var z=4;z<=11;z++){m.set(28,33,z,C.metal);m.set(28,36,z,C.metal)}for(var k=0;k<6;k++)m.box(29+k,33,11-k,29+k,36,11-k,C.sirR);for(var z2=5;z2<=10;z2+=2)m.box(27,34,z2,27,35,z2,C.yel);
+   for(var z3=4;z3<=12;z3++){m.set(36,32,z3,C.wood);m.set(36,37,z3,C.wood)}m.box(36,32,12,36,37,12,C.wood);for(var z4=7;z4<=11;z4++)m.set(36,34,z4,'#6b6b6b');m.box(36,34,6,36,35,6,C.flag)},
+ factory:function(m){/* 컨베이어 + 경단 상자 */m.box(20,34,4,37,36,5,C.greyD);m.box(20,34,6,37,36,6,'#3a3a44');for(var x=21;x<=36;x+=4){m.box(x,34,7,x+2,36,9,C.wood);m.set(x+1,35,10,'#ff9fb2')}},
+ diner:function(m){/* 파라솔 */[[6,34],[28,34]].forEach(function(p){for(var z=4;z<=11;z++)m.set(p[0],p[1],z,C.white);for(var a=0;a<12;a++){var an=a/12*Math.PI*2;for(var r=1;r<=3;r++)m.set(Math.round(p[0]+Math.cos(an)*r),Math.round(p[1]+Math.sin(an)*r),12-(r>2?1:0),a%2?C.orange:C.white)}})},
+ farm:function(m){/* 허수아비 물고기 */for(var z=4;z<=12;z++)m.set(34,8,z,C.wood);m.box(31,8,10,37,8,10,C.wood);m.box(33,7,12,35,9,14,C.yel);m.set(34,9,13,C.dark);m.box(32,7,15,36,9,15,C.roofR)},
+ turtle:function(m){/* 짐 실은 거북 */m.box(4,32,5,11,37,7,C.roofG);m.box(5,33,8,10,36,8,'#3e8f50');m.box(12,34,5,13,35,6,C.roofG);m.set(13,34,6,C.dark);m.box(6,33,9,8,35,11,C.wood)}
+};
+Object.keys(POST).forEach(function(k){var f=V[k];V[k]=function(t,s,kk){var m=f(t,s,kk);if(m){var pp=m.post2;m.post2=function(mm){if(pp)pp(mm);POST[k](mm)}}return m}});
 /* ---------- 땅: 바위(🪨 치우면 산호석) · 다시마 덤불(🌿 치우면 다시마) — 3모양씩 ---------- */
 [0,1,2].forEach(function(v){SZ['t_rock'+v]=1;SZ['t_bush'+v]=1;
   V['t_rock'+v]=function(){var m=M(1,16),rnd=vxRnd(11+v*7);[[4.5,4.5,3.2,4+v],[2.5,6,1.8,2],[6.5,3,2,3-v%2]].forEach(function(q,i){if(i===2&&v===0)return;for(var z=0;z<q[3];z++){var r=q[2]*Math.sqrt(1-z/(q[3]+.6));cyl(m,q[0],q[1],z,z,r,(z+i)%2?C.st:C.st2)}});

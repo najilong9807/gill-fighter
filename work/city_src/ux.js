@@ -59,8 +59,10 @@ var PRO=[
  {img:'pal25',t:'목표는 용궁!',p:'산호궁을 올릴수록 새 건물 · 땅 · 고층 건물이 열려요. 25단계가 되면 반짝이는 용궁이 돼요.'},
  {img:'dom',t:'제가 도와드릴게요',p:'저는 도미 비서예요. 화면 위 노란 말풍선과 깜빡이는 화살표를 따라오시면 돼요. 그럼 시작해 볼까요?'}];
 function proImg(k){if(k==='dom')return '<div class="proav">🐠</div>';if(k==='pal25'){var r=palaceL(25),sv='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="'+(GX-170)+' '+(r.top-10)+' 340 '+(GY+90-r.top+10)+'">'+DEFS+r.svg+'</svg>');return CITY_ART.hall?'<img src="'+caSrc('hall',25)+'" data-fb="'+sv+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\'}">':'<img src="'+sv+'">'}return '<img src="'+thumb(k)+'">'}
-function prologue(i){i=i||0;var el=$('pro'),s=PRO[i];el.hidden=false;el.innerHTML='<div class="pcard"><div class="pimg">'+proImg(s.img)+'</div><h3>'+s.t+'</h3><p>'+s.p+'</p><div class="dots">'+PRO.map(function(_,j){return '<i class="'+(j===i?'on':'')+'"></i>'}).join('')+'</div><div class="prow"><button id="proSkip">건너뛰기</button><button id="proNext" class="main">'+(i<PRO.length-1?'다음 ›':'시작하기!')+'</button></div></div>';
-  $('proSkip').onclick=function(){el.hidden=true;G.pro=1;save()};$('proNext').onclick=function(){snd('tap');if(i<PRO.length-1)prologue(i+1);else{el.hidden=true;G.pro=1;save();snd('done');var h=bOf('hall');if(h)focus(h)}}}
+/* 1.1.36: 처음 들어올 땐 3쪽만(촌장 · 목표 · 도미 비서) — 옛 이야기 · 재료 설명은 메뉴 '이야기'에서 6쪽 다 봄(문구는 그대로라 번역 그대로) */
+var PRO_S=[2,4,5],PRO_L=null;
+function prologue(i,full){i=i||0;if(i===0)PRO_L=full?PRO.map(function(_,j){return j}):PRO_S;var L=PRO_L||PRO_S,el=$('pro'),s=PRO[L[i]];el.hidden=false;el.innerHTML='<div class="pcard"><div class="pimg">'+proImg(s.img)+'</div><h3>'+s.t+'</h3><p>'+s.p+'</p><div class="dots">'+L.map(function(_,j){return '<i class="'+(j===i?'on':'')+'"></i>'}).join('')+'</div><div class="prow"><button id="proSkip">건너뛰기</button><button id="proNext" class="main">'+(i<L.length-1?'다음 ›':'시작하기!')+'</button></div></div>';
+  $('proSkip').onclick=function(){el.hidden=true;G.pro=1;save()};$('proNext').onclick=function(){snd('tap');if(i<L.length-1)prologue(i+1,full);else{el.hidden=true;G.pro=1;save();snd('done');var h=bOf('hall');if(h)focus(h)}}}
 
 /* --- 🐠 길잡이: 지금 눌러야 할 곳에 깜빡이는 표시 · 지도엔 화살표 --- */
 function hintEl(sel){document.querySelectorAll('.hint').forEach(function(e){if(!sel||!e.matches(sel))e.classList.remove('hint')});if(sel){var e=document.querySelector(sel);if(e)e.classList.add('hint')}}

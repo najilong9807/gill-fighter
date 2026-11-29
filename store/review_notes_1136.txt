@@ -1,0 +1,11 @@
+What's new in 1.1.36 (Town mode only; small polish, no new purchases, accounts, permissions, SDKs, network features or data collection):
+- The Town intro story shown on first entry is shorter (3 pages instead of 6). Menu > Story still replays all 6 pages.
+- The column of buttons on the right side of the Town can be folded with a small arrow button at the bottom; buttons showing a red alert dot stay visible. The choice is saved on the device.
+- On slower devices the Town's underwater light-ripple effect is reduced automatically to keep the frame rate smooth.
+- Fix: the Menu > Story item is now translated in all languages.
+
+Sign-in and Game Center: there is no required account or login. Optional features: Game Center leaderboards (uses the player's existing Game Center sign-in), an optional backup code (Settings > Data; random 12-character code, the save is stored under a hash of the code) and an optional "Apple account link" in Settings > Data that uses Sign in with Apple only to back up and restore the same save file on another device. No name or email is stored.
+
+Purpose and audience: Gill Fighter is a casual "eat and grow" fish game. The player guides a small fish, eats smaller fish to grow and avoids bigger ones, collects 105 fish species, levels them up with in-game pearls and decorates a personal aquarium. It is for casual mobile gamers (12+) who want short 2-5 minute sessions with one-finger controls, and Solo can be played offline.
+
+How to use: No account, login or sample file is needed. Launch the app and tap Solo on the home screen, then choose Score Challenge or Deep Expedition. Touch and drag anywhere to move; the bottom-right button uses the special ability. Bottom tabs: Play, Tank (aquarium decoration and the aquarium house), Dex (fish collection), Shop (upgrades, decorations and boosters for in-game currency only). "Arena" is an online shared sea with other players and computer-controlled fish; there is no chat. "Friends" lets players who type the same 4-digit number share a separate Arena sea. The gear icon (top right) opens settings and an optional contact form. Progress is saved on the device; the leaderboard (random device ID, optional nickname, best score, optional country code) is stored on Supabase.

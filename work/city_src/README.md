@@ -10,3 +10,6 @@
 - 본게임 연결: work/parts/city_entry.js — 아래 탭 다섯째 칸 '마을'(svart/ic_town.webp, 원본 ic_town.svg) · GF_WALLET · 탭 빨간 점(gfcity.hint) · 오늘의 미션 'town' · GF_GO/GF_BUZZ
   고친 뒤: work/index.html 안 같은 자리에도 똑같이 넣기(부트 줄 바로 앞) → 저장소 맨 위에서 python3 work/city_src/to_patch.py
 - 설계 문서: 프로젝트 「아가미파이터_물고기마을_9차~26차」
+
+- 1.1.36 가볍게: sea.js SQ — 3초 평균 fps < 30 이면 물빛 무늬 한 겹, < 20 이면 물빛 끔 · 바다 눈 반. 6초 동안 55fps 넘으면 한 단계씩 되돌림(`__sea.q()` 로 단계 확인 · `__sea.q(0)` 로 강제). 헤드리스 크롬(그래픽 칩 없음)은 늘 2단계로 떨어짐
+- 1.1.36 시뮬: village-sim.js 에 새 건물 효과(놀이공원 인구 한도 +6/단계 · 시장 장보는 인구 +25/단계 · 등대 세금 +1%/단계 · 놀이공원 행복 → 세금) 반영. 시험 마을 tools/web/bigtown.json 에 산소 펌프 Lv.15 10개 추가(집 303채 모두 산소 범위 안) · 주민 수를 한도 아래로

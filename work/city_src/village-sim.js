@@ -8,8 +8,8 @@ const P={
 function run(type,days,opt){opt=opt||{};const pf=P[type];
   const TAXR=+(process.env.TAXR||.05),ORDP=+(process.env.ORDP||.5);const S={tax:0,taxGot:0,ordGot:0,lv:{},res:{pearl:1500,stone:800,brick:0,nail:0},gems:0,jobs:[],log:{},block:{},snap:{},spent:{pearl:0,gem:0}};
   Object.keys(D.B).forEach(k=>S.lv[k]=0);S.lv.hall=1;
-  const lv=k=>S.lv[k],busy=k=>S.jobs.some(j=>j.id===k);
-  const POPREQ=L=>L<3?0:Math.round(1.4*L*L),PUB={diner:10,school:14,clinic:18,aqua:10,palace:30};
+  const lv=k=>S.lv[k]||0,busy=k=>S.jobs.some(j=>j.id===k);
+  const POPREQ=L=>L<3?0:Math.round(1.4*L*L),PUB={diner:10,school:14,clinic:18,aqua:10,palace:30,fair:+(process.env.FAIRP??6)} /* 1.1.36: 게임 cityz.js PUB 와 같게(놀이공원 +6/단계) */;
   const lim=()=>30+6*lv('hall')+Object.keys(PUB).reduce((a,k)=>a+PUB[k]*lv(k),0);
   const popOk=L=>POPREQ(L)<=lim()*.85;
   const met=(id,L)=>D.needs(id,L).every(([k,l])=>lv(k)>=l)&&(id!=='hall'||popOk(L));
@@ -54,7 +54,7 @@ function run(type,days,opt){opt=opt||{};const pf=P[type];
   for(let m=0;m<days*1440;m++){const day=Math.floor(m/1440),h=(m%1440)/60;
     /* 생산(분당) · 창고 한도 */
     const cap=D.storeCap(lv('store'));
-    {const pop=lv('hall')<2?0:Math.min(lim()*.85,Math.max(20,POPREQ(lv('hall')+1))),th=pop*TAXR*.7;S.tax=Math.min(th*8,S.tax+th/60)}
+    {const pop=lv('hall')<2?0:Math.min(lim()*.85,Math.max(20,POPREQ(lv('hall')+1))),th=Math.min(pop,pop*.7+(+(process.env.MKT??25))*lv('market'))*TAXR*(1+Math.min(.2,.01*lv('light')))*(opt.noNew?1:1+Math.min(12,lv('fair')?2+lv('fair'):0)/100);/* 1.1.36: 시장 = 장보는 인구 +25/단계 · 등대 = 세금 +1%/단계(20%까지) · 놀이공원 = 행복 +(2+단계) → 세금은 행복에 비례(대략 +1%/행복 1) */S.tax=Math.min(th*8,S.tax+th/60)}
     ['quarry','kiln','pearl','farm'].forEach(id=>{const p=D.prodPerHour(id,lv(id));for(const k in p){if(k==='kelp')continue;
       if(k==='brick'){if(S.res.stone>2000&&S.res.brick<Math.min(cap/4,+(process.env.BT||5000))){const use=Math.min(S.res.stone,p[k]/60*4);S.res.stone-=use;S.res.brick+=use/4}}
       else if(k==='pearl')S.res.pearl+=p[k]/60;else S.res[k]=Math.min(k==='nail'?cap/10:cap,S.res[k]+p[k]/60)}});

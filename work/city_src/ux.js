@@ -60,8 +60,8 @@ var PRO=[
  {img:'dom',t:'제가 도와드릴게요',p:'저는 도미 비서예요. 화면 위 노란 말풍선과 깜빡이는 화살표를 따라오시면 돼요. 그럼 시작해 볼까요?'}];
 function proImg(k){if(k==='dom')return '<div class="proav">🐠</div>';if(k==='pal25'){var r=palaceL(25),sv='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="'+(GX-170)+' '+(r.top-10)+' 340 '+(GY+90-r.top+10)+'">'+DEFS+r.svg+'</svg>');return CITY_ART.hall?'<img src="'+caSrc('hall',25)+'" data-fb="'+sv+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\'}">':'<img src="'+sv+'">'}return '<img src="'+thumb(k)+'">'}
 /* 1.1.36: 처음 들어올 땐 3쪽만(촌장 · 목표 · 도미 비서) — 옛 이야기 · 재료 설명은 메뉴 '이야기'에서 6쪽 다 봄(문구는 그대로라 번역 그대로) */
-var PRO_S=[2,4,5],PRO_L=null;
-function prologue(i,full){i=i||0;if(i===0)PRO_L=full?PRO.map(function(_,j){return j}):PRO_S;var L=PRO_L||PRO_S,el=$('pro'),s=PRO[L[i]];el.hidden=false;el.innerHTML='<div class="pcard"><div class="pimg">'+proImg(s.img)+'</div><h3>'+s.t+'</h3><p>'+s.p+'</p><div class="dots">'+L.map(function(_,j){return '<i class="'+(j===i?'on':'')+'"></i>'}).join('')+'</div><div class="prow"><button id="proSkip">건너뛰기</button><button id="proNext" class="main">'+(i<L.length-1?'다음 ›':'시작하기!')+'</button></div></div>';
+var PRO_S=[2,4,5],PRO_L=null,PRO_BT=0;function proBan(){clearInterval(PRO_BT);function h(){try{var el=$('pro');if(!el||el.hidden){clearInterval(PRO_BT);return}var bn=window.parent!==window&&window.parent.document.getElementById('banner');if(bn&&!bn.hidden)bn.hidden=true}catch(e){clearInterval(PRO_BT)}}h();PRO_BT=setInterval(h,250)}
+function prologue(i,full){i=i||0;if(i===0)PRO_L=full?PRO.map(function(_,j){return j}):PRO_S;proBan(); /* 1.1.36: 본게임 '어서 오세요' 띠가 이야기 카드 단추를 덮지 않게 — 이야기가 떠 있는 동안 띠가 뜨면 닫음 */var L=PRO_L||PRO_S,el=$('pro'),s=PRO[L[i]];el.hidden=false;el.innerHTML='<div class="pcard"><div class="pimg">'+proImg(s.img)+'</div><h3>'+s.t+'</h3><p>'+s.p+'</p><div class="dots">'+L.map(function(_,j){return '<i class="'+(j===i?'on':'')+'"></i>'}).join('')+'</div><div class="prow"><button id="proSkip">건너뛰기</button><button id="proNext" class="main">'+(i<L.length-1?'다음 ›':'시작하기!')+'</button></div></div>';
   $('proSkip').onclick=function(){el.hidden=true;G.pro=1;save()};$('proNext').onclick=function(){snd('tap');if(i<L.length-1)prologue(i+1,full);else{el.hidden=true;G.pro=1;save();snd('done');var h=bOf('hall');if(h)focus(h)}}}
 
 /* --- 🐠 길잡이: 지금 눌러야 할 곳에 깜빡이는 표시 · 지도엔 화살표 --- */
@@ -90,3 +90,14 @@ if(EMB&&!INTAB){var bb=document.createElement('button');bb.id='bBack';bb.innerHT
 
 /* 1.1.33: 건물 창의 조건 줄(○ 다시마 농장 Lv.2 등)을 누르면 그 건물로 · 없으면 바로 짓기 · 인구면 마을 현황 */
 $('panel').addEventListener('click',function(e){var li=e.target&&e.target.closest?e.target.closest('li[data-k]'):null;if(!li||li.classList.contains('ok'))return;var k=li.dataset.k;if(k==='pop'){lifePanel();return}var b=bOf(k);if(b){closePanel();focus(b);SEL=b;openPanel(b)}else if(B[k]){closePanel();quickBuild(k)}});
+
+/* 1.1.36: 오른쪽 세로 단추 접기 — 맨 아래 ▴/▾ 단추. 접으면 나가기 · 접기 단추 · 빨간 점(알림) 있는 단추만 남음. 고른 것은 기억(gfcity.fold) */
+(function(){var s=$('side');if(!s||$('bFold'))return;var st=document.createElement('style');
+  st.textContent='#bFold{order:99;width:46px;height:30px!important;min-width:46px;font-size:15px!important;font-weight:900;padding:0;opacity:.9}#side.fold>*:not(#bFold):not(#bBack):not(.vkeep){display:none!important}';document.head.appendChild(st);
+  var b=document.createElement('button');b.id='bFold';s.appendChild(b);
+  function on(){var f=false;try{f=localStorage.getItem('gfcity.fold')==='1'}catch(e){}return f}
+  function draw(){var f=on();s.classList.toggle('fold',f);b.textContent=f?'▾':'▴';b.setAttribute('aria-label',f?'단추 펴기':'단추 접기');keep()}
+  function keep(){Array.prototype.forEach.call(s.children,function(c){var em=c.querySelector&&c.querySelector('em');c.classList.toggle('vkeep',!!(em&&!em.hidden&&em.offsetParent!==undefined&&!em.hasAttribute('hidden')))})}
+  b.onclick=function(){snd('tap');try{localStorage.setItem('gfcity.fold',on()?'0':'1')}catch(e){}draw()};
+  draw();setInterval(function(){if(s.classList.contains('fold'))keep()},1000);
+  window.__fold=function(v){if(v!=null){try{localStorage.setItem('gfcity.fold',v?'1':'0')}catch(e){}draw()}return {fold:on(),shown:Array.prototype.filter.call(s.children,function(c){return getComputedStyle(c).display!=='none'}).map(function(c){return c.id||c.className})}}})();

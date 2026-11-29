@@ -621,7 +621,7 @@ function hint(){var now=NOW(),nx=Infinity;G.b.forEach(function(b){if(b.job){nx=M
   try{localStorage.setItem('gfcity.hint',JSON.stringify({next:isFinite(nx)?Math.round(nx):0,at:now}))}catch(e){}}
 G=load();
 var $=function(i){return document.getElementById(i)};
-function lvOf(k){var m=0;G.b.forEach(function(b){if(b.k===k)m=Math.max(m,b.lv||0)});return m}
+function lvOf(k){var m=0;G.b.forEach(function(b){if(b.k===k)m=Math.max(m,b.lv||0)});if(G.stash&&G.stash.b)G.stash.b.forEach(function(b){if(b.k===k)m=Math.max(m,b.lv||0)});return m} /* 1.1.37: 공사 모드 보관함에 든 건물 레벨도 셈 */
 function bOf(k){for(var i=0;i<G.b.length;i++)if(G.b[i].k===k)return G.b[i];return null}
 function hallLv(){return lvOf('hall')}
 function crabsMax(){return D.crabs(lvOf('crab'))}
@@ -901,8 +901,8 @@ function showCat(c){CAT=c;var L=hallLv(),h='<div class="pills">'+CATS.map(functi
   else if(c==='zone'){var hc='';[['R','물고기가 살아요 · 인구가 늘어요'],['C','주민이 경단 · 옷을 사요 · 세금이 늘어요'],['I','일자리가 늘고 생산이 빨라져요']].forEach(function(a){var z=ZN[a[0]],lock=L<z.at,d=CS.dem[a[0]];hc+='<button class="card'+(lock?' off':'')+'" data-hk="'+a[0]+'"><img src="'+thumb('z'+a[0]+'0')+'" alt=""><b>'+z.ic+' '+z.n+'</b><i>'+(lock?'🔒 🏛Lv.'+z.at:'🫧'+H_COST+' · '+(d>.1?'▲ 더 필요해요':d<-.1?'▼ 넘쳐요':'– 적당해요'))+'</i><small>'+a[1]+'</small></button>'});
     h+='<div class="cards">'+hc+'</div><p class="tip">놓으면 게 일꾼들이 와서 지어요(다른 공사와 따로라 일꾼 수에 안 걸려요) · 도로 옆 · 산소가 닿는 곳 · ✓를 계속 누르면 옆에 한 채씩 더 · 다 지은 뒤엔 저절로 커져요</p>'}
   else if(c==='deco'){var dc='';Object.keys(DEC).sort(function(a,b){return (DEC[b].gift?1:0)-(DEC[a].gift?1:0)}).forEach(function(k){var d=DEC[k],inv=(G.inv&&G.inv[k])|0;if(d.fac||d.gift&&!inv)return;var open=d.gift?inv>0:L>=d.at;dc+='<button class="card'+(open?'':' off')+'" data-dk="'+k+'"><img src="'+thumb(k)+'" alt=""><b>'+d.n+'</b><i>'+(d.gift?'🎁 '+inv+'개 있어요':open?'🫧'+fmt(d.c):'🔒 🏛Lv.'+d.at)+'</i><small>주변 '+d.r+'칸 땅값 +'+d.v+'</small></button>'});h+='<div class="cards">'+dc+'</div><p class="tip">장식은 도로에 안 붙어도 돼요 · 땅값이 오르면 주택이 2 · 3단계로 자라요</p>'}
-  else{var cards='';Object.keys(CATOF).forEach(function(k){if(CATOF[k]!==c)return;var b=B[k],built=bOf(k),open=L>=b.at,cc=D.cost(k,1),why=open?needList(k,1).filter(function(n){return !n.ok}).map(reqTxt).join(', '):'';
-      cards+='<button class="card'+(built?' own':!open||why?' off':'')+'" data-k="'+k+'"><img src="'+thumb(k)+'" alt=""><b>'+b.n+'</b>'+(built?'<i class="own">✓ Lv.'+built.lv+'</i>':!open?'<i>🔒 🏛Lv.'+b.at+'</i>':why?'<i>'+why+' 필요</i>':'<i>🫧'+fmt(cc.pearl)+' 🪨'+fmt(cc.stone)+'</i>')+'<small>'+(DESC[k]?DESC[k].s:'')+'</small></button>'});
+  else{var cards='';Object.keys(CATOF).forEach(function(k){if(CATOF[k]!==c)return;var b=B[k],built=bOf(k)||(typeof stashFind==='function'&&stashFind(k)),open=L>=b.at,cc=D.cost(k,1),why=open?needList(k,1).filter(function(n){return !n.ok}).map(reqTxt).join(', '):'';
+      cards+='<button class="card'+(built?' own':!open||why?' off':'')+'" data-k="'+k+'"><img src="'+thumb(k)+'" alt=""><b>'+b.n+'</b>'+(built?'<i class="own">'+(bOf(k)?'✓ ':'📦 ')+'Lv.'+built.lv+'</i>':!open?'<i>🔒 🏛Lv.'+b.at+'</i>':why?'<i>'+why+' 필요</i>':'<i>🫧'+fmt(cc.pearl)+' 🪨'+fmt(cc.stone)+'</i>')+'<small>'+(DESC[k]?DESC[k].s:'')+'</small></button>'});
     if(c==='base')Object.keys(DEC).sort(function(a,b){return (DEC[b].o2r?1:0)-(DEC[a].o2r?1:0)}).forEach(function(k){var d=DEC[k];if(!d.fac)return;var open=L>=d.at;cards+='<button class="card'+(open?'':' off')+'" data-dk="'+k+'"><img src="'+thumb(k)+'" alt=""><b>'+d.n+'</b><i>'+(open?'🫧'+fmt(d.c):'🔒 🏛Lv.'+d.at)+'</i><small>'+(d.rst?'선로로 이어지면 주변 '+d.rst+'칸 길 막힘 −45% · 선로 옆에 지어요':d.bus?'주변 '+d.bus+'칸 길 막힘 −35% · 여러 개 지어요':d.o2r?'주변 '+d.o2r+'칸 산소 · 여러 개 지어요':'주변 '+d.cr+'칸 탁한 물 −'+d.cv+' · 여러 개 지어요')+'</small></button>'});
     h+='<div class="cards">'+cards+'</div>'}
   var tr=$('tray');tr.innerHTML=h+'<button class="close" id="tX">✕</button>';$('tX').onclick=closeBuild;
@@ -910,7 +910,7 @@ function showCat(c){CAT=c;var L=hallLv(),h='<div class="pills">'+CATS.map(functi
   tr.querySelectorAll('[data-tool]').forEach(function(el){el.onclick=function(){var t=el.dataset.tool;if(t.charAt(0)==='z'&&t!=='z0'&&L<ZN[t.charAt(1)].at){toast(ZN[t.charAt(1)].n+'은(는) 🏛 산호궁 Lv.'+ZN[t.charAt(1)].at+'에 열려요');return}startTool(t)}});
   tr.querySelectorAll('[data-hk]').forEach(function(el){el.onclick=function(){var z=el.dataset.hk;if(L<ZN[z].at){toast(ZN[z].n+'은(는) 🏛 산호궁 Lv.'+ZN[z].at+'에 열려요');return}houseAt(z)}});
   tr.querySelectorAll('[data-dk]').forEach(function(el){el.onclick=function(){var k=el.dataset.dk;if(hallLv()<DEC[k].at){toast('🏛 산호궁 Lv.'+DEC[k].at+'에 열려요');return}ghostAt(k)}});
-  tr.querySelectorAll('.card[data-k]').forEach(function(el){el.onclick=function(){var k=el.dataset.k;if(bOf(k)){var b=bOf(k);closeBuild();focus(b);SEL=b;openPanel(b);return}
+  tr.querySelectorAll('.card[data-k]').forEach(function(el){el.onclick=function(){var k=el.dataset.k;if(!bOf(k)&&typeof stashFind==='function'&&stashFind(k)){closeBuild();stashTakeK(k);return}if(bOf(k)){var b=bOf(k);closeBuild();focus(b);SEL=b;openPanel(b);return}
     if(hallLv()<B[k].at){toast('🏛 산호궁 Lv.'+B[k].at+'에 열려요');return}var w=needList(k,1).filter(function(n){return !n.ok});if(w.length){toast(reqTxt(w[0])+'이(가) 먼저 필요해요');return}
     ghostAt(k)}})}
 var TOOLN={road:'🛣 도로 건설',clear:'🧹 철거',zR:'🏠 집',zC:'🛍 가게',zI:'🔧 공방',z0:'🧽 헐기'};
@@ -1333,7 +1333,7 @@ function nextQ(){var L=hallLv();if(L>=D.HMAX)return null;var h=bOf('hall');if(!h
   var n=needList('hall',L+1).filter(function(x){return !x.ok})[0];
   if(!n)return {k:'hall'+(L+1),t:'<b>🏛 산호궁</b>을 Lv.'+(L+1)+'로 올려요',h:'👆 여기를 누르면 산호궁 창을 열어요',go:function(){focus(h);SEL=h;openPanel(h)}};
   if(n.k==='pop'){var pb=popBlock();return {k:'pop'+n.lv,t:'물고기 <b>'+n.lv+'마리</b>가 살게 해요 (지금 '+(CS.pop|0)+')',h:pb.h||'👆 누르면 집을 더 지어요 · 산소 · 경단이 있어야 이사 와요',go:function(){if(pb.b){quickBuild(pb.b);return}if(CS.pop>=CS.lim||CS.dem.R<-.1){lifePanel();return}quickZone()}}}
-  n=qDeep(n);var b=bOf(n.k);if(!b)return {k:'b'+n.k,t:'<b>'+NM(n.k)+'</b>을(를) 지어요',h:'👆 여기를 누르면 바로 지어요 · 산호궁 Lv.'+(L+1)+' 조건',go:function(){quickBuild(n.k)}};
+  n=qDeep(n);var b=bOf(n.k);if(!b&&typeof stashFind==='function'&&stashFind(n.k))return {k:'s'+n.k,t:'📦 <b>'+NM(n.k)+'</b>을(를) 보관함에서 꺼내 놓아요',h:'👆 여기를 누르면 바로 꺼내요 · 도로 옆에 놓아요',go:function(){stashTakeK(n.k)}};if(!b)return {k:'b'+n.k,t:'<b>'+NM(n.k)+'</b>을(를) 지어요',h:'👆 여기를 누르면 바로 지어요 · 산호궁 Lv.'+(L+1)+' 조건',go:function(){quickBuild(n.k)}};
   if(b.job)return {k:'w'+n.k+b.job.L,t:'🦀 <b>'+NM(n.k)+'</b> 공사 중이에요',h:'다 지어지면 다음 할 일을 알려 드릴게요',go:function(){focus(b)}};
   return {k:'u'+n.k+n.lv,t:'<b>'+NM(n.k)+'</b>을(를) Lv.'+n.lv+'로 올려요 (지금 Lv.'+b.lv+')',h:'👆 여기를 누르면 그 건물 창을 열어요',go:function(){focus(b);SEL=b;openPanel(b)}}}
 var QNOW=null;function qPaint(el,pre){var q=null;try{q=nextQ()}catch(e){}QNOW=q;if(!q){el.hidden=true;document.body.classList.remove('tutOn');return}
@@ -2338,13 +2338,13 @@ var _drawWorldMid=drawWorld;drawWorld=function(t,now){var r=_drawWorldMid.apply(
   function mvBar(){var el=$('place'),b=GH.mv,why=mvWhy(b.k,GH.x,GH.y),same=GH.x===b.x&&GH.y===b.y;GH.why=why;el.hidden=false;
     el.innerHTML='<div class="pt"><b>🚚 '+nmOf(b)+'</b><br><small>'+(why||(same?'옮길 자리를 골라요 · 건물을 끌거나 다른 칸을 눌러요':'여기로 옮길 수 있어요 · 무료'))+'</small></div>';
     ghBtns(why,'옮기기');
-    $('pNo').onclick=function(){var bb=GH&&GH.mv;if(MULTI){mvClear();waitBar();return}mvEnd();if(bb){SEL=bb;openPanel(bb)}};
+    $('pNo').onclick=function(){var bb=GH&&GH.mv;if(bb&&bb._st){mvEnd();try{stashBack(bb)}catch(e){}return}if(MULTI){mvClear();waitBar();return}mvEnd();if(bb){SEL=bb;openPanel(bb)}};
     $('pOk').onclick=function(){if(!GH||!GH.mv)return;var bb=GH.mv,nx=GH.x,ny=GH.y;if(mvWhy(bb.k,nx,ny))return;if(nx===bb.x&&ny===bb.y){if(MULTI){mvClear();waitBar()}else mvEnd();return}
-      pushUndo('🚚 옮기기');var ok0=bb.x+','+bb.y;bb.x=nx;bb.y=ny;if(isZ(bb.k)&&G.zone&&G.zone[ok0]!=null){G.zone[nx+','+ny]=G.zone[ok0];delete G.zone[ok0]}
-      if(MULTI){mvClear();waitBar()}else mvEnd();setTimeout(endAct,0);try{cityF=0}catch(e){}save();snd('pop');try{var c=centerOf(bb);dust(c.x,c.y,8,.6)}catch(e){}POPS[bb.id]=performance.now();toast('🚚 옮겼어요')}}
+      if(!bb._st)pushUndo('🚚 옮기기');var fromSt=!!bb._st;delete bb._st;var ok0=bb.x+','+bb.y;bb.x=nx;bb.y=ny;if(isZ(bb.k)&&G.zone&&G.zone[ok0]!=null){G.zone[nx+','+ny]=G.zone[ok0];delete G.zone[ok0]}
+      if(MULTI){mvClear();waitBar()}else mvEnd();setTimeout(endAct,0);try{cityF=0}catch(e){}save();snd('pop');try{var c=centerOf(bb);dust(c.x,c.y,8,.6)}catch(e){}POPS[bb.id]=performance.now();toast(fromSt?'🏗 놓았어요':'🚚 옮겼어요');if(fromSt)try{stashAfter()}catch(e){}}}
   var _pbM=placeBar;placeBar=function(){if(GH&&GH.mv)return mvBar();return _pbM.apply(this,arguments)};
   /* 다른 도구 · 짓기를 열면 옮기기는 취소(건물이 사라진 채로 남지 않게) */
-  function drop(){if(MVB||MULTI){MULTI=false;MVB=null;occ();if(GH&&GH.mv)GH=null;$('place').hidden=true;$('ghb').hidden=true}}
+  function drop(){if(MVB&&MVB._st){var sb=MVB;MULTI=false;MVB=null;GH=null;$('place').hidden=true;$('ghb').hidden=true;try{stashBack(sb)}catch(e){}return}if(MVB||MULTI){MULTI=false;MVB=null;occ();if(GH&&GH.mv)GH=null;$('place').hidden=true;$('ghb').hidden=true}}
   var _stM=setTab;setTab=function(){drop();return _stM.apply(this,arguments)};
   var _obM=openBuild;openBuild=function(){drop();return _obM.apply(this,arguments)};
   /* 창마다 '🚚 옮기기'(여러 개 모드) · 여러 개 모드에서 건물을 누르면 창 대신 바로 들어 올림 */
@@ -2365,10 +2365,54 @@ var _drawWorldMid=drawWorld;drawWorld=function(t,now){var r=_drawWorldMid.apply(
   cv.addEventListener('pointermove',function(e){if(LP&&Math.abs(e.clientX-LP.x)+Math.abs(e.clientY-LP.y)>8){clearTimeout(LP.t);LP=null}});
   function lpOff(e){if(LP){clearTimeout(LP.t);LP=null}}
   cv.addEventListener('pointerup',lpOff);cv.addEventListener('pointercancel',lpOff);
-  window.__move={start:function(i,m){mvStart(G.b[i],m)},n:function(){return G.b.length},find:function(k){for(var i=0;i<G.b.length;i++)if(G.b[i].k===k)return i;return -1},at:function(i){var b=G.b[i];return b&&{k:b.k,x:b.x,y:b.y,lv:b.lv}},
+  window.__mvStart=mvStart;window.__move={start:function(i,m){mvStart(G.b[i],m)},n:function(){return G.b.length},find:function(k){for(var i=0;i<G.b.length;i++)if(G.b[i].k===k)return i;return -1},at:function(i){var b=G.b[i];return b&&{k:b.k,x:b.x,y:b.y,lv:b.lv}},
     gh:function(){return GH&&{x:GH.x,y:GH.y,why:GH.why,k:GH.k}},set:function(x,y){GH.x=x;GH.y=y;placeBar()},multi:function(){return MULTI},center:function(i){var c=centerOf(G.b[i]);return {x:c.x,y:c.y}},
     roadStats:function(){var t=0,nw=0,old=0;Object.keys(G.road).forEach(function(k){var q=k.split(','),i=+q[0],j=+q[1];t++;if(roadNeeded(i,j))nw++;delete G.road[k];if(G.b.some(function(b){return siteRoad(b)===false}))old++;G.road[k]=1});return [t,nw,old]}};
 })();
+
+/* ===== 1.1.37 🏗 공사 모드 (늑구 '공사 모드 · 배치 한 번에 싹 다 보관했다가 다시 배치' · 범위: 마을 전부) =====
+   ☰ 메뉴 「🏗 공사 모드」 → 아래 공사 띠: [📦 모두 보관] · 보관함 목록 · [끝내기]
+   - 모두 보관: 산호궁만 빼고 건물 · 집/가게/공방 · 장식을 전부 보관함(G.stash.b)에 넣음. 레벨 · 공사 중 · 쌓인 생산 · 주민 수 그대로
+     도로 · 빈 구역 칸은 깔 때 낸 값(도로 칸당 D_ROAD · 구역 칸당 5🫧)을 그대로 돌려줌 → 다시 깔 때 다시 냄(값이 오가지 않음)
+     산호궁은 마을의 중심(산소 · 길찾기 · 카메라)이라 그대로 두고, 옮기려면 꾹 눌러 옮기기
+   - 보관함 칸을 누르면 그 건물이 화면 가운데에 고스트로 뜸 → 옮기기와 같은 방법으로 자리 고르고 ✓ (↶ 는 보관함으로 되돌림)
+   - 보관함에 남은 건 공사 모드를 끝내도 그대로 남고(주민 · 생산은 놓을 때까지 멈춤), 메뉴 단추에 개수 표시
+   - 집 · 가게 · 공방은 놓으면 그 칸이 다시 구역이 됨(산소 · 도로 조건은 옮기기와 같음) */
+var STM=false;
+function stashG(){if(!G.stash)G.stash={b:[]};if(!G.stash.b)G.stash.b=[];return G.stash}
+function stashName(b){return isD(b.k)?DEC[b.k].n:isZ(b.k)?ZN[b.k.charAt(1)].n:B[b.k].n}
+/* 모두 보관 */
+function stashAll(){var S=stashG(),keep=[],n=0,rf=0;
+  G.b.forEach(function(b){if(b.k==='hall'){keep.push(b);return}if(isZ(b.k)){var zk=b.x+','+b.y;b._z=G.zone[zk];delete G.zone[zk]}S.b.push(b);n++});G.b=keep;
+  var nr=0;for(var k in G.road){if(G.road[k]&&!(G.groad&&G.groad[k])){delete G.road[k];nr++}}var nz=0;for(var z in G.zone){delete G.zone[z];nz++}
+  rf=nr*D_ROAD+nz*5;if(rf)WAL.add('pearl',rf);occ();try{cityF=0}catch(e){}SEL=null;save();
+  toast('📦 '+n+'개 보관 · 🫧 '+rf+' 돌려받음');stashBar();return n}
+/* 하나 꺼내 놓기 */
+function stashTake(i){var S=stashG(),b=S.b[i];if(!b)return;if(typeof MVB!=='undefined'&&MVB)return;S.b.splice(i,1);b._st=1;var c=camTile();b.x=-999;b.y=-999;if(isZ(b.k))G.zone['-999,-999']=b._z!=null?b._z:b.k.charAt(1);
+  G.b.push(b);window.__mvStart(b,false);GH.x=c.i;GH.y=c.j;placeBar();$('stashBar').hidden=true}
+function stashFind(k){var S=stashG();for(var i=0;i<S.b.length;i++)if(S.b[i].k===k)return S.b[i];return null}
+function stashTakeK(k){var S=stashG();for(var i=0;i<S.b.length;i++)if(S.b[i].k===k){STM=true;stashTake(i);return true}return false}
+function stashBack(b){var i=G.b.indexOf(b);if(i>=0)G.b.splice(i,1);delete G.zone['-999,-999'];delete b._st;stashG().b.unshift(b);occ();save();stashBar()}
+function stashAfter(){delete G.zone['-999,-999'];if(isZ(GH&&GH.k||''))0;save();stashBar()}
+function camTile(){try{var t=tileAt(VW/2,VH/2);if(t)return {i:Math.round(t.i),j:Math.round(t.j)}}catch(e){}var h=bOf('hall');return h?{i:h.x+3,j:h.y}:{i:0,j:0}}
+/* 아래 공사 띠 */
+function stashBar(){var el=$('stashBar');if(!el){el=document.createElement('div');el.id='stashBar';document.body.appendChild(el);var st=document.createElement('style');
+    st.textContent='#stashBar{position:fixed;left:8px;right:8px;bottom:calc(var(--sab,env(safe-area-inset-bottom)) + 78px);z-index:6;background:#fffdf7;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink);padding:8px 10px;display:flex;flex-direction:column;gap:6px}#stashBar .sbt{display:flex;align-items:center;gap:8px}#stashBar .sbt b{flex:1;font-size:15px}#stashBar button{font:inherit;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:5px 10px;font-size:13px;box-shadow:0 2px 0 var(--ink)}#stashBar .sbAll{background:#FFE07A}#stashBar .sbl{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}#stashBar .sbl button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;width:66px;padding:4px 2px;font-size:10.5px;line-height:1.15}#stashBar .sbl img{width:44px;height:38px;object-fit:contain}#stashBar .sbl em{font-style:normal;font-weight:900;color:#E08A1E}#stashBar .sbe{font-size:12px;opacity:.75}';document.head.appendChild(st)}
+  if(!STM){el.hidden=true;return}var S=stashG(),h='<div class="sbt"><b>🏗 공사 모드</b><button class="sbAll" id="sbAll" type="button">📦 모두 보관</button><button id="sbEnd" type="button">끝내기</button></div>';
+  if(!S.b.length)h+='<div class="sbe">보관함이 비었어요 · 「모두 보관」으로 마을을 비우고 다시 배치하거나, 건물을 꾹 눌러 옮겨요</div>';
+  else{h+='<div class="sbe">보관함 '+S.b.length+'개 · 눌러서 꺼내 놓아요(도로부터 깔면 편해요)</div><div class="sbl">';S.b.forEach(function(b,i){var u='';try{u=thumb(b.k)}catch(e){}h+='<button type="button" data-i="'+i+'"><img src="'+u+'" alt=""><span>'+stashName(b)+'</span>'+(b.lv?'<em>Lv.'+b.lv+'</em>':'')+'</button>'});h+='</div>'}
+  el.innerHTML=h;el.hidden=false;$('sbEnd').onclick=stashEnd;$('sbAll').onclick=function(){if(!confirm('산호궁만 남기고 건물 · 집 · 장식을 모두 보관할까요?\n도로 · 구역은 낸 값을 돌려받아요. 다시 놓을 때까지 주민 · 생산은 멈춰요.'))return;stashAll()};
+  [].forEach.call(el.querySelectorAll('.sbl button'),function(b){b.onclick=function(){stashTake(+b.dataset.i)}})}
+function stashStart(){closePanel();try{closeBuild();endTool()}catch(e){}STM=true;stashBar()}
+function stashEnd(){STM=false;stashBar();var n=stashG().b.length;if(n)toast('📦 보관함에 '+n+'개 남았어요 · ☰ 메뉴 「공사 모드」에서 꺼내요')}
+/* 메뉴에 단추 */
+var _menuSt=menuPanel;menuPanel=function(){var r=_menuSt.apply(this,arguments);try{var g=$('panel').querySelector('.mgrid');if(g&&!g.querySelector('[data-m="stash"]')){var b=document.createElement('button');b.dataset.m='stash';var n=stashG().b.length;
+  b.innerHTML='🏗<b>공사 모드</b><small>'+(n?'보관함 '+n+'개':'한꺼번에 보관하고 다시 배치')+'</small>';g.appendChild(b);b.onclick=function(){stashStart()}}}catch(e){}return r};
+/* 짓기 · 다른 창을 열면 띠는 잠깐 숨김, 닫히면 다시 */
+setInterval(function(){try{var el=$('stashBar');if(!el||!STM)return;var busy=(typeof MVB!=='undefined'&&MVB)||!$('panel').hidden||(typeof TOOL!=='undefined'&&TOOL)||($('tray')&&!$('tray').hidden);el.hidden=!!busy}catch(e){}},300);
+window.__stash={ghost:function(x,y){if(!GH)return null;GH.x=x;GH.y=y;placeBar();return GH.why||''},ok:function(){var o=$('pOk');if(o)o.click();return !MVB},no:function(){var o=$('pNo');if(o)o.click();return !MVB},road:function(x,y){G.road[x+','+y]=1;occ()},hall:function(){var h=bOf('hall');return h&&{x:h.x,y:h.y}},start:stashStart,all:stashAll,take:stashTake,n:function(){return stashG().b.length},end:stashEnd,list:function(){return stashG().b.map(function(b){return b.k+':'+b.lv})}};
+/* 꺼내 놓는 도중 앱이 꺼졌으면(-999 자리에 남은 것) 다시 보관함으로 */
+setTimeout(function(){try{var bad=G.b.filter(function(b){return b.x<-900});if(bad.length){G.b=G.b.filter(function(b){return b.x>-900});bad.forEach(function(b){delete b._st;stashG().b.unshift(b)});delete G.zone['-999,-999'];occ();save()}}catch(e){}},0);
 
 /* ===== 1.1.35 블록 마을 엔진 (늑구 '블록 느낌 마음에 들어' · 테스터 '돌려서 다른 방향으로도 볼 수 있으면') =====
    - 건물 · 집 · 장식 그림을 블록(복셀) 모형으로: 층 단면을 아래부터 쌓아 그림(스프라이트 스태킹) → 화면을 어느 각도로 돌려도 맞게 보임
@@ -3144,7 +3188,7 @@ function ghostHit(x,y){if(!GH)return false;var t=tileAt(x,y),s=sz(GH.k);return t
 /* 1.1.32 마을 점검: 도미 비서 카드를 누르면 고르고 · 옮기고 · ✓ 누를 것 없이 산호궁 가까운 '지을 수 있는 자리'에 바로 지어요(돈 · 일꾼이 모자라면 예전처럼 짓기 창) */
 function spotNear(k){var s=sz(k),h=bOf('hall'),c=h?{i:h.x+1,j:h.y+1}:tileAt(VW/2,VH*.5);
   for(var r=1;r<30;r++)for(var dx=-r;dx<=r;dx++)for(var dy=-r;dy<=r;dy++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;var x=c.i+dx-Math.floor((s-1)/2),y=c.j+dy-Math.floor((s-1)/2);if(!siteWhy(k,x,y))return {x:x,y:y}}return null}
-function quickBuild(k){var w=canStart(k,1),p=w.length?null:spotNear(k);if(w.length)toast(w[0]);if(w.length&&(/🦀/.test(w[w.length-1])||needList(k,1).some(function(n){var b=bOf(n.k);return !n.ok&&b&&b.job}))){var jb=G.b.filter(function(b){return b.job&&!isZ(b.k)})[0];if(jb){focus(jb);return}}if(!p){openBuild(CATOF[k]);return}
+function quickBuild(k){if(!bOf(k)&&typeof stashFind==='function'&&stashFind(k)){stashTakeK(k);return} /* 1.1.37: 보관함에 있으면 새로 짓지 않고 꺼내 놓기 */var w=canStart(k,1),p=w.length?null:spotNear(k);if(w.length)toast(w[0]);if(w.length&&(/🦀/.test(w[w.length-1])||needList(k,1).some(function(n){var b=bOf(n.k);return !n.ok&&b&&b.job}))){var jb=G.b.filter(function(b){return b.job&&!isZ(b.k)})[0];if(jb){focus(jb);return}}if(!p){openBuild(CATOF[k]);return}
   endTool();closeBuild();closePanel();GH=null;$('place').hidden=true;$('ghb').hidden=true;
   pushUndo(B[k].n+' 짓기');setTimeout(endAct,0);var b={id:G.nid++,k:k,x:p.x,y:p.y,lv:0,buf:{}};G.b.push(b);occ();startJob(b,1);FLOATU={id:b.id,until:NOW()+8000};setTab(null);save();snd('done');focus(b);var c=centerOf(b);dust(c.x,c.y,12,1);toast('🦀 게 일꾼이 '+B[k].n+'을(를) 짓기 시작했어요')}
 

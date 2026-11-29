@@ -17,9 +17,9 @@ function boxOk(c){for(var k in c.it)if((G.res[k]||0)<c.it[k])return false;return
 function portPanel(b){var el=$('panel'),T=G.pt,h='<button class="x" id="pX">✕</button><h2>🐋 고래 항구 <small>Lv.'+lvOf('port')+'</small></h2>';
   if(!T)h+='<div class="box">항구를 다 지으면 고래 배가 들어와요</div>';
   else if(T.st==='away')h+='<div class="box">🐋 먼 바다 마을로 가는 중 · <b>'+dur((T.back-NOW())/1000)+'</b></div><div class="row"><button id="xRush">💎 '+D.rushGems((T.back-NOW())/1000)+' 바로 돌아오기</button></div>';
-  else if(T.st==='back')h+='<div class="box">🐋 돌아왔어요! 📌 '+T.rw.nail+' · 💎 '+T.rw.gem+(T.rw.gift?' · 🎁 '+DEC[T.rw.gift].n:'')+' · ⭐'+T.rw.xp+'</div><div class="row"><button id="xGet">받기</button></div>';
+  else if(T.st==='back')h+='<div class="box">🐋 돌아왔어요! 🔩 '+T.rw.nail+' · 💎 '+T.rw.gem+(T.rw.gift?' · 🎁 '+DEC[T.rw.gift].n:'')+' · ⭐'+T.rw.xp+'</div><div class="row"><button id="xGet">받기</button></div>';
   else{h+='<div class="cars">'+T.bx.map(function(c,i){return '<div class="car'+(c.full?' full':'')+'">'+Object.keys(c.it).map(function(k){var ok=(G.res[k]||0)>=c.it[k];return '<b class="'+(c.full||ok?'':'no')+'">'+ICON[k]+' '+c.it[k]+'</b>'}).join('')+(c.full?'<small>✓ 채웠어요</small>':'<button data-x="'+i+'"'+(boxOk(c)?'':' disabled')+'>채우기</button>')+'</div>'}).join('')+'</div>';
-    h+='<p class="role">상자를 다 채우면 2시간 다녀와요 · 📌 '+T.rw.nail+' · 💎 '+T.rw.gem+' · ⭐'+T.rw.xp+(T.rw.gift?' · 🎁 희귀 장식 「'+DEC[T.rw.gift].n+'」':'')+'</p>'}
+    h+='<p class="role">상자를 다 채우면 2시간 다녀와요 · 🔩 '+T.rw.nail+' · 💎 '+T.rw.gem+' · ⭐'+T.rw.xp+(T.rw.gift?' · 🎁 희귀 장식 「'+DEC[T.rw.gift].n+'」':'')+'</p>'}
   el.innerHTML=h;el.hidden=false;$('pX').onclick=function(){SEL=null;closePanel()};
   el.querySelectorAll('[data-x]').forEach(function(x){x.onclick=function(){var c=T.bx[+x.dataset.x];if(!boxOk(c))return;for(var k in c.it)G.res[k]-=c.it[k];c.full=true;snd('load');if(T.bx.every(function(q){return q.full})){T.st='away';T.back=NOW()+portTrip()*1000;toast('🐋 고래 배가 떠났어요');snd('go')}save();portPanel(b)}});
   if($('xGet'))$('xGet').onclick=function(){G.res.nail+=T.rw.nail;WAL.add('gem',T.rw.gem);addXP(T.rw.xp);evtAdd(25);if(T.rw.gift){G.inv=G.inv||{};G.inv[T.rw.gift]=(G.inv[T.rw.gift]|0)+1;toast('🎁 '+DEC[T.rw.gift].n+'을(를) 받았어요 · 짓기 → 장식에서 놓아요')}snd('coin');G.pt=portNew();save();portPanel(b)};

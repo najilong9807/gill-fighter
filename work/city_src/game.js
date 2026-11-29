@@ -7,7 +7,7 @@ var WAL=window.GF_WALLET||(EMB?window.parent.GF_WALLET:null)||(function(){var K=
   function sv(){try{localStorage.setItem(K,JSON.stringify(w))}catch(e){}}
   return {get:function(k){return k==='pearl'?w.pearls:w.gems},add:function(k,n){if(k==='pearl')w.pearls=Math.max(0,w.pearls+n);else w.gems=Math.max(0,w.gems+n);sv()}}})();
 var SZ={hall:3,palace:3,pump:1};function sz(k){return SZ[k]||(typeof DEC!=='undefined'&&DEC[k]?DEC[k].s:k.charAt(0)==='z'?1:2)}
-var ICON={pearl:'🫧',gem:'💎',stone:'🪨',brick:'🧱',nail:'📌',kelp:'🌿',dango:'🍡',cloth:'👕'};
+var ICON={pearl:'🫧',gem:'💎',stone:'🪨',brick:'🧱',nail:'🔩',kelp:'🌿',dango:'🍡',cloth:'👕'};
 var RNAME={pearl:'진주',gem:'보석',stone:'산호석',brick:'산호 벽돌',nail:'진주 못',kelp:'다시마',dango:'경단',cloth:'옷'};
 /* 생산: 시간당 · 버퍼는 8시간치까지 쌓이고 눌러서 받음 */
 var TAXR=.05; /* 세금: 장보는 인구 1명 · 시간당 진주 TAXR × 행복% (시뮬 village-sim.js와 같은 값) */
@@ -300,7 +300,7 @@ function tap(x,y){
 /* --- 화면 틀 --- */
 function toast(s){var lg=0;if(typeof s==='string'&&s.indexOf('산호석이 모자라요')>=0&&s.indexOf('광산')<0){s+=' · 🪨 산호석은 산호 광산과 바위 치우기로 모아요';lg=1}var el=$('toast');el.textContent=s;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){el.classList.remove('on')},lg?3200:1800)}
 function hud(){var L=hallLv();if(TAB==='build'&&hud.hl!==L&&hud.hl!=null){try{showCat(CAT)}catch(e){}}hud.hl=L;$('hLv').innerHTML='🏛 <b>Lv.'+L+'</b>';$('hX').innerHTML='⭐ <b>'+(G.xl||1)+'</b><span class="xpb"><i style="width:'+Math.min(100,(G.xp||0)/xpNeed(G.xl||1)*100)+'%"></i></span>';var on=ordReady();$('ordN').textContent=on||'';$('ordN').hidden=!on;var IT=document.documentElement.classList.contains('intab'),hp=(IT?'':'🫧 ')+'<b>'+fmt(WAL.get('pearl'))+'</b>',hg=(IT?'':'💎 ')+'<b>'+fmt(WAL.get('gem'))+'</b>';if(hud.p!==hp){hud.p=hp;$('hP').innerHTML=hp}if(hud.g!==hg){hud.g=hg;$('hG').innerHTML=hg} /* 본게임 탭 안: 진주 · 보석은 본게임과 같은 그림(svart) */
-  $('hS').innerHTML='🪨 <b>'+fmtS(G.res.stone)+'</b>';$('hB').hidden=L<7;$('hB').innerHTML='🧱 <b>'+fmtS(G.res.brick)+'</b>';$('hN').hidden=L<8;$('hN').innerHTML='📌 <b>'+fmtS(G.res.nail)+'</b>';
+  $('hS').innerHTML='🪨 <b>'+fmtS(G.res.stone)+'</b>';$('hB').hidden=L<7;$('hB').innerHTML='🧱 <b>'+fmtS(G.res.brick)+'</b>';$('hN').hidden=L<8;$('hN').innerHTML='🔩 <b>'+fmtS(G.res.nail)+'</b>';
   $('hF').innerHTML='🐟 <b>'+CS.pop+'</b><small>/'+CS.lim+'</small>';['R','C','I'].forEach(function(z){var d=CS.dem[z],el=$('d'+z);el.style.height=Math.round(Math.max(.08,(d+1)/2)*100)+'%';el.style.background=d>.1?'#35C27A':d<-.1?'#E5484D':'#F2B233'});
   $('crabs').innerHTML='🦀 <b>'+jobs().length+'/'+crabsMax()+'</b>';goal();tutPaint();evtTick();undoBtn();var an=$('arrN');if(an)an.style.visibility=(!$('panel').hidden||!$('tray').hidden||TOOL)?'hidden':''}
 function goal(){var L=hallLv(),el=$('goal');if(L>=D.HMAX){el.innerHTML='🏛 산호궁 최고 단계예요 ✨';if(!G.endShown){G.endShown=1;save();endFx()}return}
@@ -415,7 +415,7 @@ function openPanel(b){if(isZ(b.k))return zonePanel(b);if(isD(b.k))return decoPan
   h+=descBox(k,L);
   var r=rates(b),rk=Object.keys(r);if(rk.length)h+='<p class="prod">'+(k==='hall'?'🧾 세금 ':'')+rk.map(function(q){return ICON[q]+' 시간당 '+(r[q]<10?r[q].toFixed(1):fmt(Math.round(r[q])))}).join(' · ')+' <small>(8시간치까지 쌓여요)</small></p>';
   if(k==='aqua'&&L&&EMB&&window.parent.GF_GO)h+='<div class="row"><button class="sub" id="pAqua">🐠 내 수족관 보러 가기</button></div>'; /* 본게임 수족관 탭으로 */
-  if(k==='port'&&L&&!(b.job&&b.job.L===1))h+='<div class="row"><button class="sub" id="pPort">🐋 고래 배 보기'+(G.pt&&G.pt.st==='back'?' · 돌아왔어요!':'')+'</button></div>';if(k==='train'&&L&&!(b.job&&b.job.L===1))h+='<div class="row"><button class="sub" id="pTrain">🚋 열차 보기'+(G.tr&&G.tr.st==='back'?' · 돌아왔어요!':'')+'</button></div>';if(k==='crab')h+='<p class="prod">🦀 게 일꾼 '+crabsMax()+'마리</p>';if(k==='store')h+='<p class="prod">🪨 '+fmt(cap('stone'))+'까지 · 🧱 '+fmt(cap('brick'))+' · 📌 '+fmt(cap('nail'))+'</p>';
+  if(k==='port'&&L&&!(b.job&&b.job.L===1))h+='<div class="row"><button class="sub" id="pPort">🐋 고래 배 보기'+(G.pt&&G.pt.st==='back'?' · 돌아왔어요!':'')+'</button></div>';if(k==='train'&&L&&!(b.job&&b.job.L===1))h+='<div class="row"><button class="sub" id="pTrain">🚋 열차 보기'+(G.tr&&G.tr.st==='back'?' · 돌아왔어요!':'')+'</button></div>';if(k==='crab')h+='<p class="prod">🦀 게 일꾼 '+crabsMax()+'마리</p>';if(k==='store')h+='<p class="prod">🪨 '+fmt(cap('stone'))+'까지 · 🧱 '+fmt(cap('brick'))+' · 🔩 '+fmt(cap('nail'))+'</p>';
   if(b.job){var left=(b.job.end-NOW())/1000,g=D.rushGems(left);h+='<div class="box">Lv.'+b.job.L+'로 올리는 중 · 남은 시간 <b>'+dur(left)+'</b></div><div class="row"><button class="main" id="pRush">'+(g?'💎 '+g+' 바로 완성':'무료로 바로 완성')+'</button></div>'}
   else if(L>=D.HMAX)h+='<div class="box">최고 단계예요 ✨</div>';
   else{var N2=L+1,c=D.cost(k,N2),nl=needList(k,N2),why=canStart(k,N2);

@@ -122,7 +122,7 @@ function vxBake(m,ai,zb){var NT=VX_N;if(NT)m.night();var TOPS=NT?m.TOPN:m.TOP,SI
 var VX_LR=null,VX_FAST=0;
 function vxGet(m,key,zb,ai,bake){var ck=key+'|'+zb+(VX_N?'|N':''),B=VXB[ck]||(VXB[ck]={});if(B[ai])return B[ai];if(bake){var t0=performance.now();B[ai]=vxBake(m,ai,zb);B[ai].zb=zb;VXBN++;vxBudget-=performance.now()-t0;if(VXBN>1400)vxTrim();return B[ai]}return null}
 function vxNear(key,zb,ai){var B=VXB[key+'|'+zb+(VX_N?'|N':'')];if(!B)return null;var best=null,bd=999;for(var k in B){var d=Math.abs(((+k-ai)%120+180)%120-60);if(d<bd){bd=d;best=B[k]}}return best}
-function vxSprite(m,key,zb,ex){var r=(((cam.r||0)+(ex||0))%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ai=Math.round(r/(Math.PI/60))%120,fast=performance.now()<VX_FAST,zl=Math.max(.5,zb/2);
+function vxSprite(m,key,zb,ex){if(!m)return null; /* 1.1.36: 모형이 아직 없으면(드물게 영어 등에서 첫 화면) 그 프레임 그리기가 통째로 멈추던 것 */var r=(((cam.r||0)+(ex||0))%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ai=Math.round(r/(Math.PI/60))%120,fast=performance.now()<VX_FAST,zl=Math.max(.5,zb/2);
   if(!fast){var s=vxGet(m,key,zb,ai,vxBudget>0);if(s)return s}
   var af=fast?Math.round(ai/3)*3%120:ai; /* 돌리는 중엔 9°마다 */
   return vxGet(m,key,zl,af,vxBudget>0)||vxNear(key,zb,ai)||vxNear(key,zl,ai)||vxGet(m,key,zl,af,true)}

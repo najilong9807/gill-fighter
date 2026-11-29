@@ -1,4 +1,5 @@
 What's new in 1.1.36 (Town mode only; small polish, no new purchases, accounts, permissions, SDKs, network features or data collection):
+- Town Build Mode (Menu > Build Mode): "Store all" moves every town building, home and decoration except the Coral Hall into a storage list, refunding the in-game Pearls paid for roads and zones; items are placed back one by one with the same move controls. In-game currency only.
 - The Town intro story shown on first entry is shorter (3 pages instead of 6). Menu > Story still replays all 6 pages.
 - The column of buttons on the right side of the Town can be folded with a small arrow button at the bottom; buttons showing a red alert dot stay visible. The choice is saved on the device.
 - On slower devices the Town's underwater light-ripple effect is reduced automatically to keep the frame rate smooth.

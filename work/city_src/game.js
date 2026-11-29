@@ -42,7 +42,7 @@ function hint(){var now=NOW(),nx=Infinity;G.b.forEach(function(b){if(b.job){nx=M
   try{localStorage.setItem('gfcity.hint',JSON.stringify({next:isFinite(nx)?Math.round(nx):0,at:now}))}catch(e){}}
 G=load();
 var $=function(i){return document.getElementById(i)};
-function lvOf(k){var m=0;G.b.forEach(function(b){if(b.k===k)m=Math.max(m,b.lv||0)});return m}
+function lvOf(k){var m=0;G.b.forEach(function(b){if(b.k===k)m=Math.max(m,b.lv||0)});if(G.stash&&G.stash.b)G.stash.b.forEach(function(b){if(b.k===k)m=Math.max(m,b.lv||0)});return m} /* 1.1.37: 공사 모드 보관함에 든 건물 레벨도 셈 */
 function bOf(k){for(var i=0;i<G.b.length;i++)if(G.b[i].k===k)return G.b[i];return null}
 function hallLv(){return lvOf('hall')}
 function crabsMax(){return D.crabs(lvOf('crab'))}
@@ -322,8 +322,8 @@ function showCat(c){CAT=c;var L=hallLv(),h='<div class="pills">'+CATS.map(functi
   else if(c==='zone'){var hc='';[['R','물고기가 살아요 · 인구가 늘어요'],['C','주민이 경단 · 옷을 사요 · 세금이 늘어요'],['I','일자리가 늘고 생산이 빨라져요']].forEach(function(a){var z=ZN[a[0]],lock=L<z.at,d=CS.dem[a[0]];hc+='<button class="card'+(lock?' off':'')+'" data-hk="'+a[0]+'"><img src="'+thumb('z'+a[0]+'0')+'" alt=""><b>'+z.ic+' '+z.n+'</b><i>'+(lock?'🔒 🏛Lv.'+z.at:'🫧'+H_COST+' · '+(d>.1?'▲ 더 필요해요':d<-.1?'▼ 넘쳐요':'– 적당해요'))+'</i><small>'+a[1]+'</small></button>'});
     h+='<div class="cards">'+hc+'</div><p class="tip">놓으면 게 일꾼들이 와서 지어요(다른 공사와 따로라 일꾼 수에 안 걸려요) · 도로 옆 · 산소가 닿는 곳 · ✓를 계속 누르면 옆에 한 채씩 더 · 다 지은 뒤엔 저절로 커져요</p>'}
   else if(c==='deco'){var dc='';Object.keys(DEC).sort(function(a,b){return (DEC[b].gift?1:0)-(DEC[a].gift?1:0)}).forEach(function(k){var d=DEC[k],inv=(G.inv&&G.inv[k])|0;if(d.fac||d.gift&&!inv)return;var open=d.gift?inv>0:L>=d.at;dc+='<button class="card'+(open?'':' off')+'" data-dk="'+k+'"><img src="'+thumb(k)+'" alt=""><b>'+d.n+'</b><i>'+(d.gift?'🎁 '+inv+'개 있어요':open?'🫧'+fmt(d.c):'🔒 🏛Lv.'+d.at)+'</i><small>주변 '+d.r+'칸 땅값 +'+d.v+'</small></button>'});h+='<div class="cards">'+dc+'</div><p class="tip">장식은 도로에 안 붙어도 돼요 · 땅값이 오르면 주택이 2 · 3단계로 자라요</p>'}
-  else{var cards='';Object.keys(CATOF).forEach(function(k){if(CATOF[k]!==c)return;var b=B[k],built=bOf(k),open=L>=b.at,cc=D.cost(k,1),why=open?needList(k,1).filter(function(n){return !n.ok}).map(reqTxt).join(', '):'';
-      cards+='<button class="card'+(built?' own':!open||why?' off':'')+'" data-k="'+k+'"><img src="'+thumb(k)+'" alt=""><b>'+b.n+'</b>'+(built?'<i class="own">✓ Lv.'+built.lv+'</i>':!open?'<i>🔒 🏛Lv.'+b.at+'</i>':why?'<i>'+why+' 필요</i>':'<i>🫧'+fmt(cc.pearl)+' 🪨'+fmt(cc.stone)+'</i>')+'<small>'+(DESC[k]?DESC[k].s:'')+'</small></button>'});
+  else{var cards='';Object.keys(CATOF).forEach(function(k){if(CATOF[k]!==c)return;var b=B[k],built=bOf(k)||(typeof stashFind==='function'&&stashFind(k)),open=L>=b.at,cc=D.cost(k,1),why=open?needList(k,1).filter(function(n){return !n.ok}).map(reqTxt).join(', '):'';
+      cards+='<button class="card'+(built?' own':!open||why?' off':'')+'" data-k="'+k+'"><img src="'+thumb(k)+'" alt=""><b>'+b.n+'</b>'+(built?'<i class="own">'+(bOf(k)?'✓ ':'📦 ')+'Lv.'+built.lv+'</i>':!open?'<i>🔒 🏛Lv.'+b.at+'</i>':why?'<i>'+why+' 필요</i>':'<i>🫧'+fmt(cc.pearl)+' 🪨'+fmt(cc.stone)+'</i>')+'<small>'+(DESC[k]?DESC[k].s:'')+'</small></button>'});
     if(c==='base')Object.keys(DEC).sort(function(a,b){return (DEC[b].o2r?1:0)-(DEC[a].o2r?1:0)}).forEach(function(k){var d=DEC[k];if(!d.fac)return;var open=L>=d.at;cards+='<button class="card'+(open?'':' off')+'" data-dk="'+k+'"><img src="'+thumb(k)+'" alt=""><b>'+d.n+'</b><i>'+(open?'🫧'+fmt(d.c):'🔒 🏛Lv.'+d.at)+'</i><small>'+(d.rst?'선로로 이어지면 주변 '+d.rst+'칸 길 막힘 −45% · 선로 옆에 지어요':d.bus?'주변 '+d.bus+'칸 길 막힘 −35% · 여러 개 지어요':d.o2r?'주변 '+d.o2r+'칸 산소 · 여러 개 지어요':'주변 '+d.cr+'칸 탁한 물 −'+d.cv+' · 여러 개 지어요')+'</small></button>'});
     h+='<div class="cards">'+cards+'</div>'}
   var tr=$('tray');tr.innerHTML=h+'<button class="close" id="tX">✕</button>';$('tX').onclick=closeBuild;
@@ -331,7 +331,7 @@ function showCat(c){CAT=c;var L=hallLv(),h='<div class="pills">'+CATS.map(functi
   tr.querySelectorAll('[data-tool]').forEach(function(el){el.onclick=function(){var t=el.dataset.tool;if(t.charAt(0)==='z'&&t!=='z0'&&L<ZN[t.charAt(1)].at){toast(ZN[t.charAt(1)].n+'은(는) 🏛 산호궁 Lv.'+ZN[t.charAt(1)].at+'에 열려요');return}startTool(t)}});
   tr.querySelectorAll('[data-hk]').forEach(function(el){el.onclick=function(){var z=el.dataset.hk;if(L<ZN[z].at){toast(ZN[z].n+'은(는) 🏛 산호궁 Lv.'+ZN[z].at+'에 열려요');return}houseAt(z)}});
   tr.querySelectorAll('[data-dk]').forEach(function(el){el.onclick=function(){var k=el.dataset.dk;if(hallLv()<DEC[k].at){toast('🏛 산호궁 Lv.'+DEC[k].at+'에 열려요');return}ghostAt(k)}});
-  tr.querySelectorAll('.card[data-k]').forEach(function(el){el.onclick=function(){var k=el.dataset.k;if(bOf(k)){var b=bOf(k);closeBuild();focus(b);SEL=b;openPanel(b);return}
+  tr.querySelectorAll('.card[data-k]').forEach(function(el){el.onclick=function(){var k=el.dataset.k;if(!bOf(k)&&typeof stashFind==='function'&&stashFind(k)){closeBuild();stashTakeK(k);return}if(bOf(k)){var b=bOf(k);closeBuild();focus(b);SEL=b;openPanel(b);return}
     if(hallLv()<B[k].at){toast('🏛 산호궁 Lv.'+B[k].at+'에 열려요');return}var w=needList(k,1).filter(function(n){return !n.ok});if(w.length){toast(reqTxt(w[0])+'이(가) 먼저 필요해요');return}
     ghostAt(k)}})}
 var TOOLN={road:'🛣 도로 건설',clear:'🧹 철거',zR:'🏠 집',zC:'🛍 가게',zI:'🔧 공방',z0:'🧽 헐기'};

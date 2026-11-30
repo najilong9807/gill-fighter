@@ -17,9 +17,9 @@ function visStart(now){if(!G.gate||document.hidden)return;var L=visList().filter
 (function(){var el=$('arrN');if(!el)return;var o=el.onclick;el.onclick=function(){if(el.dataset.vis&&VIS){el.hidden=true;delete el.dataset.vis;var v=VIS;CAMGO={x:wpos(v.fx,v.fy).x,y:wpos(v.fx,v.fy).y-30,z:Math.max(cam.z,1.1),t:1600};return}return o&&o.apply(this,arguments)}})();
 function visTick(dt,now){if(!VIS){if(now>=VIS_NEXT)visStart(now);return}var v=VIS;v.hop=Math.max(0,v.hop-dt*2.4);
   if(v.st==='in'){v.al=Math.min(1,v.al+dt*.8);if(swimTo(v,G.gate.x-.3,G.gate.y,dt,1.4)){v.st='road';v.u=0}return}
-  if(v.st==='road'||v.st==='back'){var n=v.p.length-1,sp=1.25*dt;v.u=v.st==='road'?Math.min(n,v.u+sp):Math.max(0,v.u-sp);var q=pathPt(v,v.u);if(q[0]-q[1]!==v.fx-v.fy)v.dir=(q[0]-q[1])>(v.fx-v.fy)?1:-1;v.fx=q[0];v.fy=q[1];
+  if(v.st==='road'||v.st==='back'){var n=v.p.length-1,sp=1.25*dt;v.u=v.st==='road'?Math.min(n,v.u+sp):Math.max(0,v.u-sp);var q=pathPt(v,v.u),R=rbUp(),sx=(q[0]-v.fx)*R.ix+(q[1]-v.fy)*R.jx;if(Math.abs(sx)>1e-6)v.dir=sx>0?1:-1;/* 1.1.36: 화면 가로 움직임으로 바라보는 쪽(돌리면 거꾸로 가던 것) */v.fx=q[0];v.fy=q[1];
     if(v.st==='road'&&v.u>=n){v.st='stay';v.stay=12;v.cx=v.fx;v.cy=v.fy}else if(v.st==='back'&&v.u<=0){v.st='out';v.gx=G.gate.x-10;v.gy=G.gate.y+(Math.random()-.5)*4}return}
-  if(v.st==='stay'){v.stay-=dt;var a=(12-v.stay)*1.3+v.ph,nx=v.cx+Math.cos(a)*.55,ny=v.cy+Math.sin(a)*.55;v.dir=Math.cos(a+1.57)-Math.sin(a+1.57)>0?1:-1;v.fx=nx;v.fy=ny;if(v.stay<=0){v.st='back';v.u=v.p.length-1}return}
+  if(v.st==='stay'){v.stay-=dt;var a=(12-v.stay)*1.3+v.ph,nx=v.cx+Math.cos(a)*.55,ny=v.cy+Math.sin(a)*.55;var R2=rbUp();v.dir=(-Math.sin(a)*R2.ix+Math.cos(a)*R2.jx)>0?1:-1;v.fx=nx;v.fy=ny;if(v.stay<=0){v.st='back';v.u=v.p.length-1}return}
   if(v.st==='out'){v.al=Math.max(0,v.al-dt*.5);swimTo(v,v.gx,v.gy,dt,1.6);if(v.al<=0){VIS=null;VIS_NEXT=now+50000+Math.random()*40000}}}
 function visScreen(){var v=VIS;if(!v)return null;var p=sc(v.fx,v.fy),z=cam.z,fl=(v.st==='in'||v.st==='out')?22:34,bob=Math.sin(NOW()*.003+v.ph)*3;return {x:p.x,y:p.y-(fl+bob+v.hop*14)*z,g:p,z:z,w:Math.max(40,64*z)}}
 function visDraw(){var v=VIS;if(!v||v.al<=0)return;var s=visScreen();if(s.x<-80||s.x>VW+80||s.y<-80||s.y>VH+80)return;var o=visImg(v.f),z=s.z;

@@ -18221,6 +18221,19 @@ var renderSeaHot=renderSea;renderSea=function(){var o=rsLv;rsLv=rsRaw;var r;try{
 /* 바로가기 줄 주황 표시: 본문은 꾸미기~보석만 보므로 '추천' 칸 위에 있을 땐 추천을 켬 */
 function hotSpy(){var nav=document.querySelector('.seanav'),a=$('secAcc');if(!nav||!a||!$('secHot'))return;if(a.getBoundingClientRect().top>nav.getBoundingClientRect().bottom+40)Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.go==='secHot')})}
 (function(){var s=$('sea');if(s)s.addEventListener('scroll',function(){requestAnimationFrame(function(){requestAnimationFrame(hotSpy)})},{passive:true})})();
+/* ===== 11/30 늑구 '쭉 내리니까 맨 밑 보석템 찾기 힘들 것 같다' → 상점을 탭으로: 바로가기 줄을 누르면 그 칸만 보임(긴 스크롤 없음) =====
+   칸 = h3.sec 하나 + 다음 h3.sec 전까지 형제들. 처음엔 '추천'(마지막으로 본 탭은 save.shTab 에 기억). seaJump 를 부르는 다른 곳(예: 연구로 가기)도 탭으로 바뀜 */
+var SH_TAB=null;
+function shGroups(){var pn=document.querySelector('#sea .panel');if(!pn)return null;var G={},cur=null;Array.prototype.forEach.call(pn.children,function(e){if(e.tagName==='H3'&&e.classList.contains('sec')&&e.id){cur=e.id;G[cur]=[]}if(cur)G[cur].push(e)});return G}
+function shTab(id){var G=shGroups();if(!G||!G[id])return false;SH_TAB=id;try{save.shTab=id}catch(e){}
+  for(var k in G)G[k].forEach(function(e){if(k===id){if(e.dataset.shHid){e.hidden=false;delete e.dataset.shHid}}else if(!e.hidden){e.hidden=true;e.dataset.shHid='1'}});
+  shNav();return true}
+function shNav(){var nav=document.querySelector('.seanav');if(!nav||!SH_TAB)return;Array.prototype.forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.go===SH_TAB)})}
+var seaJumpT=seaJump;seaJump=function(id,k){if(k)return;hotBox();if(shTab(id)){var s=$('sea');if(s)s.scrollTo({top:0,behavior:'auto'});return}return seaJumpT.apply(this,arguments)};
+/* 본문 스크롤 표시(지금 보는 칸 주황)가 숨긴 칸 때문에 헷갈리지 않게 → 늘 지금 탭 */
+hotSpy=function(){shNav()};
+(function(){var st=document.createElement('style');st.textContent='#sea .panel>h3.sec{margin-top:10px}';document.head.appendChild(st)})();
+var renderSeaTab=renderSea;renderSea=function(){var r=renderSeaTab.apply(this,arguments);try{hotBox();var G=shGroups(),t=SH_TAB||save.shTab||'secHot';if(!G||!G[t])t='secHot';shTab(t)}catch(e){}return r};
 /* 앱을 켤 때: 상품 불러오기 · 패스 오늘 보석 */
 setTimeout(function(){try{if(iapNative()){iapInit();spLoad()}}catch(e){}try{passTick()}catch(e){}},3000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){try{passTick()}catch(e){}},800)});

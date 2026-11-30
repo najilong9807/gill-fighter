@@ -54,8 +54,8 @@ await setAuto(false);await cap(CAP[5],true);await rec(135,i=>cf.evaluate(r=>{try
 // 6) 먹이사슬 퍼즐(1.1.37 NEW): 클래식을 열고 0.5초마다 떨어뜨림(한쪽에 쌓이지 않게 고루)
 await setAuto(true);await hide();await ev("showTab('home')");await warm(6);await ev("window.__pz.start('c');document.querySelectorAll('.pzTip').forEach(function(e){e.remove()});1");await warm(10);
 for(let i=0;i<10;i++){await ev("(function(){var L=window.__pz.L();window.__pz.drop(L.ax+L.aw*(.15+.7*Math.random()))})()");await warm(15)}
-await setAuto(false);await cap(CAP[6],true);await rec(90,async i=>{if(i%15===7)await ev(`(function(){var L=window.__pz.L(),s=window.__pz.st();if(s&&!s.end)window.__pz.drop(L.ax+L.aw*${(.12+.76*((i*37)%100)/100).toFixed(3)})})()`)});
-await ev("window.__pz.close()");
+await setAuto(false);await p.evaluate(()=>{document.getElementById('pvCap').style.top='812px'});/* 퍼즐은 위 점수 · 다음 칸을 가리지 않게 자막을 아래로 */await cap(CAP[6],true);await rec(90,async i=>{if(i%15===7)await ev(`(function(){var L=window.__pz.L(),s=window.__pz.st();if(s&&!s.end)window.__pz.drop(L.ax+L.aw*${(.12+.76*((i*37)%100)/100).toFixed(3)})})()`)});
+await ev("window.__pz.close()");await p.evaluate(()=>{document.getElementById('pvCap').style.top=''});
 // 7) 나만의 수족관
 await setAuto(true);await ev("showTab('tank')");await p.waitForTimeout(1800);await hide();await setAuto(false);
 await cap(CAP[7]);await rec(75);

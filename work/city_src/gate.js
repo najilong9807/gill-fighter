@@ -5,7 +5,7 @@
 var WILDF=[];function wildSpot(){var g=G.gate;return [g.x-1.6-Math.random()*5,g.y-4+Math.random()*8]}
 function wildNew(far){var q=wildSpot(),f={fx:far?G.gate.x-8:q[0],fy:q[1],c:FISHC[Math.floor(Math.random()*FISHC.length)],ph:Math.random()*6,sp:.5+Math.random()*.5,fade:far?0:1,dir:1};var t2=wildSpot();f.gx=t2[0];f.gy=t2[1];return f}
 if(G.gate)for(var wi=0;wi<7;wi++)WILDF.push(wildNew(false));
-function swimTo(f,gx,gy,dt,sp){var dx=gx-f.fx,dy=gy-f.fy,d=Math.hypot(dx,dy);if(d<.08){f.vx=0;f.vy=0;return true}f.vx=f.vx||0;f.vy=f.vy||0;var want=sp*Math.min(1,d*1.2+.25),tx=dx/d*want,ty=dy/d*want,k=Math.min(1,dt*2.2);f.vx+=(tx-f.vx)*k;f.vy+=(ty-f.vy)*k;f.fx+=f.vx*dt;f.fy+=f.vy*dt;var sx=f.vx-f.vy;if(Math.abs(sx)>.12)f.dir=sx>0?1:-1;return d<.2}
+function swimTo(f,gx,gy,dt,sp){var dx=gx-f.fx,dy=gy-f.fy,d=Math.hypot(dx,dy);if(d<.08){f.vx=0;f.vy=0;return true}f.vx=f.vx||0;f.vy=f.vy||0;var want=sp*Math.min(1,d*1.2+.25),tx=dx/d*want,ty=dy/d*want,k=Math.min(1,dt*2.2);f.vx+=(tx-f.vx)*k;f.vy+=(ty-f.vy)*k;f.fx+=f.vx*dt;f.fy+=f.vy*dt;var R=rbUp(),sx=(f.vx*R.ix+f.vy*R.jx)*Math.SQRT2/(Math.hypot(R.ix,R.jx)||1);if(Math.abs(sx)>.12)f.dir=sx>0?1:-1;return d<.2} /* 1.1.36: 화면 돌린 뒤에도 헤엄치는 쪽을 보게 — 바라보는 쪽을 화면 가로 움직임으로(전엔 땅 좌표 x−y 라 돌리면 거꾸로 감). 안 돌렸을 땐 예전과 같음 */
 function arrive(b){if(!G.gate){var h=bOf('hall');if(h)newWalker(h,b);return}if(WALK.filter(function(w){return w.st}).length>=6)return;
   var bi=0,bd=1e9;WILDF.forEach(function(w,i){var d=Math.hypot(w.fx-G.gate.x,w.fy-G.gate.y);if(d<bd){bd=d;bi=i}});var w=WILDF.splice(bi,1)[0]||wildNew(false);WILDF.push(wildNew(true));
   WALK.push({st:'swim',fx:w.fx,fy:w.fy,dir:1,home:b,c:w.c,o:OUTF[Math.floor(Math.random()*OUTF.length)],sp:1+Math.random()*.6,ph:w.ph,side:(Math.random()-.5)*.3,p:null,i:0,t:0,g:0})}

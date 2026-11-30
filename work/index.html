@@ -18057,10 +18057,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* ===== 랭킹 보드 다섯째 탭 '퍼즐'(mode 'puz') =====
    싱글 · 대전 · 심해 탐험 · 심해 생존 뒤에 붙임. 이번 주 / 역대 둘 다 있음(싱글처럼)
    본문 함수(lbShow · lbBest · lbVal · lbFish · lbSync · lbSyncWeek)를 감싸서 덧붙임 → 본문은 그대로
+   탭 4칸: 싱글 · 대전 · 심해(안에 [탐험 | 생존], 본문 lbT-surv 는 숨김) · 퍼즐
    퍼즐 탭 안에 [클래식 | 스테이지] 줄: 클래식 = 'puz'(이번 주/역대 한 판 최고) · 스테이지 = 'puzs'(역대만 · 깬 단계 수)
    서버: gf_submit · gf_submit_week · gf_top_week · gf_rank(_week) 가 'puz' · 'puzs' 를 받아야 기록이 올라감(DB 함수 바꾸기, 승인 필요) */
 (function(){
 var M='puz',MS='puzs',perKeep=null;
+/* 11/30 늑구: 심해 탐험 · 심해 생존을 탭 하나 '심해'로 묶고 안에서 [탐험 | 생존] (퍼즐의 [클래식 | 스테이지]와 같은 모양) */
+function deepLbl(){return (typeof LANG!=='undefined'&&LANG==='en')?'Deep Sea':(typeof LANG!=='undefined'&&LANG==='ja')?'深海':tr('심해')}
+function deepRow(){var r=document.getElementById('lbDeepSeg');if(r)return r;var per=document.querySelector('.lbseg.lbper:not(.lbper2)');if(!per)return null;r=document.createElement('div');r.id='lbDeepSeg';r.className='dd-seg lbseg lbper2';r.setAttribute('role','group');r.hidden=true;
+  [['camp',(typeof LANG!=='undefined'&&LANG==='en')?'Expedition':tr('탐험')],['surv',(typeof LANG!=='undefined'&&LANG==='en')?'Survival':tr('생존')]].forEach(function(o){var b=document.createElement('button');b.type='button';b.id='lbD-'+o[0];b.textContent=o[1];b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){try{lbShow(o[0])}catch(e){}});r.appendChild(b)});per.parentNode.insertBefore(r,per);return r}
 function lvBest(){try{return (save.pzs&&save.pzs.lv)|0}catch(e){return 0}}
 function sub2(){var r=document.getElementById('lbPzSeg');if(r)return r;var per=document.querySelector('.lbseg.lbper');if(!per)return null;r=document.createElement('div');r.id='lbPzSeg';r.className='dd-seg lbseg lbper2';r.setAttribute('role','group');r.hidden=true;
   [['c',tr('클래식')],['s',tr('스테이지')]].forEach(function(o){var b=document.createElement('button');b.type='button';b.id='lbPz-'+o[0];b.textContent=o[1];b.setAttribute('aria-pressed','false');b.addEventListener('click',function(){try{lbShow(o[0]==='s'?MS:M)}catch(e){}});r.appendChild(b)});per.parentNode.insertBefore(r,per);return r}
@@ -18070,7 +18075,7 @@ function tab(){var seg=document.querySelector('.lbseg:not(.lbper)');if(!seg||doc
   b.addEventListener('click',function(){try{lbShow(M)}catch(e){}});
   if(!document.getElementById('lbPuzCss')){var st=document.createElement('style');st.id='lbPuzCss';
     /* 다섯 칸: 글자 조금 작게 · 심해 두 칸만 조금 넓게 */
-    st.textContent='#lbPzSeg{margin-top:6px}#lbPzSeg button{flex:1 1 0}.lbseg:not(.lbper):not(.lbper2) button{font-size:clamp(11.5px,3.35vw,15px)!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:-.03em}.lbseg:not(.lbper) button#lbT-puz{flex-grow:.95}';
+    st.textContent='#lbPzSeg,#lbDeepSeg{margin-top:6px}#lbPzSeg button,#lbDeepSeg button{flex:1 1 0}.lbseg:not(.lbper):not(.lbper2) button#lbT-surv{display:none}.lbseg:not(.lbper):not(.lbper2) button#lbT-camp{flex-grow:1}.lbseg:not(.lbper):not(.lbper2) button{font-size:clamp(11.5px,3.35vw,15px)!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:-.03em}.lbseg:not(.lbper) button#lbT-puz{flex-grow:.95}';
     document.head.appendChild(st)}}
 var oBest=lbBest,oVal=lbVal,oFish=lbFish,oShow=lbShow,oSync=lbSync;
 lbBest=function(m){return m===M?best():m===MS?lvBest():oBest(m)};
@@ -18081,7 +18086,7 @@ lbFish=function(m){return m===M?fishBest():m===MS?fishBest():oFish(m)};
 function fixMe(){if(lbMode!==M&&lbMode!==MS)return;var me=$('lbMe');if(!me)return;var t=me.textContent;
   if(lbMode===MS){if(t===T('대전을 한 판 하면 내 순위가 나와요')||t===T('이번 주에 한 판 하면 내 순위가 나와요'))me.textContent=tr('스테이지를 깨면 내 순위가 나와요');return}
   if(t===T('대전을 한 판 하면 내 순위가 나와요')||t===T('이번 주에 한 판 하면 내 순위가 나와요'))me.textContent=tr('퍼즐을 한 번 하면 내 순위가 나와요')}
-lbShow=function(m){tab();if(m===MS){if(perKeep==null)perKeep=lbPer;lbPer='all'}else if(perKeep!=null){lbPer=perKeep;perKeep=null}oShow(m);var b=$('lbT-puz');if(b)b.setAttribute('aria-pressed',m===M||m===MS?'true':'false');var r2=sub2();if(r2){r2.hidden=!(m===M||m===MS);['c','s'].forEach(function(k){var x=$('lbPz-'+k);if(x)x.setAttribute('aria-pressed',(k==='s')===(m===MS)?'true':'false')})}
+lbShow=function(m){tab();if(m===MS){if(perKeep==null)perKeep=lbPer;lbPer='all'}else if(perKeep!=null){lbPer=perKeep;perKeep=null}oShow(m);var b=$('lbT-puz');if(b)b.setAttribute('aria-pressed',m===M||m===MS?'true':'false');var dp=m==='camp'||m==='surv',tc=$('lbT-camp');if(tc){tc.textContent=deepLbl();tc.setAttribute('aria-pressed',dp?'true':'false')}var dr=deepRow();if(dr){dr.hidden=!dp;['camp','surv'].forEach(function(k){var x=$('lbD-'+k);if(x)x.setAttribute('aria-pressed',k===m?'true':'false')})}var r2=sub2();if(r2){r2.hidden=!(m===M||m===MS);['c','s'].forEach(function(k){var x=$('lbPz-'+k);if(x)x.setAttribute('aria-pressed',(k==='s')===(m===MS)?'true':'false')})}
   if(m===MS){var sg=document.querySelector('.lbseg.lbper:not(.lbper2)');if(sg)sg.hidden=true;var sb=$('lbSub');if(sb)sb.textContent=tr('스테이지 · 깬 단계가 많은 순서');fixMe();return}
   if(m!==M)return;var wk=lbPer==='week',sub=$('lbSub');if(sub)sub.textContent=tr('퍼즐 점수 · ')+(wk?T('매주 월요일에 새로 시작해요'):T('모든 사람의 최고 기록이에요'));fixMe();
   var me=$('lbMe');if(me&&!me.__pz){me.__pz=1;new MutationObserver(fixMe).observe(me,{childList:true,characterData:true,subtree:true})}};

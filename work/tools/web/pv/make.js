@@ -51,13 +51,16 @@ let cf=p.frames().find(x=>x.url().includes('city.html'));
 await cf.evaluate(()=>{const x=document.getElementById('pX');if(x)x.click();window.__cityArt.focus('hall',0.9);['toast','goal'].forEach(i=>{const t=document.getElementById(i);if(t)t.style.display='none'});[...document.querySelectorAll('body *')].forEach(e=>{const r=e.getBoundingClientRect();if(r.top>40&&r.top<130&&r.width>300&&r.height>30&&r.height<120&&getComputedStyle(e).position!=='static')e.style.visibility='hidden'})});await p.waitForTimeout(2500);await hide();
 await cf.evaluate(()=>{try{window.__vox.night(0);window.__vox.rot(-.35)}catch(e){}});await p.waitForTimeout(1500);
 await setAuto(false);await cap(CAP[5],true);await rec(135,i=>cf.evaluate(r=>{try{window.__vox.rot(r)}catch(e){}},-.35+i*.0065));/* 1.1.35: 블록 마을이 천천히 돌아감 */
-// 6) 물고기 꾸미기(상점)
-await setAuto(true);await hide();await ev("showTab('sea');try{seaJump('secDeco',0)}catch(e){}");await p.waitForTimeout(1500);await p.evaluate(()=>{['banner','toast'].forEach(i=>{const e=document.getElementById(i);if(e)e.style.display='none'})});await setAuto(false);
-await cap('');await rec(75);
+// 6) 먹이사슬 퍼즐(1.1.37 NEW): 클래식을 열고 0.5초마다 떨어뜨림(한쪽에 쌓이지 않게 고루)
+await setAuto(true);await hide();await ev("showTab('home')");await warm(6);await ev("window.__pz.start('c');document.querySelectorAll('.pzTip').forEach(function(e){e.remove()});1");await warm(10);
+for(let i=0;i<10;i++){await ev("(function(){var L=window.__pz.L();window.__pz.drop(L.ax+L.aw*(.15+.7*Math.random()))})()");await warm(15)}
+await setAuto(false);await cap(CAP[6],true);await rec(90,async i=>{if(i%15===7)await ev(`(function(){var L=window.__pz.L(),s=window.__pz.st();if(s&&!s.end)window.__pz.drop(L.ax+L.aw*${(.12+.76*((i*37)%100)/100).toFixed(3)})})()`)});
+await ev("window.__pz.close()");
 // 7) 나만의 수족관
 await setAuto(true);await ev("showTab('tank')");await p.waitForTimeout(1800);await hide();await setAuto(false);
-await cap(CAP[7]);await rec(90);
+await cap(CAP[7]);await rec(75);
 console.log('frames',N,'errs',errs.length,errs.slice(0,3));await b.close();
 fs.mkdirSync(__dirname+'/out',{recursive:true});
-execSync(`ffmpeg -v error -y -framerate ${FPS} -i ${D}/%05d.jpg -f lavfi -i anullsrc=r=44100:cl=stereo -map 0:v -map 1:a -c:v libx264 -preset veryfast -crf 17 -profile:v high -pix_fmt yuv420p -r 30 -c:a aac -b:a 128k -shortest -movflags +faststart ${__dirname}/out/preview_${LG}.mp4`);
+fs.mkdirSync(__dirname+'/../../../../store/previews_1137',{recursive:true});
+execSync(`ffmpeg -v error -y -framerate ${FPS} -i ${D}/%05d.jpg -f lavfi -i anullsrc=r=44100:cl=stereo -map 0:v -map 1:a -c:v libx264 -preset veryfast -crf 17 -profile:v high -pix_fmt yuv420p -r 30 -c:a aac -b:a 128k -shortest -movflags +faststart ${__dirname}/out/preview_${LG}.mp4`);fs.copyFileSync(__dirname+'/out/preview_'+LG+'.mp4',__dirname+'/../../../../store/previews_1137/preview_'+LG+'.mp4');
 fs.rmSync(D,{recursive:true,force:true});console.log('ok',LG)})();

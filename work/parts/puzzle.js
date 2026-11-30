@@ -81,20 +81,22 @@ function pzs(){if(!save.pzs)save.pzs={lv:0,st:{}};return save.pzs}
 function stageNext(){return pzs().lv+1}
 function gProg(q){return q.k==='make'?(PZ.made[q.t]||0):q.k==='eat'?PZ.eats:q.k==='trash'?PZ.trashOut:q.k==='whole'?PZ.whole:q.k==='whale'?PZ.whale:PZ.score}
 function goalsDone(){return PZ.goals&&PZ.goals.every(function(q){return gProg(q)>=q.n})}
-function gText(q){return q.k==='make'?tr(TNAME[q.t])+' '+q.n+tr('마리 만들기'):q.k==='eat'?tr('물고기 먹기')+' '+q.n+tr('번'):q.k==='trash'?tr('쓰레기 치우기')+' '+q.n+tr('개'):q.k==='whole'?tr('통째로 꿀꺽')+' '+q.n+tr('번'):q.k==='whale'?tr('고래상어 바다로')+' '+q.n+tr('마리'):nfs(q.n)+tr('점 넘기기')}
+/* 번역 틀: {n} · {f} · {m} 자리에 숫자/이름(언어마다 어순이 달라 통문장으로 번역) */
+function fm(k,o){var t=tr(k);for(var x in o)t=t.split('{'+x+'}').join(o[x]);return t}
+function gText(q){return q.k==='make'?fm('{f} {n}마리 만들기',{f:tr(TNAME[q.t]),n:q.n}):q.k==='eat'?fm('물고기 {n}번 먹기',{n:q.n}):q.k==='trash'?fm('쓰레기 {n}개 치우기',{n:q.n}):q.k==='whole'?fm('통째로 꿀꺽 {n}번',{n:q.n}):q.k==='whale'?fm('고래상어 {n}마리 바다로',{n:q.n}):fm('{n}점 넘기기',{n:nfs(q.n)})}
 /* 위 카드(스테이지): 목표 아이콘 + 지금/목표 · 아래 줄에 단계 · 남은 물고기 */
 function gIcon(q,x,y){if(q.k==='make')fish(x,y,q.t,10,1);else if(q.k==='whale')fish(x,y,7,10,1);else if(q.k==='trash')trash(x,y,8,0);else{g.font='15px sans-serif';g.textAlign='center';g.fillText(q.k==='eat'?'😋':q.k==='whole'?'🍽':'⭐',x,y+5)}}
 function goalCard(cx,ty){var G=PZ.goals,n=G.length,cw=n>1?66:110;G.forEach(function(q,i){var x=cx+(i-(n-1)/2)*cw,v=Math.min(gProg(q),q.n),ok=v>=q.n,txt=q.k==='score'?nfs(v):v+'/'+q.n;g.font='900 '+(q.k==='score'||n>1?16:20)+'px Jua,sans-serif';var tw=g.measureText(txt).width;
     gIcon(q,x-tw/2-6,ty+17);g.fillStyle=ok?'#2BAA5B':'#16324A';g.textAlign='left';g.fillText((ok?'✓':'')+txt,x-tw/2+7,ty+23)});
-  var left=PZ.lim-PZ.drops;g.textAlign='center';g.font='700 12px Jua,sans-serif';g.fillStyle=left<=5?'#E0405A':'#E08A1E';g.fillText(PZ.lv+tr('단계')+' · '+tr('남은 물고기')+' '+left,cx,ty+41)}
+  var left=PZ.lim-PZ.drops;g.textAlign='center';g.font='700 12px Jua,sans-serif';g.fillStyle=left<=5?'#E0405A':'#E08A1E';g.fillText(fm('{n}단계 · 남은 물고기 {m}',{n:PZ.lv,m:left}),cx,ty+41)}
 /* 단계 시작 안내 */
-function goalTip(){var b=document.createElement('div');b.className='pzTip';b.innerHTML='<div class="pzCard"><h3>'+tr('스테이지')+' '+PZ.lv+'</h3><p class="pzGoalH">'+tr('목표')+'</p><ul class="pzGoals">'+PZ.goals.map(function(q){return '<li>'+gText(q)+'</li>'}).join('')+'</ul><p>'+tr('떨어뜨릴 수 있는 물고기')+' <b>'+PZ.lim+'</b></p><div class="pzBtns"><button type="button" class="btn">'+tr('시작')+'</button></div></div>';
+function goalTip(){var b=document.createElement('div');b.className='pzTip';b.innerHTML='<div class="pzCard"><h3>'+fm('스테이지 {n}',{n:PZ.lv})+'</h3><p class="pzGoalH">'+tr('목표')+'</p><ul class="pzGoals">'+PZ.goals.map(function(q){return '<li>'+gText(q)+'</li>'}).join('')+'</ul><p>'+tr('떨어뜨릴 수 있는 물고기')+' <b>'+PZ.lim+'</b></p><div class="pzBtns"><button type="button" class="btn">'+tr('시작')+'</button></div></div>';
   el.appendChild(b);b.querySelector('.btn').onclick=function(){b.remove()}}
 /* 단계 끝: 성공(별 · 진주 · 다음 단계) / 실패(넘침 · 물고기 다 씀 → 다시 하기) */
 function sEnd(win,why){if(!PZ||PZ.end)return;PZ.end=true;var S=pzs(),n=PZ.lv,left=PZ.lim-PZ.drops,star=0,pr=0,first=false;
   if(win){star=left>=Math.ceil(PZ.lim*.3)?3:left>=Math.ceil(PZ.lim*.1)?2:1;first=n>S.lv;if(first)S.lv=n;S.st[n]=Math.max(S.st[n]||0,star);pr=Math.floor((first?Math.min(150,40+5*n):10)*(typeof rsLv==='function'?1+.04*rsLv('pz'):1));try{save.pearls+=pr}catch(e){}snd('gem');bz([30,40,60])}else bz([40,60]);
   try{persist()}catch(e){}if(win)try{lbSync()}catch(e){}
-  var box=document.createElement('div');box.className='pzEnd';box.innerHTML='<div class="pzCard"><h3>'+(win?tr('스테이지')+' '+n+' '+tr('성공!'):tr('아쉬워요'))+'</h3>'+(win?'<b class="pzStars">'+'★★★'.slice(0,star)+'<i>'+'★★★'.slice(star)+'</i></b>':'<p>'+(why==='over'?tr('어항이 넘쳤어요'):tr('물고기를 다 썼어요'))+'</p>')+
+  var box=document.createElement('div');box.className='pzEnd';box.innerHTML='<div class="pzCard"><h3>'+(win?fm('스테이지 {n} 성공!',{n:n}):tr('아쉬워요'))+'</h3>'+(win?'<b class="pzStars">'+'★★★'.slice(0,star)+'<i>'+'★★★'.slice(star)+'</i></b>':'<p>'+(why==='over'?tr('어항이 넘쳤어요'):tr('물고기를 다 썼어요'))+'</p>')+
     '<ul class="pzGoals">'+PZ.goals.map(function(q){var v=gProg(q);return '<li class="'+(v>=q.n?'ok':'')+'">'+(v>=q.n?'✓ ':'')+gText(q)+(v>=q.n?'':' ('+(q.k==='score'?nfs(v):v)+')')+'</li>'}).join('')+'</ul>'+(pr?'<p class="pzPr">'+tr('진주')+' +'+nfs(pr)+'</p>':'')+
     '<div class="pzBtns"><button type="button" class="btn ghost" id="pzHome">'+tr('나가기')+'</button><button type="button" class="btn" id="pzAgain">'+(win?tr('다음 단계'):tr('다시 하기'))+'</button></div></div>';
   el.appendChild(box);box.querySelector('#pzHome').onclick=close;box.querySelector('#pzAgain').onclick=function(){box.remove();start('s',win?n+1:n)};
@@ -105,7 +107,7 @@ function menu(){build();menuClose();var s=sv(),S=pzs(),run=save.pzRun&&save.pzRu
   mnu.innerHTML='<div class="pzCard"><button type="button" class="pzMX" aria-label="'+tr('닫기')+'">✕</button><h3>'+tr('먹이사슬 퍼즐')+'</h3>'+
     '<button type="button" class="pzMB c" id="pzMC"><b>'+tr('클래식')+'</b><span>'+(run?tr('이어 하기')+' · '+nfs(run.score)+tr('점'):s.best>0?'👑 '+nfs(s.best):tr('어항이 넘칠 때까지 · 나가도 이어서'))+'</span></button>'+
     (run?'<button type="button" class="pzMNew" id="pzMNew">'+tr('새로 시작')+'</button>':'')+
-    '<button type="button" class="pzMB s" id="pzMS"><b>'+tr('스테이지')+' '+(S.lv+1)+'</b><span>'+(S.lv?tr('깬 단계')+' '+S.lv+' · ★'+Object.keys(S.st).reduce(function(a,k){return a+(S.st[k]||0)},0):tr('목표를 채우고 다음 단계로'))+'</span></button></div>';
+    '<button type="button" class="pzMB s" id="pzMS"><b>'+fm('스테이지 {n}',{n:S.lv+1})+'</b><span>'+(S.lv?fm('깬 단계 {n}',{n:S.lv})+' · ★'+Object.keys(S.st).reduce(function(a,k){return a+(S.st[k]||0)},0):tr('목표를 채우고 다음 단계로'))+'</span></button></div>';
   document.body.appendChild(mnu);mnu.querySelector('.pzMX').onclick=menuClose;mnu.onclick=function(e){if(e.target===mnu)menuClose()};
   mnu.querySelector('#pzMC').onclick=function(){start('c')};mnu.querySelector('#pzMS').onclick=function(){start('s',S.lv+1)};
   var nw=mnu.querySelector('#pzMNew');if(nw)nw.onclick=function(){if(!confirm(tr('지금 어항은 이 점수로 끝나요. 새로 시작할까요?')))return;start('c');setTimeout(end,60)}}
@@ -199,7 +201,7 @@ function card(){var mp=document.getElementById('modePick');if(!mp||document.getE
   var b=document.createElement('button');b.className='mcard puz';b.id='mpPuz';b.type='button';
   b.innerHTML='<i class="mc-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="34" rx="7" fill="#DFF3FF" stroke="#16324A" stroke-width="3"/><circle cx="16" cy="34" r="5" fill="#9ADCF7" stroke="#16324A" stroke-width="2.5"/><circle cx="27" cy="31" r="8" fill="#FFB27A" stroke="#16324A" stroke-width="2.5"/><circle cx="20" cy="18" r="4" fill="#9ADCF7" stroke="#16324A" stroke-width="2.5"/><path d="M20 24v3" stroke="#16324A" stroke-width="2.5" stroke-linecap="round"/></svg></i><span class="mc-tx"><b>'+tr('먹이사슬 퍼즐')+'</b><span class="mc-sub">'+tr('작은 물고기를 먹여 고래상어까지 키워요')+'</span></span><i class="mc-go" aria-hidden="true">›</i><span class="mc-foot"><em class="mc-meta" id="mpPuzMeta"></em><em class="mc-cost">⚡1</em></span><em class="mcbeta">'+tr('새 모드')+'</em>';
   row.parentNode.insertBefore(b,row);b.addEventListener('click',menu);meta()}
-function meta(){var m=document.getElementById('mpPuzMeta');if(m){var s=sv(),lv=pzs().lv;m.textContent=save.pzRun&&save.pzRun.s?tr('이어 하기')+' · '+nfs(save.pzRun.s.score):s.best>0||lv?(s.best>0?tr('최고 기록')+' '+nfs(s.best):'')+(s.best>0&&lv?' · ':'')+(lv?tr('스테이지')+' '+lv:''):tr('처음 도전해 보세요')}}
+function meta(){var m=document.getElementById('mpPuzMeta');if(m){var s=sv(),lv=pzs().lv;m.textContent=save.pzRun&&save.pzRun.s?tr('이어 하기')+' · '+nfs(save.pzRun.s.score):s.best>0||lv?(s.best>0?tr('최고 기록')+' '+nfs(s.best):'')+(s.best>0&&lv?' · ':'')+(lv?fm('스테이지 {n}',{n:lv}):''):tr('처음 도전해 보세요')}}
 function hook(){card();var mp=document.getElementById('modePick');if(mp&&!mp.__pz){mp.__pz=1;new MutationObserver(function(){if(!mp.hidden){card();meta()}}).observe(mp,{attributes:true,attributeFilter:['hidden']})}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else setTimeout(hook,0);
 /* ===== 랭킹 보드 다섯째 탭 '퍼즐'(mode 'puz') =====
@@ -227,7 +229,7 @@ function tab(){var seg=document.querySelector('.lbseg:not(.lbper)');if(!seg||doc
     document.head.appendChild(st)}}
 var oBest=lbBest,oVal=lbVal,oFish=lbFish,oShow=lbShow,oSync=lbSync;
 lbBest=function(m){return m===M?best():m===MS?lvBest():oBest(m)};
-lbVal=function(m,v){return m===M?nfs(v)+tr('점'):m===MS?tr('스테이지')+' '+nfs(v):oVal(m,v)};
+lbVal=function(m,v){return m===M?nfs(v)+tr('점'):m===MS?fm('스테이지 {n}',{n:nfs(v)}):oVal(m,v)};
 function fishBest(){try{var t=save.pz&&save.pz.bt;return TIERS[t>=0?t:7]||'whaleshark'}catch(e){return 'whaleshark'}}
 function fishWeek(){try{return (save.wk&&save.wk.f&&save.wk.f[M])||fishBest()}catch(e){return fishBest()}}
 lbFish=function(m){return m===M?fishBest():m===MS?fishBest():oFish(m)};

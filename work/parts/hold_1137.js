@@ -7,7 +7,7 @@
 try{abyTr(TRT,{'저장하고 나가기':'Save & quit','이어서 할 수 있게 저장했어요':'Saved — continue anytime','기록 도전에서 이어서 해요':'Continue from Score Challenge','저장한 판이 있어요':'You have a saved run','멈춘 자리에서 그대로 이어서 할 수 있어요.':'Pick up right where you left off.','이어서 하기':'Continue','새로 시작':'New run','저장한 판은 이 점수로 끝나요':'Your saved run ends with this score','▶ 이어하기':'▶ Continue',' · 점수·부스터 그대로, 에너지 안 씀':' · score & boosters kept, no energy'});
   abyTr(TRJ,{'저장하고 나가기':'保存してやめる','이어서 할 수 있게 저장했어요':'続きから遊べるよう保存しました','기록 도전에서 이어서 해요':'記録チャレンジから続けられます','저장한 판이 있어요':'保存したプレイがあります','멈춘 자리에서 그대로 이어서 할 수 있어요.':'止めたところからそのまま続けられます。','이어서 하기':'続きから','새로 시작':'新しく始める','저장한 판은 이 점수로 끝나요':'保存したプレイはこのスコアで終わります','▶ 이어하기':'▶ 続きから'})}catch(e){}
 function hold(){var h=save.sHold;return h&&h.p&&h.id?h:null}
-function holdOK(){try{return state==='pause'&&mode==='single'&&P&&!P.camp&&!P.dead&&!P.surv&&!(typeof TUT!=='undefined'&&TUT&&TUT.on)&&(P.time||0)>=5&&!(typeof fair==='function'&&fair())}catch(e){return false}}
+function holdOK(){try{return state==='pause'&&mode==='single'&&P&&!P.camp&&!P.dead&&!P.surv&&!(typeof TUT!=='undefined'&&TUT&&TUT.on)&&(P.time||0)>=3&&!(typeof fair==='function'&&fair())}catch(e){return false}}
 /* 멈춤 창 단추 */
 var hb=document.createElement('button');hb.className='btn ghost';hb.id='holdBtn';hb.type='button';hb.hidden=true;hb.textContent=T('저장하고 나가기');
 (function(){var row=document.querySelector('#pause .row');if(row)row.appendChild(hb);var pz=$('pause');if(pz)new MutationObserver(function(){if(!pz.hidden){hb.textContent=T('저장하고 나가기');hb.hidden=!holdOK()}}).observe(pz,{attributes:true,attributeFilter:['hidden']})})();
@@ -25,7 +25,7 @@ var startRunHD=startRun;startRun=function(m){var h=hold();
   if(m==='single'&&h&&!owns(h.id))delete save.sHold;
   return startRunHD.apply(this,arguments)};
 /* 고르기 창 기록 도전 카드에 표시 */
-function mpMark(){var c=$('mpRec');if(!c)return;var t=c.querySelector('.hdTag'),h=hold();if(!h){if(t)t.remove();return}if(!t){t=document.createElement('em');t.className='hdTag';c.appendChild(t)}t.textContent=T('▶ 이어하기')+' · '+fmtShort(h.p.cm||0)}
+function mpMark(){var c=$('mpRec');if(!c)return;try{var mm=$('mpRecMeta');if(mm&&mm.textContent==='최고 기록 -')mm.textContent=T('최고 기록')+' -'}catch(e){} /* 기록 없을 때 HTML 기본 글이 한국어로 남던 것 */var t=c.querySelector('.hdTag'),h=hold();if(!h){if(t)t.remove();return}if(!t){t=document.createElement('em');t.className='hdTag';c.appendChild(t)}t.textContent=T('▶ 이어하기')+' · '+fmtShort(h.p.cm||0)}
 (function(){var st=document.createElement('style');st.textContent='#mpRec{position:relative}#mpRec .hdTag{position:absolute;top:-8px;right:10px;background:#2BAA5B;color:#fff;font:700 12px system-ui,sans-serif;font-style:normal;padding:3px 9px;border-radius:999px;box-shadow:0 2px 0 rgba(0,0,0,.2)}#holdBtn{margin-top:8px;width:100%}#pause .row{flex-wrap:wrap}';document.head.appendChild(st);
   var mp=$('modePick');if(mp)new MutationObserver(function(){if(!mp.hidden)mpMark()}).observe(mp,{attributes:true,attributeFilter:['hidden']})})();
 if(BUILD!=='release'||window.__GF_TEST)window.__hold={hold:hold,ok:holdOK,finish:holdFinish};

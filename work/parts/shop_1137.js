@@ -89,7 +89,7 @@ function dealCard(box,o){var g=document.createElement('div');g.className='good d
   var nm=document.createElement('b');nm.textContent=o.n;var ds=document.createElement('span');ds.textContent=o.d;var tg=document.createElement('em');tg.className='sp-tag';tg.textContent=o.tag;
   var bt=document.createElement('button');bt.type='button';bt.className='buy';if(o.done){bt.textContent=T('오늘 샀어요');bt.disabled=true}else{bt.appendChild(costEl(o.c));bt.disabled=!canPay(o.c);bt.addEventListener('click',function(){if(!pay(o.c)){try{short(o.c)}catch(e){}return}o.give();if(!save.deal||save.deal.d!==today())save.deal={d:today()};save.deal[o.k]=1;persist();try{buzz([20,30,40])}catch(e){}renderSea()})}
   g.appendChild(ic);g.appendChild(nm);g.appendChild(ds);g.appendChild(tg);g.appendChild(bt);box.appendChild(g)}
-function hotRender(){var box=hotBox();if(!box)return;box.textContent='';var NP=iapNative(),web=!NP&&(BUILD!=='release'||!!window.__GF_TEST);
+function hotRender(){var box=hotBox();if(!box)return;box.textContent='';var NP=iapNative(),web=!NP&&(BUILD!=='release'||!!window.__GF_TEST)&&!window.__shopMock;if(window.__shopMock)NP=1; /* 시험 화면(소개 그림)용 가격 흉내 */
   if(SP_ON&&(NP||web)){spLoad();var has=function(k){return web||!!IAP.prod[SP_ID[k]]},L=[];
     if(spStarterOpen()&&has('starter'))L.push({k:'starter',ico:'🎁',bg:'linear-gradient(180deg,#FFE7A8,#FF9F2E)',n:T('첫 선물 팩'),d:T('보석 ')+SP_ST.g+' · '+T('진주 ')+nf(SP_ST.p)+'\n'+(spLeft()||T('설치 7일 안 · 한 번만'))});
     if(has('pass'))L.push({k:'pass',ico:'🌊',bg:'linear-gradient(180deg,#BFF0FF,#1E8FD6)',n:T('바다 패스'),d:passOn()?(passS().day===today()?T('오늘 보석 받음 · '):'')+passLeft()+T('일 남음'):T('바로 보석 ')+PASS.now+'\n'+T('30일 동안 날마다 보석 50')});
@@ -124,5 +124,5 @@ var renderSeaTab=renderSea;renderSea=function(){var r=renderSeaTab.apply(this,ar
 /* 앱을 켤 때: 상품 불러오기 · 패스 오늘 보석 */
 setTimeout(function(){try{if(iapNative()){iapInit();spLoad()}}catch(e){}try{passTick()}catch(e){}},3000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){try{passTick()}catch(e){}},800)});
-if(BUILD!=='release'||window.__GF_TEST)window.__shop={pass:passS,passTick:passTick,grant:function(k){var id=k.indexOf('com.')===0?k:SP_ID[k];var tx={transactionId:'t'+Date.now()+Math.random(),productIdentifier:id};if(spPack(id))return spGrant(tx);return iapGrant(tx)},hot:hotRender}; /* 시험판에서만 */
+if(BUILD!=='release'||window.__GF_TEST)window.__shop={mock:function(){var P={ko:['₩3,300','₩7,700','₩3,300','₩5,500','₩7,700'],ja:['¥400','¥900','¥400','¥700','¥900']}[LANG]||['$2.99','$5.99','$2.99','$4.99','$5.99'];['starter','noads','piggy','pass','bundle'].forEach(function(k,j){IAP.prod[SP_ID[k]]={identifier:SP_ID[k],priceString:P[j]}});window.__shopMock=1;renderSea()},pass:passS,passTick:passTick,grant:function(k){var id=k.indexOf('com.')===0?k:SP_ID[k];var tx={transactionId:'t'+Date.now()+Math.random(),productIdentifier:id};if(spPack(id))return spGrant(tx);return iapGrant(tx)},hot:hotRender}; /* 시험판에서만 */
 })();

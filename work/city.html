@@ -2541,13 +2541,20 @@ function vxBake(m,ai,zb){var NT=VX_N;if(NT)m.night();var TOPS=NT?m.TOPN:m.TOP,SI
   c.ox=cx;c.oy=cy;c.sc=S/(m.u*zb);c.hpx=m.hz*dz;return c}
 /* 돌리는 중(마지막 각도 바뀜 0.3초 안)에는 절반 해상도로 빨리 구움 → 멈추면 제 해상도로 조금씩 다시 */
 var VX_LR=null,VX_FAST=0;
-function vxGet(m,key,zb,ai,bake){var ck=key+'|'+zb+(VX_N?'|N':''),B=VXB[ck]||(VXB[ck]={});if(B[ai])return B[ai];if(bake){var t0=performance.now();B[ai]=vxBake(m,ai,zb);B[ai].zb=zb;VXBN++;vxBudget-=performance.now()-t0;if(VXBN>1400)vxTrim();return B[ai]}return null}
+/* 1.1.36 렉: 구운 그림마다 마지막으로 쓴 화면 번호(lu) → 1400장 넘으면 오래 안 쓴 것부터 900장까지만 지움(전엔 통째로 지워서 다 다시 굽느라 몇 초씩 멈춤) */
+var VXF=0,vxForce=0,VXZ={},VXMEM=0,VX_MEMMAX=72e6,VX_MEMKEEP=48e6;/* 구운 그림 메모리: 72MB 넘으면 오래 안 쓴 것부터 48MB까지(헤드리스 큰 마을 1,350장 = 121MB → 아이폰 캔버스 메모리 한도에 걸려 멈칫) *//* VXZ[모형 키(+밤)] = 구워 둔 확대 단계들 → 확대가 바뀌어 새 단계 그림이 없을 때 가장 가까운 단계를 늘려 씀 */
+function vxGet(m,key,zb,ai,bake){var ck=key+'|'+zb+(VX_N?'|N':''),B=VXB[ck]||(VXB[ck]={});if(B[ai]){B[ai].lu=VXF;return B[ai]}if(bake){var t0=performance.now();B[ai]=vxBake(m,ai,zb);B[ai].zb=zb;B[ai].lu=VXF;VXBN++;VXMEM+=B[ai].width*B[ai].height*4;var zk=key+(VX_N?'|N':'');(VXZ[zk]||(VXZ[zk]={}))[zb]=1;vxBudget-=performance.now()-t0;if(VXBN>1400||VXMEM>VX_MEMMAX)vxTrim();return B[ai]}return null}
 function vxNear(key,zb,ai){var B=VXB[key+'|'+zb+(VX_N?'|N':'')];if(!B)return null;var best=null,bd=999;for(var k in B){var d=Math.abs(((+k-ai)%120+180)%120-60);if(d<bd){bd=d;best=B[k]}}return best}
 function vxSprite(m,key,zb,ex){if(!m)return null; /* 1.1.36: 모형이 아직 없으면(드물게 영어 등에서 첫 화면) 그 프레임 그리기가 통째로 멈추던 것 */var r=(((cam.r||0)+(ex||0))%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ai=Math.round(r/(Math.PI/60))%120,fast=performance.now()<VX_FAST,zl=Math.max(.5,zb/2);
   if(!fast){var s=vxGet(m,key,zb,ai,vxBudget>0);if(s)return s}
   var af=fast?Math.round(ai/3)*3%120:ai; /* 돌리는 중엔 9°마다 */
-  return vxGet(m,key,zl,af,vxBudget>0)||vxNear(key,zb,ai)||vxNear(key,zl,ai)||vxGet(m,key,zl,af,true)}
-function vxTrim(){VXB={};VXBN=0}
+  return vxGet(m,key,zl,af,vxBudget>0)||vxNear(key,zb,ai)||vxNear(key,zl,ai)||vxNearZ(key,zb,ai)||vxNearN(key,zb,ai)||(vxForce-->0?vxGet(m,key,zl,af,true):null)} /* 1.1.36 렉: 한 화면 굽기 8ms 를 넘겨 억지로 굽는 건 2장까지(전엔 끝없이 → 마을 들어갈 때 · 확대할 때 · 밤낮 바뀔 때 한 화면이 0.1~0.3초). 나머지는 다음 화면에 */
+function vxTrim(){var L=[],ck,k,c;for(ck in VXB)for(k in VXB[ck]){c=VXB[ck][k];L.push([c.lu||0,ck,k,c.width*c.height*4])}L.sort(function(a,b){return b[0]-a[0]});var mem=0,n=0;
+  for(var i=0;i<L.length;i++){if(L[i][0]>=VXF||(n<900&&mem+L[i][3]<=VX_MEMKEEP)){mem+=L[i][3];n++}/* 이번 화면에 쓴 건 남김 */else{c=VXB[L[i][1]][L[i][2]];try{c.width=c.height=0}catch(e){}delete VXB[L[i][1]][L[i][2]]}}/* 버린 캔버스는 크기 0 → 아이폰이 메모리를 바로 돌려받음 */
+  for(ck in VXB){var e=true;for(k in VXB[ck]){e=false;break}if(e)delete VXB[ck]}VXBN=n;VXMEM=mem}
+/* 밤/낮이 막 바뀌어 새 그림이 아직 없으면 반대쪽(낮↔밤) 그림을 잠깐 씀 */
+function vxNearZ(key,zb,ai){var Z=VXZ[key+(VX_N?'|N':'')];if(!Z)return null;var bz=null,bd=99;for(var z in Z){var d=Math.abs(Math.log(+z/zb));if(d<bd&&VXB[key+'|'+z+(VX_N?'|N':'')]){bd=d;bz=+z}}return bz==null?null:vxNear(key,bz,ai)}
+function vxNearN(key,zb,ai){var sv=VX_N;VX_N=!sv;try{return vxNear(key,zb,ai)}finally{VX_N=sv}}
 /* art · drawArt · thumb 바꿔 끼우기 */
 var VX_ON=true;
 /* art · drawArt · thumb 바꿔 끼우기 — cityart.js(그림 파일) · ux.js 가 이 파일보다 뒤에 붙으니, 다 읽힌 뒤 가장 바깥에서 감쌈 */
@@ -2571,9 +2578,9 @@ var RPI=null,RPP=null,RPK='';function roadPat(){try{if(!RPI){RPI=document.create
 var _terVX=drawTer;drawTer=function(p,v,seed,t){if(!VX_ON||(v!==1&&v!==2))return _terVX.apply(this,arguments);if(cam.z<.2)return;var k=(v===1?'t_rock':'t_bush')+(Math.abs(seed|0)%3);if(!((k+'|1') in VXC)&&vxMB<=0)return;var t0=performance.now(),m=vxModel(k,1);vxMB-=performance.now()-t0;if(!m)return _terVX.apply(this,arguments);drawArt({vox:1,k:k,m:m,key:k+'|1',ok:true},p)};
 /* ---- 블록 인물 · 탈것(figs.js): 작은 모형을 2배 해상도로 바로 만들고(디테일 단계 없음), 가는 방향(ex, 라디안)만큼 돌려 그림 ---- */
 function vxFig(key,fn){if(key in VXC)return VXC[key];var m=null;try{m=fn();if(m){m.noHD=1;m.res=m.res||20;m.done()}}catch(e){try{console.error("fig",key,e)}catch(x){}m=null}VXC[key]=m;return m}
-function vxDrawFig(m,key,x,y,ex,alpha){if(!m)return;var zb=vxZB(cam.z),sp=vxSprite(m,key,zb,ex);if(!sp)return;var f=cam.z*DPR/(sp.zb*sp.sc);ctx.save();if(alpha!=null)ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high'}catch(e){}ctx.drawImage(sp,x-sp.ox*f/DPR,y-sp.oy*f/DPR,sp.width*f/DPR,sp.height*f/DPR);ctx.restore()}
+function vxDrawFig(m,key,x,y,ex,alpha){if(!m)return;var zb=vxZB(cam.z),sp=vxSprite(m,key,zb,ex);if(!sp)return;var f=cam.z*DPR/(sp.zb*sp.sc);ctx.save();if(alpha!=null)ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=true;/* 1.1.36 렉: 'high' 빼기 — 확대 단계마다 구워 둬서 거의 1:1, 주민 · 차 수백 번 그릴 때 아이폰에서 비쌈 */ctx.drawImage(sp,x-sp.ox*f/DPR,y-sp.oy*f/DPR,sp.width*f/DPR,sp.height*f/DPR);ctx.restore()}
 /* 한 화면마다 굽는 시간 8ms */
-var vxMB=12;var _frVX=drawWorld;drawWorld=function(){vxBudget=8;vxMB=12;VX_NK=vxNightK();VX_N=VX_NK>.5;var rr=cam.r||0;if(VX_LR!==null&&rr!==VX_LR)VX_FAST=performance.now()+300;VX_LR=rr;var r=_frVX.apply(this,arguments);VXBID=null;return r};
+var vxMB=12;var _frVX=drawWorld;drawWorld=function(){vxBudget=8;vxMB=12;VXF++;vxForce=2;VX_NK=vxNightK();VX_N=VX_NK>.5;var rr=cam.r||0;if(VX_LR!==null&&rr!==VX_LR)VX_FAST=performance.now()+300;VX_LR=rr;var r=_frVX.apply(this,arguments);VXBID=null;return r};
 
 /* ---------- 화면 돌리기 단추 · 부드럽게 돌기 ---------- */
 var ROTGO=null;

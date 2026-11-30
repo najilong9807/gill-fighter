@@ -1,0 +1,20 @@
+// 1.1.37 상점 · 바다 연구 시험: node shop_t.js [lang]
+const {open}=require('./lib.js');const fs=require('fs');const OUT=__dirname+'/shop';fs.mkdirSync(OUT,{recursive:true});const LG=process.argv[2]||'ko';
+(async()=>{const seed=JSON.parse(fs.readFileSync(__dirname+'/seed.json','utf8'));seed.lang=LG;seed.pearls=500000;seed.gems=2000;seed.research=Object.assign({},seed.research||{},{pearl:10,start:12,mp:3});
+const {b,p,errs}=await open({w:390,h:844,dpr:2,init:`window.__GF_TEST=1;if(!sessionStorage.s){localStorage.setItem('fishproto.save2',${JSON.stringify(JSON.stringify(seed))});sessionStorage.s=1}`});
+await p.goto('http://app.local/index.html');await p.waitForTimeout(3000);
+await p.evaluate(()=>{document.querySelectorAll('.overlay').forEach(o=>{o.hidden=true});document.body.classList.remove('ovOpen');var bn=document.getElementById('banner');if(bn)bn.hidden=true});
+console.log('rs',await p.evaluate(()=>JSON.stringify([__rs.raw('start'),__rs.lv('start'),__rs.lv('pearl'),__rs.raw('mp')])));
+await p.evaluate(()=>document.getElementById('tab-sea').click());await p.waitForTimeout(1500);
+const shot=n=>p.screenshot({path:OUT+'/'+LG+'_'+n+'.png'});
+await shot('top');
+const g0=await p.evaluate(()=>{var gm=()=>+document.getElementById('sGem').textContent.replace(/\D/g,'');return 0});
+const r=await p.evaluate(()=>{var S=window.__shop;var before={};var s=()=>JSON.parse(localStorage.getItem('fishproto.save2'));
+  var out={};var gm=function(){return s().gems};var d=function(f){var a=gm();f();return gm()-a};out.pass=d(function(){S.grant('pass')});out.bundle=d(function(){S.grant('bundle')});out.g100a=d(function(){S.grant('com.gillfighter.game.gems100')});out.g100b=d(function(){S.grant('com.gillfighter.game.gems100')});out.passS=JSON.stringify(S.pass());return out});
+console.log(JSON.stringify(r));await p.waitForTimeout(2500);
+await p.evaluate(()=>{var bn=document.getElementById('banner');if(bn)bn.hidden=true;document.getElementById('secHot').scrollIntoView()});await p.waitForTimeout(300);await shot('hot');
+await p.evaluate(()=>document.getElementById('secRs').scrollIntoView());await p.waitForTimeout(300);await shot('rs');
+await p.evaluate(()=>document.getElementById('secGem').scrollIntoView());await p.waitForTimeout(300);await shot('gem');
+console.log('buy',await p.evaluate(()=>{var b=document.getElementById('buyrs-start');b.click();var d=document.querySelector('#goodsHot .good.deal .buy');d&&d.click();return JSON.stringify([__rs.raw('start'),!!document.querySelector('#goodsHot .good.deal.own')])}));
+console.log('energy regen min',await p.evaluate(()=>window.__cvMain?0:0));
+console.log('errs',errs.slice(0,5));await b.close()})();

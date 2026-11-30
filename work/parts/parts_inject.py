@@ -2,7 +2,7 @@
 # 저장소 맨 위에서 python3 work/parts/parts_inject.py
 import json
 BOOT="if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();"
-PARTS=[('work/parts/puzzle.js','PZ'),('work/parts/ui_1137.js','UI1137')]
+PARTS=[('work/parts/puzzle.js','PZ'),('work/parts/ui_1137.js','UI1137'),('work/parts/shop_1137.js','SHOP1137')]
 p='work/index.html';s=open(p,encoding='utf-8').read();pa=json.load(open('patch_add.json',encoding='utf-8'))
 import os
 for f,tag in PARTS:

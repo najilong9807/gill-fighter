@@ -117,6 +117,7 @@ function down(e){if(!PZ||PZ.end)return;if(e.target&&e.target.tagName==='BUTTON')
 function mv(e){if(!PZ||!PZ.hold)return;PZ.aim=pt(e).x;e.preventDefault()}
 function up(e){if(!PZ||!PZ.hold)return;PZ.hold=false;PZ.aim=pt(e).x;drop();e.preventDefault()}
 function end(){if(!PZ||PZ.end)return;PZ.end=true;var s=sv(),nb=PZ.score>s.best;s.n++;s.sum+=PZ.score;if(nb)s.best=PZ.score;var pr=Math.min(150,Math.floor(PZ.score/200));try{save.pearls+=pr}catch(e){}try{persist()}catch(e){}bz([40,60]);
+  /* 랭킹 '퍼즐' 탭: 이번 주 최고는 save.wk.puz, 역대 최고는 save.pz.best → gf_submit(_week) mode 'puz' */try{wkBest('puz',PZ.score,'whaleshark');lbSync()}catch(e){}
   var box=document.createElement('div');box.className='pzEnd';box.innerHTML='<div class="pzCard"><h3>'+(nb?tr('새 기록!'):tr('어항이 넘쳤어요'))+'</h3><b class="pzSc">'+nfs(PZ.score)+'</b><p>'+tr('최고')+' '+nfs(s.best)+' · '+tr('가장 큰 물고기')+' <i class="pzTop"></i> '+tr(TNAME[PZ.top])+'</p><p class="pzPr">'+tr('진주')+' +'+nfs(pr)+'</p><div class="pzBtns"><button type="button" class="btn ghost" id="pzHome">'+tr('나가기')+'</button><button type="button" class="btn" id="pzAgain">'+tr('다시 하기')+'</button></div></div>';
   el.appendChild(box);var tp=box.querySelector('.pzTop'),pc=pic(PZ.top,40);if(pc){var im=new Image();im.src=pc.toDataURL();im.width=40;im.height=40;tp.appendChild(im)}
   box.querySelector('#pzHome').onclick=close;box.querySelector('#pzAgain').onclick=function(){box.remove();start()};
@@ -142,5 +143,35 @@ function card(){var mp=document.getElementById('modePick');if(!mp||document.getE
 function meta(){var m=document.getElementById('mpPuzMeta');if(m){var s=sv();m.textContent=s.best>0?tr('최고 기록')+' '+nfs(s.best):tr('처음 도전해 보세요')}}
 function hook(){card();var mp=document.getElementById('modePick');if(mp&&!mp.__pz){mp.__pz=1;new MutationObserver(function(){if(!mp.hidden){card();meta()}}).observe(mp,{attributes:true,attributeFilter:['hidden']})}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else setTimeout(hook,0);
+/* ===== 랭킹 보드 다섯째 탭 '퍼즐'(mode 'puz') =====
+   싱글 · 대전 · 심해 탐험 · 심해 생존 뒤에 붙임. 이번 주 / 역대 둘 다 있음(싱글처럼)
+   본문 함수(lbShow · lbBest · lbVal · lbFish · lbSync · lbSyncWeek)를 감싸서 덧붙임 → 본문은 그대로
+   서버: gf_submit · gf_submit_week · gf_top_week · gf_rank(_week) 가 'puz' 를 받아야 기록이 올라감(DB 함수 바꾸기, 승인 필요) */
+(function(){
+var M='puz';
+function best(){try{var s=save.pz;return s&&s.best>0?Math.round(s.best):0}catch(e){return 0}}
+function tab(){var seg=document.querySelector('.lbseg:not(.lbper)');if(!seg||document.getElementById('lbT-puz'))return;
+  var b=document.createElement('button');b.type='button';b.id='lbT-puz';b.setAttribute('aria-pressed','false');b.textContent=(typeof LANG!=='undefined'&&LANG==='en')?'Puzzle':(typeof LANG!=='undefined'&&LANG==='ja')?'パズル':tr('퍼즐');seg.appendChild(b);
+  b.addEventListener('click',function(){try{lbShow(M)}catch(e){}});
+  if(!document.getElementById('lbPuzCss')){var st=document.createElement('style');st.id='lbPuzCss';
+    /* 다섯 칸: 글자 조금 작게 · 심해 두 칸만 조금 넓게 */
+    st.textContent='.lbseg:not(.lbper) button{font-size:clamp(11.5px,3.35vw,15px)!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:-.03em}.lbseg:not(.lbper) button#lbT-puz{flex-grow:.95}';
+    document.head.appendChild(st)}}
+var oBest=lbBest,oVal=lbVal,oFish=lbFish,oShow=lbShow,oSync=lbSync;
+lbBest=function(m){return m===M?best():oBest(m)};
+lbVal=function(m,v){return m===M?nfs(v)+tr('점'):oVal(m,v)};
+lbFish=function(m){return m===M?'whaleshark':oFish(m)};
+function fixMe(){if(lbMode!==M)return;var me=$('lbMe');if(!me)return;var t=me.textContent;
+  if(t===T('대전을 한 판 하면 내 순위가 나와요')||t===T('이번 주에 한 판 하면 내 순위가 나와요'))me.textContent=tr('퍼즐을 한 번 하면 내 순위가 나와요')}
+lbShow=function(m){tab();oShow(m);var b=$('lbT-puz');if(b)b.setAttribute('aria-pressed',m===M?'true':'false');
+  if(m!==M)return;var wk=lbPer==='week',sub=$('lbSub');if(sub)sub.textContent=tr('퍼즐 점수 · ')+(wk?T('매주 월요일에 새로 시작해요'):T('모든 사람의 최고 기록이에요'));fixMe();
+  var me=$('lbMe');if(me&&!me.__pz){me.__pz=1;new MutationObserver(fixMe).observe(me,{childList:true,characterData:true,subtree:true})}};
+/* 올리기: 본문 lbSync 가 네 모드를 올린 뒤 퍼즐도(역대 · 이번 주) */
+lbSync=function(){oSync();try{var nick=netClean(save.nick||''),v=best();if(!save.lbSent)save.lbSent={};var sent=save.lbSent[M]||{};
+  if(v>0&&!(sent.v===v&&sent.n===nick))setTimeout(function(){lbReq('rpc/gf_submit',{p_pid:lbPid(),p_mode:M,p_nick:nick,p_fish:lbFish(M),p_score:v}).then(function(r){var x=r&&r[0];if(x&&+x.best<v-.05)return;save.lbSent[M]={v:v,n:nick};persist();if(x)LB.cache[M+'_me']=x;delete LB.cache[M];if(lbMode===M&&$('rec')&&!$('rec').hidden)lbShow(M)}).catch(function(){})},2000);
+  var w=wkId(),wv=wkBest(M);if(!save.lbSentW)save.lbSentW={};var sw=save.lbSentW[M]||{};
+  if(wv>0&&!(sw.w===w&&sw.v===wv&&sw.n===nick))setTimeout(function(){lbReq('rpc/gf_submit_week',{p_pid:lbPid(),p_mode:M,p_nick:nick,p_fish:lbFish(M),p_score:wv}).then(function(r){var x=r&&r[0];if(x&&+x.best<wv-.05)return;save.lbSentW[M]={w:w,v:wv,n:nick};persist();if(x)LB.cache[M+'_week_me']=x;delete LB.cache[M+'_week'];if(lbMode===M&&lbPer==='week'&&$('rec')&&!$('rec').hidden)lbShow(M)}).catch(function(){})},2400)}catch(e){}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tab);else setTimeout(tab,0);
+})();
 window.__pz={keep:function(){keepSwap()},land:function(x){return PZ&&landAt(x,R(PZ.cur))},pic:function(t,sz){var c=pic(t,sz);return c&&c.toDataURL()},start:start,close:close,st:function(){return PZ},L:function(){return L0},drop:function(x){if(!PZ)return;PZ.aim=x;drop()},end:end};
 })();

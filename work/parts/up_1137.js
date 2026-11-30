@@ -36,6 +36,8 @@ function show(cb){if(el)return;after=cb||null;i=0;el=document.createElement('div
   PG.forEach(function(p){var q=new Image();q.src=img(p.k)});draw();try{crumb('up137')}catch(e){}}
 /* 소식 창 대신 소개 → 끝나면 다음 소식(건너뛴 버전 소식)이 있으면 이어서 */
 var newsOpenU=newsOpen;newsOpen=function(v){if(v===UPV&&!el){show(function(){if(NEWS_Q.length){var nv=NEWS_Q.shift();setTimeout(function(){newsOpenU(nv)},350)}else setTimeout(function(){try{updShow()}catch(e){}},600)});return true}return newsOpenU.apply(this,arguments)};
+/* 돌아왔을 때 보상 · 출석 등과 소식이 같이 있으면 '어서 오세요' 창(welShow)에 소식이 들어감 → 1.1.37 소식은 빼고 소개를 먼저, 끝나면 나머지 창 */
+try{var welShowU=welShow;welShow=function(news,away,got,rows){if(news&&news.indexOf(UPV)>=0&&!el&&!save.up137){var rest=news.filter(function(v){return v!==UPV}),nn=rest.length?rest:null;show(function(){if(nn||away||(got&&got.length)||(rows&&rows.length))setTimeout(function(){try{welShowU(nn,away,got,rows)}catch(e){}},300)});return}return welShowU.apply(this,arguments)}}catch(e){}
 /* 1.1.37 소식 줄(설정 › 업데이트 소식 · 스토어 글과 같은 내용) */
 try{NEWS[UPV]=['🧩 새 모드 「먹이사슬 퍼즐」: 클래식(나갔다 와도 이어서) · 스테이지(목표 · 별 3개)','⏸ 싱글 기록 도전: 멈춤 › 저장하고 나가기 → 다음에 그대로 이어서','🛍 상점 새 단장: 탭으로 바로 찾기 · 추천 · 오늘의 특가 · 바다 패스 · 이번 주 묶음 · 보석 첫 구매 2배','🔬 바다 연구 20단계 + 새 연구 6종','🏆 랭킹: 싱글 · 대전 · 심해 · 퍼즐 네 칸','🏘 마을이 더 부드러워지고, 화면을 돌려도 물고기가 앞으로 헤엄쳐요']}catch(e){}
 if(BUILD!=='release'||window.__GF_TEST)window.__up137={show:show,go:go,pages:PG};

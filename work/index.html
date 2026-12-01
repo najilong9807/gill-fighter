@@ -18571,7 +18571,7 @@ function capeIP(key,im){var o=CIP[key];if(o)return o;var Wi=im.naturalWidth,Hi=i
     /* 열마다 아랫단까지 높이 H[i] (펴진 그림 기준) · 몸쪽 기준 높이 Href(목 ~ 끝 가운데값) */
     var H=[],arr=[];for(i=0;i<Wi;i++){H[i]=Math.max(4,cb[i]-CT[i]+3);if(i>=lx&&i<=CAX*Wi)arr.push(H[i])}arr.sort(function(p,q){return p-q});var Href=arr[arr.length>>1]||Hf;
     /* 명암 굽기: 위 12% 등줄기 빛 · 55%부터 몸을 감아 돌아가며 어두움 */
-    f.globalCompositeOperation='source-atop';var g=f.createLinearGradient(0,0,0,Hf);g.addColorStop(0,'rgba(255,240,235,.24)');g.addColorStop(.1,'rgba(255,240,235,0)');g.addColorStop(.45,'rgba(30,0,20,0)');g.addColorStop(.8,'rgba(30,0,25,.24)');g.addColorStop(1,'rgba(20,0,20,.34)');f.fillStyle=g;f.fillRect(0,0,Wi,Hf);
+    f.globalCompositeOperation='source-atop';var g=f.createLinearGradient(0,0,0,Hf);g.addColorStop(0,'rgba(255,240,235,.24)');g.addColorStop(.1,'rgba(255,240,235,0)');g.addColorStop(.4,'rgba(30,0,20,0)');g.addColorStop(.78,'rgba(30,0,25,.3)');g.addColorStop(1,'rgba(20,0,20,.42)');f.fillStyle=g;f.fillRect(0,0,Wi,Hf);
     var sv=document.createElement('canvas');sv.width=Wi;sv.height=Hf;var y=sv.getContext('2d');y.globalAlpha=.11;for(var k=0;k<9;k++)y.drawImage(fv,(k%3-1)*7,(Math.floor(k/3)-1)*7);y.globalCompositeOperation='source-in';y.globalAlpha=1;y.fillStyle='#08101e';y.fillRect(0,0,Wi,Hf);
     /* 등 너머 반대쪽 자락(어둡게) — 등줄기 위로 살짝 보여 망토가 몸을 감싼 듯 */var fa=document.createElement('canvas');fa.width=Wi;fa.height=Hf;var z=fa.getContext('2d');z.drawImage(fv,0,0);z.globalCompositeOperation='source-atop';z.fillStyle='rgba(25,5,15,.5)';z.fillRect(0,0,Wi,Hf);
     try{cvFree(cv)}catch(e){}
@@ -18583,7 +18583,7 @@ var CASP=1.25;function capeWarp(F,P,ph,gv){var nb0=capeBody(F,F.nx),xEnd=Math.ma
   for(i=0;i<S;i++){var a=x0i+(x1i-x0i)*i/S,b=x0i+(x1i-x0i)*(i+1)/S,xm=(a+b)/2,X=F.nx+(xm-CAX*P.Wi)*sx,u=Math.max(0,Math.min(1,(CAX*P.Wi-xm)/((CAX-P.lx)*P.Wi))),
       bd=capeBody(F,Math.min(X,F.nx)),T=bd[1]-bd[0],hc=P.H[Math.round(xm)]||P.Href,
       fl=1+(Math.sin(ph-u*4)*.07+Math.sin(ph*1.3-u*2.6+1)*.03)*u+gv[1]*.06*u*u,
-      sy=Math.min(cf*T/P.Href,.92*T/hc)*fl,
+      dr=1+.22*(1-(function(z){z=Math.max(0,Math.min(1,z));return z*z*(3-2*z)})(u/.5)),sy=Math.min(cf*dr*T/P.Href,.92*T/hc)*fl,
       top=bd[0]-T*CLIFT-(u>.9?Math.max(0,Math.sin(ph*.9-u*3))*T*.06*(u-.9)*10:0),dx=gv[0]*T*.12*u*u;
     R.push({a:a,b:b,X:X+dx,y0:top,sy:sy,T:T})}
   /* 이웃 조각과 세로 배율 · 윗단을 한 번 더 부드럽게(계단 줄이기) */
@@ -18602,7 +18602,16 @@ function drawCapeImg(c,id,F,ph,gv,L,P0){var key=id&&CAPE_IMG[id],im=key&&hwAcs(k
     c.save();c.transform(1,k,0,1,xL,yE[i]+dy);c.drawImage(img,r.a,0,r.b-r.a,P.Hi,0,0,wd+(op?.6:.05),P.Hi*sy);c.restore()}
   if(P.far){for(i=0;i<n;i++){var r0=R[i],uu=(r0.a+r0.b)/2/P.Wi;if(uu<CAX-.1)strip(P.far,i,-r0.T*.06,.28)}}
   if(P.sh)for(i=0;i<n;i++)strip(P.sh,i,R[i].T*.07,1);
-  for(i=0;i<n;i++)strip(P.im,i,0,1);
+  /* 망토 본체는 조각마다 삼각형 두 개로 정확히 옮김(위 · 아랫단 둘 다 이웃과 이어짐 → 털 단 계단 없음) */
+  function tri(img,s0,s1,s2,d0,d1,d2){var den=(s1[0]-s0[0])*(s2[1]-s0[1])-(s2[0]-s0[0])*(s1[1]-s0[1]);if(Math.abs(den)<1e-6)return;
+    var a1=((d1[0]-d0[0])*(s2[1]-s0[1])-(d2[0]-d0[0])*(s1[1]-s0[1]))/den,c1=((d2[0]-d0[0])*(s1[0]-s0[0])-(d1[0]-d0[0])*(s2[0]-s0[0]))/den,
+        b1=((d1[1]-d0[1])*(s2[1]-s0[1])-(d2[1]-d0[1])*(s1[1]-s0[1]))/den,d1b=((d2[1]-d0[1])*(s1[0]-s0[0])-(d1[1]-d0[1])*(s2[0]-s0[0]))/den,
+        e=d0[0]-a1*s0[0]-c1*s0[1],f=d0[1]-b1*s0[0]-d1b*s0[1],cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3;
+    function ex(p){var dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1;return [p[0]+dx/l*.6+(dx<0?-1:1)*1.1,p[1]+dy/l*.6]}var q0=ex(d0),q1=ex(d1),q2=ex(d2);
+    c.save();c.beginPath();c.moveTo(q0[0],q0[1]);c.lineTo(q1[0],q1[1]);c.lineTo(q2[0],q2[1]);c.closePath();c.clip();c.transform(a1,b1,c1,d1b,e,f);
+    var x0=Math.max(0,Math.min(s0[0],s1[0],s2[0])-3),x1=Math.min(P.Wi,Math.max(s0[0],s1[0],s2[0])+3);c.drawImage(img,x0,0,x1-x0,P.Hi,x0,0,x1-x0,P.Hi);c.restore()}
+  for(i=0;i<n;i++){var r1=R[i],wd1=(r1.b-r1.a)*W.sx,xL1=r1.X-wd1/2,xR1=xL1+wd1,TL=[xL1,yE[i]],TR=[xR1,yE[i+1]],BL=[xL1,yE[i]+P.Hi*sE[i]],BR=[xR1,yE[i+1]+P.Hi*sE[i+1]];
+    tri(P.im,[r1.a,0],[r1.b,0],[r1.b,P.Hi],TL,TR,BR);tri(P.im,[r1.a,0],[r1.b,P.Hi],[r1.a,P.Hi],TL,BR,BL)}
   var bx=605,rb=R[0];for(i=0;i<R.length;i++)if(R[i].a<=bx&&R[i].b>bx)rb=R[i];
   return {th:Math.max(4,F.nBot-F.nTop),xl:W.xEnd,btn:[F.nx+(bx-CAX*P.Wi)*W.sx,rb.y0+(100-P.ct[bx]+3)*rb.sy],R:R,P:P}}
 function capeTrace(c,P){var i;c.beginPath();c.moveTo(P.top[0][0],P.top[0][1]);for(i=1;i<P.top.length;i++){var a=P.top[i-1],b=P.top[i];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}
@@ -18730,7 +18739,7 @@ var drawFishDecoCP=drawFishDeco;drawFishDeco=function(c,pts,x,y,s,ang,L,o){var q
   if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]){c.save();try{if(o&&o.alpha!=null)c.globalAlpha*=o.alpha;if(capeOK(L)&&CAPE[q.cape].champ){var FB=capeFit(L,s,o||{});if(FB){fishFrame(c,x,y,ang,L,o||{},s);c.globalCompositeOperation='lighter';c.globalAlpha*=.45;var gR=FB.Lb*.9;c.drawImage(glow('200,150,255'),(FB.nx+FB.xb)/2-gR,FB.nTop-gR*.6,gR*2,gR*1.6)}}}catch(e){}c.restore()}
   return drawFishDecoCP.apply(this,arguments)};
 /* 망토 천(등을 덮음) · 목끈 · 매듭 · 방울은 몸 앞에: accFront(모자 · 얼굴) 바로 앞 → 모자 · 안경이 그 위. 뒤 레이어엔 전설 망토 빛만 */
-var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){var m0=c.getTransform?c.getTransform():null;fishFrame(c,x,y,ang,L,o||{},s);var GI=drawCapeImg(c,q.cape,F,ph,gLoc(ang),L);if(GI){drawStrap(c,q.cape,F,ph,gLoc(ang),GI);
+var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){var m0=c.getTransform?c.getTransform():null;fishFrame(c,x,y,ang,L,o||{},s);var GI=drawCapeImg(c,q.cape,F,ph,gLoc(ang),L);if(GI){/* 12/1 늑구 '방울 줄 빼고 그냥 덮혀있는 느낌' → 목끈 · 방울 안 그림 */
   /* 등지느러미 구멍: 실제 등선 위쪽(망토가 덮은 구간)만 잘라 물고기를 한 번 더 그림 → 지느러미가 망토를 뚫고 나온 것처럼 */
   if(m0&&F.pf.OT){var pf=F.pf,xl=GI.xl!=null?GI.xl:GI.ax-CAX*GI.Wi*GI.sx,xr=F.nx-GI.th*.18,N2=18,k2,up=GI.th*4;c.beginPath();c.moveTo(xl,-up+F.nTop);for(k2=0;k2<=N2;k2++){var xx=xr+(xl-xr)*(1-k2/N2),kk=F.kx(xx),v=F.at(kk,pf.OT);c.lineTo(xx,v*F.h-GI.th*.03)}c.lineTo(xr,-up+F.nTop);c.closePath();c.clip();c.setTransform(m0);drawFish(c,x,y,s,ang,L,o||{})}}}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
 /* 상점 아이콘: 망토는 망토만 */

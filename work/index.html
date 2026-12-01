@@ -18402,7 +18402,7 @@ function capePathFit(L,s,o,ph,gv){var F=capeFit(L,s,o);if(!F)return null;gv=gv||
   return {top:top,bot:bot,ax:top[0][0],ay:(top[0][1]+bot[0][1])/2,len:Lb*1.15,ht:Hc/.42,F:F}}
 /* 앞쪽 목끈 · 리본 매듭 · 방울 2개(몸 앞, 모자 · 안경보다는 뒤) — 핀이 없으니 목에 둘러 묶은 모양 */
 function drawCollar(c,id,F,ph,gv){gv=gv||[0,1];var ga=Math.atan2(gv[1],gv[0]);var C=CAPE[id];if(!C||!F)return;var th=Math.max(4,F.nBot-F.nTop),bw=Math.max(1.4,Math.min(th*.07,F.Hc*.18)),ol2=Math.max(.9,bw*.3),
-  x0=F.nx,y0=F.nTop+th*.4,bx=Math.min(F.nx+th*.08,F.nx+(F.ex-F.nx)*.5),by=F.nBot+th*.02,i;
+  x0=F.nx-th*.02,y0=F.nTop+th*.54,bx=Math.min(F.nx+th*.08,F.nx+(F.ex-F.nx)*.5),by=F.nBot+th*.02,i;
   c.lineCap='round';c.lineJoin='round';
   /* 목끈: 망토 앞 끝(목 옆) → 목을 감아 목 밑(턱 아래) 매듭 */
   c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(F.nx-th*.02,F.nTop+th*.75,bx,by);c.lineWidth=bw+ol2*2;c.strokeStyle='#0B2C4A';c.stroke();c.lineWidth=bw;c.strokeStyle=C.a;c.stroke();
@@ -18423,6 +18423,51 @@ function drawCapeFar(c,id,P,ph){var C=CAPE[id];if(!C||!P||!P.F)return;var F=P.F,
   for(var fk=0;fk<4;fk++){var fi=Math.round((fk+.6)/4.2*N),ft=T2[fi],fb=B2[fi],fw=Math.abs(T2[0][0]-T2[N][0])/9;var g2=c.createLinearGradient(ft[0]-fw,0,ft[0]+fw,0);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(.4,'rgba(255,255,255,.12)');g2.addColorStop(.6,'rgba(0,0,0,.25)');g2.addColorStop(1,'rgba(0,0,0,0)');c.beginPath();c.moveTo(ft[0]-fw,ft[1]-Hc);c.lineTo(ft[0]+fw,ft[1]-Hc);c.lineTo(fb[0]+fw-Hc*.2,fb[1]);c.lineTo(fb[0]-fw-Hc*.2,fb[1]);c.closePath();c.fillStyle=g2;c.fill()}
   c.restore();c.save();capeTrace(c,Q);c.lineWidth=lw;c.strokeStyle='#0B2C4A';c.lineJoin='round';c.stroke();c.restore();
   /* 바깥 면 테두리(윗단 장식선이 넘어가는 자리) */c.beginPath();c.moveTo(T2[0][0],T2[0][1]);for(i=1;i<=N;i++)c.lineTo(T2[i][0],T2[i][1]);c.lineWidth=Hc*.07;c.strokeStyle=C.champ?'#FFD54F':C.tr;c.globalAlpha*=.8;c.stroke();c.globalAlpha/=.8}
+/* ===== 망토 3차 구조: 목 한 점에 모여 매달리고, 뒤로 갈수록 부채처럼 넓어지며 몸에서 떨어져 날림(몸 뒤 레이어) + 어깨를 감싼 앞자락 · 목 밑 매듭(몸 앞) ===== */
+function capeFan(F,ph,gv){var th=Math.max(4,F.nBot-F.nTop),Hc=F.Hc,nx=F.nx,Lc=(nx-F.xb)+F.Lb*.22,N=14,T=[],B=[],i;gv=gv||[0,1];
+  var at=[nx+th*.04,F.nTop+th*.06],ab=[nx-th*.03,F.nTop+th*.6];
+  for(i=0;i<=N;i++){var u=i/N,x=nx-Lc*u,w=Math.sin(ph-u*4.2)*Hc*.34*Math.pow(u,1.3),w2=Math.sin(ph*1.4-u*3+1)*Hc*.12*u,
+      up=(Hc*.95+th*.12)*Math.pow(u,.85),dn=(th*.5+Hc*.6)*Math.pow(u,1.1),sg=Hc*.6*u*u,gx=gv[0]*sg*.7,gy=gv[1]*sg*.5;
+    T.push([x+(at[0]-nx)*(1-u)+gx,at[1]-up+w+w2+gy]);B.push([x+(ab[0]-nx)*(1-u)+th*.06*u+gx,ab[1]+dn+w*1.1-w2+gy])}
+  /* 끝단: 물결 4개(뒤로 볼록), 펄럭임 따라 움직임 */var H=[],e0=T[N],e1=B[N],k;for(k=0;k<=16;k++){var v=k/16,bx=e0[0]+(e1[0]-e0[0])*v,by=e0[1]+(e1[1]-e0[1])*v,bul=-Math.abs(Math.sin(v*Math.PI*4+ph*.6))*Hc*.18-Math.sin(v*Math.PI)*Hc*.12;H.push([bx+bul,by])}
+  return {T:T,B:B,H:H,nc:[nx-th*.02,F.nTop+th*.32],th:th,Hc:Hc,F:F}}
+function fanTrace(c,Q){var i,T=Q.T,B=Q.B,H=Q.H;c.beginPath();c.moveTo(T[0][0],T[0][1]);for(i=1;i<T.length;i++){var a=T[i-1],b=T[i];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}c.lineTo(T[T.length-1][0],T[T.length-1][1]);
+  for(i=1;i<H.length;i++)c.lineTo(H[i][0],H[i][1]);for(i=B.length-2;i>=0;i--){var p=B[i+1],q=B[i];c.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}c.lineTo(B[0][0],B[0][1]);c.closePath()}
+function drawCapeFan(c,id,Q,ph){var C=CAPE[id];if(!C||!Q)return;var Hc=Q.Hc,th=Q.th,lw=Math.max(1.1,Hc*.05),nc=Q.nc,i,N=Q.T.length-1,H=Q.H,R=Math.hypot(H[8][0]-nc[0],H[8][1]-nc[1]);
+  c.save();c.translate(0,Hc*.05);fanTrace(c,Q);c.fillStyle='rgba(0,20,40,.22)';c.fill();c.restore();
+  var rg=c.createRadialGradient(nc[0],nc[1],th*.1,nc[0],nc[1],R*1.05);rg.addColorStop(0,C.a);rg.addColorStop(1,C.b);
+  c.save();fanTrace(c,Q);c.fillStyle=rg;c.fill();c.clip();
+  /* 목에서 퍼지는 주름 6개(펄럭임 따라 조금씩 움직임) */var FF=[.16,.37,.6,.82];for(var j=1;j<=4;j++){var f=FF[j-1]+.04*Math.sin(ph*.7+j*1.3),hi=Math.max(0,Math.min(16,f*16)),h0=H[Math.floor(hi)],h1=H[Math.min(16,Math.floor(hi)+1)],fr=hi-Math.floor(hi),hx=h0[0]+(h1[0]-h0[0])*fr,hy=h0[1]+(h1[1]-h0[1])*fr,
+      dx=hx-nc[0],dy=hy-nc[1],dl=Math.hypot(dx,dy)||1,px=-dy/dl,py=dx/dl,wd=R*.13,gg=c.createLinearGradient(hx-px*wd,hy-py*wd,hx+px*wd,hy+py*wd);
+    gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(.35,'rgba(255,255,255,.13)');gg.addColorStop(.62,'rgba(0,0,0,.24)');gg.addColorStop(1,'rgba(0,0,0,0)');
+    /* 주름은 목에서 조금 떨어진 곳부터 시작해 휘어짐(부채살처럼 한 점에 모이지 않게) */var sx=nc[0]+dx*.3,sy=nc[1]+dy*.3,cx2=nc[0]+dx*.65+px*wd*.6*Math.sin(ph+j),cy2=nc[1]+dy*.65+py*wd*.6*Math.sin(ph+j);
+    c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(cx2+px*wd*.5,cy2+py*wd*.5,hx+px*wd*1.3,hy+py*wd*1.3);c.lineTo(hx-px*wd*1.3,hy-py*wd*1.3);c.quadraticCurveTo(cx2-px*wd*.5,cy2-py*wd*.5,sx,sy);c.closePath();c.fillStyle=gg;c.fill()}
+  /* 무늬 */var mi=Math.round(N*.62),mT=Q.T[mi],mB=Q.B[mi],mx=(mT[0]+mB[0])/2,my=mT[1]+(mB[1]-mT[1])*.42,ms=Hc*.55;
+  if(C.star)for(i=0;i<8;i++){var a=i*2.4,rr=ms*(.4+.6*((i*37)%10)/10),tw=.6+.4*Math.sin(ph*2+i*1.7);c.fillStyle=i%3?'#FFF6C0':'#FFFFFF';star4(c,mx+Math.cos(a)*rr*1.6,my+Math.sin(a)*rr*1.3,Hc*(.05+.04*tw));c.fill()}
+  if(C.leaf)for(i=0;i<3;i++){c.beginPath();c.ellipse(mx-ms*.6+i*ms*.6,my+(i%2?ms*.4:-ms*.2),ms*.18,ms*.36,(i-1)*.5,0,Math.PI*2);c.fillStyle='rgba(200,245,140,.5)';c.fill()}
+  if(C.scale)for(var r2=0;r2<3;r2++)for(var k2=-2;k2<=2;k2++){c.beginPath();c.arc(mx+k2*ms*.32+(r2%2)*ms*.16,my-ms*.3+r2*ms*.3,ms*.16,0,Math.PI);c.lineWidth=Hc*.03;c.strokeStyle='rgba(150,70,0,.4)';c.stroke()}
+  if(C.skull){var kr=ms*.32;c.beginPath();c.arc(mx,my,kr,0,Math.PI*2);c.fillStyle='#F4F1E6';c.fill();c.fillRect(mx-kr*.55,my+kr*.6,kr*1.1,kr*.55);c.fillStyle='#14161F';c.beginPath();c.arc(mx-kr*.38,my,kr*.26,0,Math.PI*2);c.arc(mx+kr*.38,my,kr*.26,0,Math.PI*2);c.fill()}
+  if(C.champ){var cr=ms*.38;c.beginPath();c.moveTo(mx-cr,my+cr*.5);c.lineTo(mx-cr*1.1,my-cr*.6);c.lineTo(mx-cr*.45,my-cr*.1);c.lineTo(mx,my-cr*.9);c.lineTo(mx+cr*.45,my-cr*.1);c.lineTo(mx+cr*1.1,my-cr*.6);c.lineTo(mx+cr,my+cr*.5);c.closePath();c.fillStyle='#FFD54F';c.fill();c.lineWidth=Hc*.03;c.strokeStyle='#8A5E00';c.stroke();
+    for(i=0;i<6;i++){var tw2=Math.max(0,Math.sin(ph*1.6+i*2.3));if(tw2>.3){c.fillStyle='#FFFBE0';star4(c,mx+Math.cos(i*1.1)*ms*1.3,my+Math.sin(i*1.1)*ms,Hc*.09*tw2);c.fill()}}}
+  /* 윗단이 말려 안감이 보임(펄럭일 때) */c.beginPath();for(i=0;i<=N;i++){var p=Q.T[i],cu=Math.max(0,Math.cos(ph-i/N*4.2))*Hc*.16*(i/N);i?c.lineTo(p[0],p[1]+cu):c.moveTo(p[0],p[1]+cu)}for(i=N;i>=0;i--)c.lineTo(Q.T[i][0],Q.T[i][1]-1);c.closePath();c.fillStyle=C.in||C.b;c.fill();
+  try{var pat=capeWeave();if(pat){c.globalAlpha*=.18;c.fillStyle=pat;c.fillRect(Q.H[0][0]-Hc*2,Q.T[N][1]-Hc*2,(nc[0]-Q.H[0][0])+Hc*4,(Q.B[N][1]-Q.T[N][1])+Hc*4);c.globalAlpha/=.18}}catch(x){}
+  c.restore();
+  c.save();fanTrace(c,Q);c.lineWidth=lw;c.strokeStyle='#0B2C4A';c.lineJoin='round';c.stroke();c.restore();
+  c.beginPath();c.moveTo(Q.T[0][0],Q.T[0][1]);for(i=1;i<=N;i++)c.lineTo(Q.T[i][0],Q.T[i][1]);c.lineWidth=Hc*(C.champ?.08:.055);c.strokeStyle=C.tr;c.lineCap='round';c.stroke();
+  if(C.fur){var fw=Hc*.24,FP=[];for(i=0;i<H.length;i++)FP.push(H[i]);for(i=N;i>=Math.floor(N*.45);i--)FP.push(Q.B[i]);
+    FP.forEach(function(p){c.beginPath();c.arc(p[0],p[1]+fw*.2,fw*.78,0,Math.PI*2);c.fillStyle='rgba(11,44,74,.45)';c.fill()});
+    FP.forEach(function(p,k){c.beginPath();c.arc(p[0],p[1],fw*(.6+.14*((k*7)%3)),0,Math.PI*2);c.fillStyle=k%2?'#EEF3F8':'#FFFFFF';c.fill()});
+    FP.forEach(function(p){c.beginPath();c.arc(p[0]-fw*.15,p[1]-fw*.18,fw*.2,0,Math.PI*2);c.fillStyle='rgba(255,255,255,.9)';c.fill()})}}
+/* 어깨를 감싼 앞자락(몸 앞): 목에서 어깨를 덮고 뒤로 살짝 날림 → 망토가 몸을 감싼 게 보임 */
+function drawShoulder(c,id,F,ph,gv){var C=CAPE[id];if(!C||!F)return;var th=Math.max(4,F.nBot-F.nTop),Hc=F.Hc,nx=F.nx,w=Math.sin(ph*1.1)*th*.04,lw=Math.max(1,th*.025),
+  p0=[nx+th*.07,F.nTop-th*.02],p1=[nx-th*.42,F.nTop-th*.04+w],p2=[nx-th*.36,F.nTop+th*.46+w],p3=[nx-th*.02,F.nTop+th*.56];
+  var gr=c.createLinearGradient(p0[0],p0[1],p2[0],p2[1]);gr.addColorStop(0,C.a);gr.addColorStop(1,C.b);
+  c.beginPath();c.moveTo(p0[0],p0[1]);c.quadraticCurveTo((p0[0]+p1[0])/2,p0[1]-th*.12,p1[0],p1[1]);c.quadraticCurveTo(p1[0]-th*.1,(p1[1]+p2[1])/2,p2[0],p2[1]);
+  for(var k=1;k<=3;k++){var v=k/3,sx=p2[0]+(p3[0]-p2[0])*v,sy=p2[1]+(p3[1]-p2[1])*v;c.quadraticCurveTo(sx-(p3[0]-p2[0])/6,sy+th*.08,sx,sy)}c.quadraticCurveTo(nx+th*.06,F.nTop+th*.28,p0[0],p0[1]);c.closePath();
+  c.fillStyle=gr;c.fill();c.save();c.clip();for(var f=1;f<=2;f++){c.beginPath();c.moveTo(p0[0]-th*.05*f,p0[1]);c.lineTo(p2[0]+(p3[0]-p2[0])*f/3,p2[1]+th*.05);c.lineWidth=th*.04;c.strokeStyle='rgba(0,0,0,.2)';c.stroke()}c.restore();
+  c.lineWidth=lw;c.strokeStyle='#0B2C4A';c.stroke();
+  c.beginPath();c.moveTo(p0[0],p0[1]);c.quadraticCurveTo((p0[0]+p1[0])/2,p0[1]-th*.12,p1[0],p1[1]);c.lineWidth=Math.max(1.2,th*.04);c.strokeStyle=C.tr;c.stroke();
+  if(C.fur){c.beginPath();c.moveTo(p2[0],p2[1]);for(var k2=1;k2<=3;k2++){var v2=k2/3;c.lineTo(p2[0]+(p3[0]-p2[0])*v2,p2[1]+(p3[1]-p2[1])*v2+th*.03)}c.lineWidth=th*.09+lw*2;c.strokeStyle='rgba(11,44,74,.5)';c.lineCap='round';c.stroke();c.lineWidth=th*.09;c.strokeStyle='#FFFFFF';c.stroke()}}
 function capeTrace(c,P){var i;c.beginPath();c.moveTo(P.top[0][0],P.top[0][1]);for(i=1;i<P.top.length;i++){var a=P.top[i-1],b=P.top[i];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}
   var e=P.top[P.top.length-1],f=P.bot[P.bot.length-1];c.lineTo(e[0],e[1]);
   /* 끝단: 살짝 물결 · 왕관 망토는 뾰족 3갈래 */c.quadraticCurveTo((e[0]+f[0])/2-(f[1]-e[1])*.12,(e[1]+f[1])/2,f[0],f[1]);
@@ -18545,10 +18590,10 @@ if(CAPE_ON)ACC.push(
   b.addEventListener('click',function(){accSlot='cape';renderAcc()});ACC_SLOTS.push(['cape',T('망토')])})();
 var accOfCP=accOf;accOf=function(fid){var q=AS().eq[fid];if(CAPE_ON&&q&&q.cape&&!(q.head||q.face||q.fx||q.pet))return q;return accOfCP(fid)};
 var drawFishDecoCP=drawFishDeco;drawFishDeco=function(c,pts,x,y,s,ang,L,o){var q=(o&&o.q)||accOf(L.id);
-  if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]){c.save();try{if(o&&o.alpha!=null)c.globalAlpha*=o.alpha;if(capeOK(L)){var phB=t*4+((o&&o.phase)||0),PB=capePathFit(L,s,o||{},phB,gLoc(ang));if(PB){fishFrame(c,x,y,ang,L,o||{},s);if(CAPE[q.cape].champ){c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=.45;var F0=PB.F,gR=F0.Lb*.85;c.drawImage(glow('200,150,255'),(F0.nx+F0.xb)/2-gR,F0.nTop-gR*.6,gR*2,gR*1.6);c.restore()}drawCapeFar(c,q.cape,PB,phB)}}}catch(e){}c.restore()}
+  if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]){c.save();try{if(o&&o.alpha!=null)c.globalAlpha*=o.alpha;if(capeOK(L)){var phB=t*4+((o&&o.phase)||0),FB=capeFit(L,s,o||{});if(FB){var QB=capeFan(FB,phB,gLoc(ang));fishFrame(c,x,y,ang,L,o||{},s);if(CAPE[q.cape].champ){c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=.45;var gR=FB.Lb*.9;c.drawImage(glow('200,150,255'),(FB.nx+FB.xb)/2-gR,FB.nTop-gR*.6,gR*2,gR*1.6);c.restore()}drawCapeFan(c,q.cape,QB,phB)}}}catch(e){}c.restore()}
   return drawFishDecoCP.apply(this,arguments)};
 /* 망토 천(등을 덮음) · 목끈 · 매듭 · 방울은 몸 앞에: accFront(모자 · 얼굴) 바로 앞 → 모자 · 안경이 그 위. 뒤 레이어엔 전설 망토 빛만 */
-var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),P=capePathFit(L,s,o||{},ph,gLoc(ang));if(P){fishFrame(c,x,y,ang,L,o||{},s);drawCape(c,q.cape,P,ph);drawCollar(c,q.cape,P.F,ph,gLoc(ang))}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
+var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){fishFrame(c,x,y,ang,L,o||{},s);drawShoulder(c,q.cape,F,ph,gLoc(ang));drawCollar(c,q.cape,F,ph,gLoc(ang))}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
 /* 상점 아이콘: 망토는 망토만 */
 var accIconCP=accIcon;accIcon=function(A){if(!A||A.slot!=='cape')return accIconCP(A);var S=56,k=2,cv=document.createElement('canvas');cv.width=S*k;cv.height=S*k;cv.className='accico';var c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);
   try{capeIcon(c,A.id,S)}catch(e){}return cv};

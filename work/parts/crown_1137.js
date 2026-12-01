@@ -194,10 +194,19 @@ function drawStrap(c,id,F,ph,gv,GI){var C=CAPE[id];if(!C||!F)return;gv=gv||[0,1]
    목 고리(그림의 오른쪽 위)를 물고기 목에 걸고, 그림을 세로 조각 20개로 나눠 목에서 멀수록 크게 물결 · 중력 처짐 → 펄럭임 */
 var CAPE_IMG={cp_red:'cape_red',cp_weed:'cape_weed',cp_night:'cape_night',cp_pirate:'cape_pirate',cp_dragon:'cape_dragon',ch_cape:'cape_champ'},CAX=.86,CAY=.13;
 setTimeout(function(){try{for(var k in CAPE_IMG)hwAcs(CAPE_IMG[k])}catch(e){}},2500);
-function capeImgGeom(F,im){var th=Math.max(4,F.nBot-F.nTop),Wi=im.naturalWidth,Hi=im.naturalHeight,Lt=(F.nx-F.xb)+F.Lb*.3,sx=Lt/(CAX*Wi),sy=(th*1.15+F.Hc*.3)/((1-CAY)*Hi);sy=Math.max(sx*.55,Math.min(sx*1.15,sy));
-  return {th:th,Wi:Wi,Hi:Hi,sx:sx,sy:sy,ax:F.nx,ay:F.nTop+th*.04}}
+/* 기본 크기: 길이 = 목 → 꼬리 시작 + 몸길이 10%, 아래로는 목두께 85%까지(배 아래까지 다 덮지 않게). 그다음 물고기마다 가리는 비율을 재서(capeK) 줄임 */
+function capeImgGeom(F,im,k){var th=Math.max(4,F.nBot-F.nTop),Wi=im.naturalWidth,Hi=im.naturalHeight,Lt=(F.nx-F.xb)*.9+F.Lb*.1,sx=Lt/(CAX*Wi),sy=th*.85/((1-CAY)*Hi);sy=Math.max(sx*.45,Math.min(sx*1.0,sy));k=k||1;
+  return {th:th,Wi:Wi,Hi:Hi,sx:sx*k,sy:sy*k,ax:F.nx,ay:F.nTop+th*.04}}
+/* 물고기마다 한 번: 물고기 그림과 망토 그림을 작은 캔버스에 따로 그려 겹치는 칸을 셈 → 몸의 45% 넘게 가리면 줄임(최소 0.55배) */
+var CKC={};function capeK(L,id){if(CKC[L.id]!=null)return CKC[L.id];var key=CAPE_IMG[id]||'cape_red',im=hwAcs(key),spr=SPRITES[L.id];if(!im||!spr||!spr.ok)return 1;
+  try{var sz=48,W=sz*6,cv1=document.createElement('canvas'),cv2=document.createElement('canvas');cv1.width=cv2.width=W;cv1.height=cv2.height=W;var a=cv1.getContext('2d'),b=cv2.getContext('2d'),F=capeFit(L,sz,{}),t0=t;if(!F)return CKC[L.id]=1;
+    t=0;drawFish(a,W/2,W/2,sz,0,L,{});var d1=a.getImageData(0,0,W,W).data,fish=0,i;for(i=3;i<d1.length;i+=4)if(d1[i]>100)fish++;
+    function cover(k){b.clearRect(0,0,W,W);b.save();b.translate(W/2,W/2);b.translate(-W/2,-W/2);b.save();fishFrame(b,W/2,W/2,0,L,{},sz);var G=capeImgGeom(F,im,k);b.drawImage(im,G.ax-CAX*G.Wi*G.sx,G.ay-CAY*G.Hi*G.sy,G.Wi*G.sx,G.Hi*G.sy);b.restore();b.restore();
+      var d2=b.getImageData(0,0,W,W).data,n=0;for(var j=3;j<d2.length;j+=4)if(d1[j]>100&&d2[j]>100)n++;return fish?n/fish:0}
+    var k=1,cv=cover(1),tries=0;while(cv>.45&&k>.55&&tries<6){k*=Math.max(.8,Math.sqrt(.45/cv));cv=cover(k);tries++}t=t0;try{cvFree(cv1);cvFree(cv2)}catch(e){}
+    return CKC[L.id]=Math.max(.55,k)}catch(e){return CKC[L.id]=1}}
 function G0w(F){return (F.nx-F.xb)/3}
-function drawCapeImg(c,id,F,ph,gv){var key=CAPE_IMG[id],im=key&&hwAcs(key);if(!im)return null;gv=gv||[0,1];var G=capeImgGeom(F,im),S=Math.max(12,Math.min(40,Math.round(G0w(F)))),i,Hc=F.Hc;
+function drawCapeImg(c,id,F,ph,gv,L){var key=CAPE_IMG[id],im=key&&hwAcs(key);if(!im)return null;gv=gv||[0,1];var G=capeImgGeom(F,im,L?capeK(L,id):1),S=Math.max(12,Math.min(40,Math.round(G0w(F)))),i,Hc=F.Hc;
   for(i=0;i<S;i++){var x0=G.Wi*i/S,x1=G.Wi*(i+1)/S,xm=(x0+x1)/2,u=Math.max(0,(CAX*G.Wi-xm)/(CAX*G.Wi)),
       dy=Math.sin(ph-u*4)*Hc*.28*u*u+Math.sin(ph*1.3-u*2.6+1)*Hc*.08*u+gv[1]*Hc*.35*u*u,dx=gv[0]*Hc*.5*u*u,
       sq=1+Math.sin(ph*1.1-u*3.4)*.03*u;
@@ -328,7 +337,7 @@ var drawFishDecoCP=drawFishDeco;drawFishDeco=function(c,pts,x,y,s,ang,L,o){var q
   if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]){c.save();try{if(o&&o.alpha!=null)c.globalAlpha*=o.alpha;if(capeOK(L)&&CAPE[q.cape].champ){var FB=capeFit(L,s,o||{});if(FB){fishFrame(c,x,y,ang,L,o||{},s);c.globalCompositeOperation='lighter';c.globalAlpha*=.45;var gR=FB.Lb*.9;c.drawImage(glow('200,150,255'),(FB.nx+FB.xb)/2-gR,FB.nTop-gR*.6,gR*2,gR*1.6)}}}catch(e){}c.restore()}
   return drawFishDecoCP.apply(this,arguments)};
 /* 망토 천(등을 덮음) · 목끈 · 매듭 · 방울은 몸 앞에: accFront(모자 · 얼굴) 바로 앞 → 모자 · 안경이 그 위. 뒤 레이어엔 전설 망토 빛만 */
-var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){fishFrame(c,x,y,ang,L,o||{},s);var GI=drawCapeImg(c,q.cape,F,ph,gLoc(ang));if(GI)drawStrap(c,q.cape,F,ph,gLoc(ang),GI) /* 그림이 읽히기 전엔 안 그림(코드 망토가 잠깐 보였다 바뀌지 않게) */}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
+var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){fishFrame(c,x,y,ang,L,o||{},s);var GI=drawCapeImg(c,q.cape,F,ph,gLoc(ang),L);if(GI)drawStrap(c,q.cape,F,ph,gLoc(ang),GI) /* 그림이 읽히기 전엔 안 그림(코드 망토가 잠깐 보였다 바뀌지 않게) */}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
 /* 상점 아이콘: 망토는 망토만 */
 var accIconCP=accIcon;accIcon=function(A){if(!A||A.slot!=='cape')return accIconCP(A);var S=56,k=2,cv=document.createElement('canvas');cv.width=S*k;cv.height=S*k;cv.className='accico';var c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);
   try{var im0=CAPE_IMG[A.id]&&hwAcs(CAPE_IMG[A.id]);if(im0){var w0=S*.96,h0=w0*im0.naturalHeight/im0.naturalWidth;c.drawImage(im0,(S-w0)/2,(S-h0)/2,w0,h0)}else capeIcon(c,A.id,S)}catch(e){}return cv};

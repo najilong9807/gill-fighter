@@ -1,0 +1,177 @@
+/* ===== 1.1.37 👑 왕관 활용 + 🧥 망토 (work/parts/crown_1137.js — parts_inject.py 로 index.html · patch_add 에 들어감) =====
+   늑구 '왕관 활용법' → 추천 3개 + '물고기 꾸미기 템에 망토도'
+   ① 랭킹 보드: 이름 앞 왕관 등급(Ⅰ~Ⅷ, 싱글 최고 점수 — 1.1.32 왕관 등급길과 같은 기준) · 이름 뒤 '👑N'(역대 주간 1위 횟수) · Ⅳ 이상은 이름 테두리 색
+      서버 rpc gf_top_cc2(ct · w1 를 더 줌, 없으면 예전 gf_top_cc 로) · 내 횟수는 rpc gf_my_crown (sql/gf_crown.sql)
+   ② 주간 1위 전용 꾸미기(상점에서 못 삼): 1회 챔피언 리본(효과) · 3회 금 트로피(펫) · 5회 챔피언 왕관(모자) · 10회 전설 챔피언 망토(망토)
+      주간 1위 = 끝난 주마다 싱글 · 대전 · 퍼즐 클래식 주간 1등. save.wk1(줄지 않음)
+   ③ 꾸미기 새 칸 '망토' + 망토 5종(진주 3 · 보석 2). 몸 뒤에 그려져 헤엄치면 펄럭임
+   능력치 없음(대전 공정성 그대로) ===== */
+(function(){try{
+var CCOL=['#FF8A80','#F5C9A0','#CFD8DC','#FFD54F','#FF5470','#4FA3FF','#B9F2FF','#8C6CFF'],RM=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ'];
+var CH=[{id:'ch_ribbon',n:1},{id:'ch_trophy',n:3},{id:'ch_crown',n:5},{id:'ch_cape',n:10}],CHN={};CH.forEach(function(o){CHN[o.id]=o.n});
+function fmN(k,n){return T(k).replace('{n}',nf(n))}
+function myTier(){try{return window.GF_CROWN?GF_CROWN()|0:0}catch(e){return 0}}
+function wk1(){return Math.max(0,save.wk1|0)}
+
+/* ---------- 망토: 색 · 무늬 ---------- */
+var CAPE={
+  cp_red:{a:'#FF6A5E',b:'#B3122B',l:'#FFD23F',tr:'#FFD23F'},
+  cp_weed:{a:'#6BD878',b:'#1E6B3A',l:'#C8F58A',tr:'#B8F07A',leaf:1},
+  cp_night:{a:'#4A5FC8',b:'#121842',l:'#9FC0FF',tr:'#E6ECFF',star:1},
+  cp_pirate:{a:'#3A3E50',b:'#0E0F16',l:'#D8343E',tr:'#E0B040',skull:1},
+  cp_dragon:{a:'#FFE59A',b:'#D47F12',l:'#E5386B',tr:'#FFF6D0',scale:1},
+  ch_cape:{a:'#C08CFF',b:'#3A137A',l:'#FFD54F',tr:'#FFD54F',champ:1}
+};
+/* g: accGeom(물고기 기준 길이 len · 높이 ht · 머리 윗면 hx,hy), 물고기 몸 좌표계(앞 +x, 위 -y) */
+function capePath(g,ph){var L=g.len,H=g.ht,ax=g.hx-L*.1,ay=g.hy+H*.06,Lc=L*.95,top=[],bot=[],i,N=12;
+  /* 윗단은 등 위로 떠오르며 펄럭, 아랫단은 몸 뒤(가려짐) → 등에 두른 망토가 꼬리 뒤로 날리는 모양 */
+  for(i=0;i<=N;i++){var u=i/N,w=Math.sin(ph-u*3.2)*H*.16*u,w2=Math.sin(ph*1.3-u*2.6+1)*H*.06*u;
+    top.push([ax-Lc*u,ay-H*(.1+.62*u-.3*u*u)+w*.8+w2]);
+    bot.push([ax-L*.02-Lc*u*.98,ay+H*(.16+.1*u)+w+w2*.5])}
+  return {top:top,bot:bot,ax:ax,ay:ay}}
+function capeTrace(c,P){var i;c.beginPath();c.moveTo(P.top[0][0],P.top[0][1]);for(i=1;i<P.top.length;i++){var a=P.top[i-1],b=P.top[i];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}
+  var e=P.top[P.top.length-1],f=P.bot[P.bot.length-1];c.lineTo(e[0],e[1]);
+  /* 끝단: 살짝 물결 · 왕관 망토는 뾰족 3갈래 */c.quadraticCurveTo((e[0]+f[0])/2-(f[1]-e[1])*.12,(e[1]+f[1])/2,f[0],f[1]);
+  for(i=P.bot.length-2;i>=0;i--){var p=P.bot[i+1],q=P.bot[i];c.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}c.lineTo(P.bot[0][0],P.bot[0][1]);c.closePath()}
+function drawCape(c,id,g,ph){var C=CAPE[id];if(!C||!g)return;var P=capePath(g,ph),L=g.len,H=g.ht,lw=Math.max(1.2,H*.035),i;
+  var e=P.top[P.top.length-1],gr=c.createLinearGradient(P.ax,P.ay,e[0],e[1]+H*.3);gr.addColorStop(0,C.a);gr.addColorStop(1,C.b);
+  if(C.champ){c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=.45;var gx=P.ax-L*.4,gy=P.ay+H*.25,gR=L*.75;c.drawImage(glow('200,150,255'),gx-gR,gy-gR,gR*2,gR*2);c.restore()}
+  /* 안감(아래 끝 띠) */c.save();capeTrace(c,P);c.fillStyle=C.l;c.fill();c.restore();
+  c.save();var P2={top:P.top,bot:P.bot.map(function(p,k){return [p[0]+L*.015*k/12,p[1]-H*.07]}),ax:P.ax,ay:P.ay};capeTrace(c,P2);c.fillStyle=gr;c.fill();c.clip();
+  /* 접힌 주름 */for(i=1;i<4;i++){var k=Math.round(i*3);var a=P.top[k],b=P.bot[k];c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineWidth=H*.06;c.strokeStyle='rgba(0,0,0,.12)';c.stroke();c.beginPath();c.moveTo(a[0]+H*.04,a[1]);c.lineTo(b[0]+H*.04,b[1]);c.lineWidth=H*.025;c.strokeStyle='rgba(255,255,255,.18)';c.stroke()}
+  if(C.star){for(i=0;i<7;i++){var s1=P.top[2+i],s2=P.bot[2+i],sx=s1[0]+(s2[0]-s1[0])*((i*37%10)/12+.15),sy=s1[1]+(s2[1]-s1[1])*((i*53%10)/12+.15),tw=.6+.4*Math.sin(ph*2+i*1.7);c.fillStyle=i%3?'#FFF6C0':'#FFFFFF';star4(c,sx,sy,H*(.035+.03*tw));c.fill()}}
+  if(C.leaf){for(i=2;i<12;i+=3){var l1=P.top[i],l2=P.bot[i];c.beginPath();c.moveTo(l1[0],l1[1]+H*.05);c.quadraticCurveTo(l1[0]-H*.15,(l1[1]+l2[1])/2,l2[0],l2[1]-H*.08);c.lineWidth=H*.03;c.strokeStyle='rgba(220,255,170,.55)';c.stroke()}}
+  if(C.scale){for(i=2;i<12;i+=2){for(var j=0;j<3;j++){var m1=P.top[i],m2=P.bot[i],mx=m1[0]+(m2[0]-m1[0])*(.25+j*.25),my=m1[1]+(m2[1]-m1[1])*(.25+j*.25);c.beginPath();c.arc(mx,my,H*.06,0,Math.PI);c.lineWidth=H*.02;c.strokeStyle='rgba(150,70,0,.35)';c.stroke()}}}
+  if(C.skull){var k2=7,a2=P.top[k2],b2=P.bot[k2],kx=(a2[0]+b2[0])/2,ky=(a2[1]+b2[1])/2-H*.04,kr=H*.11;c.beginPath();c.arc(kx,ky,kr,0,Math.PI*2);c.fillStyle='#F4F1E6';c.fill();c.fillRect(kx-kr*.55,ky+kr*.6,kr*1.1,kr*.55);c.fillStyle='#14161F';c.beginPath();c.arc(kx-kr*.38,ky,kr*.26,0,Math.PI*2);c.arc(kx+kr*.38,ky,kr*.26,0,Math.PI*2);c.fill()}
+  if(C.champ){var k3=6,a3=P.top[k3],b3=P.bot[k3],cx=(a3[0]+b3[0])/2,cy=(a3[1]+b3[1])/2,cr=H*.13;c.beginPath();c.moveTo(cx-cr,cy+cr*.5);c.lineTo(cx-cr*1.1,cy-cr*.6);c.lineTo(cx-cr*.45,cy-cr*.1);c.lineTo(cx,cy-cr*.9);c.lineTo(cx+cr*.45,cy-cr*.1);c.lineTo(cx+cr*1.1,cy-cr*.6);c.lineTo(cx+cr,cy+cr*.5);c.closePath();c.fillStyle='#FFD54F';c.fill();c.lineWidth=H*.02;c.strokeStyle='#8A5E00';c.stroke();
+    for(i=0;i<6;i++){var sp=P.top[1+i*2],sq=P.bot[1+i*2],ff=.3+.5*((i*29%7)/7),tw2=Math.max(0,Math.sin(ph*1.6+i*2.3));if(tw2>.3){c.fillStyle='#FFFBE0';star4(c,sp[0]+(sq[0]-sp[0])*ff,sp[1]+(sq[1]-sp[1])*ff,H*.07*tw2);c.fill()}}}
+  c.restore();
+  /* 테두리 · 장식선(윗단) */c.save();capeTrace(c,P);c.lineWidth=lw;c.strokeStyle='#0B2C4A';c.lineJoin='round';c.stroke();c.restore();
+  c.beginPath();c.moveTo(P.top[0][0],P.top[0][1]);for(i=1;i<P.top.length;i++)c.lineTo(P.top[i][0],P.top[i][1]);c.lineWidth=H*(C.champ?.07:.045);c.strokeStyle=C.tr;c.lineCap='round';c.stroke();
+  /* 목 걸쇠 */c.beginPath();c.arc(P.ax,P.ay,H*.07,0,Math.PI*2);c.fillStyle=C.champ?'#FFD54F':C.tr;c.fill();c.lineWidth=lw*.8;c.strokeStyle='#0B2C4A';c.stroke()}
+/* 상점 아이콘: 앞에서 본 망토(목 걸쇠 · 어깨 · 물결 밑단) */
+function capeIcon(c,id,S){var C=CAPE[id];if(!C)return;var cx=S/2,y0=S*.17,y1=S*.86,i,lw=Math.max(1.2,S*.03),ph=1.1;
+  function trace(dx){c.beginPath();c.moveTo(cx-S*.11,y0);c.quadraticCurveTo(cx-S*.25,y0+S*.02,cx-S*.27,y0+S*.14);c.lineTo(cx-S*(.4+dx),y1-S*.03);
+    for(i=0;i<5;i++){var x0=cx-S*(.4+dx)+i*S*(.8+dx*2)/5,x1=x0+S*(.8+dx*2)/5;c.quadraticCurveTo((x0+x1)/2,y1+S*(i%2?.07:-.02),x1,y1-S*.03)}
+    c.lineTo(cx+S*.27,y0+S*.14);c.quadraticCurveTo(cx+S*.25,y0+S*.02,cx+S*.11,y0);c.quadraticCurveTo(cx,y0+S*.07,cx-S*.11,y0);c.closePath()}
+  if(C.champ){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.55;c.drawImage(glow('200,150,255'),0,0,S,S);c.restore()}
+  trace(.03);c.fillStyle=C.l;c.fill();c.lineWidth=lw;c.strokeStyle='#0B2C4A';c.stroke();
+  c.save();trace(0);var gr=c.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,C.a);gr.addColorStop(1,C.b);c.fillStyle=gr;c.fill();c.clip();
+  for(i=-2;i<=2;i++){c.beginPath();c.moveTo(cx+i*S*.055,y0+S*.1);c.lineTo(cx+i*S*.14,y1);c.lineWidth=S*.03;c.strokeStyle='rgba(0,0,0,.13)';c.stroke();c.beginPath();c.moveTo(cx+i*S*.055+S*.015,y0+S*.1);c.lineTo(cx+i*S*.14+S*.015,y1);c.lineWidth=S*.012;c.strokeStyle='rgba(255,255,255,.22)';c.stroke()}
+  if(C.star){[[.36,.45],[.6,.38],[.5,.62],[.32,.72],[.7,.7],[.45,.3]].forEach(function(q,k){c.fillStyle=k%2?'#FFF6C0':'#FFFFFF';star4(c,S*q[0],S*q[1],S*(.03+.015*(k%3)));c.fill()})}
+  if(C.leaf){[[.36,.5],[.64,.5],[.5,.72]].forEach(function(q){c.beginPath();c.ellipse(S*q[0],S*q[1],S*.05,S*.1,q[0]<.5?-.4:q[0]>.5?.4:0,0,Math.PI*2);c.fillStyle='rgba(200,245,140,.55)';c.fill()})}
+  if(C.scale){for(var r=0;r<4;r++)for(var k=-2;k<=2;k++){c.beginPath();c.arc(cx+k*S*.12+(r%2)*S*.06,S*(.4+r*.12),S*.06,0,Math.PI);c.lineWidth=S*.015;c.strokeStyle='rgba(150,70,0,.35)';c.stroke()}}
+  if(C.skull){var kr=S*.09,ky=S*.52;c.beginPath();c.arc(cx,ky,kr,0,Math.PI*2);c.fillStyle='#F4F1E6';c.fill();c.fillRect(cx-kr*.55,ky+kr*.6,kr*1.1,kr*.5);c.fillStyle='#14161F';c.beginPath();c.arc(cx-kr*.38,ky,kr*.26,0,Math.PI*2);c.arc(cx+kr*.38,ky,kr*.26,0,Math.PI*2);c.fill()}
+  if(C.champ){var cr=S*.1,cy=S*.52;c.beginPath();c.moveTo(cx-cr,cy+cr*.5);c.lineTo(cx-cr*1.1,cy-cr*.6);c.lineTo(cx-cr*.45,cy-cr*.1);c.lineTo(cx,cy-cr*.9);c.lineTo(cx+cr*.45,cy-cr*.1);c.lineTo(cx+cr*1.1,cy-cr*.6);c.lineTo(cx+cr,cy+cr*.5);c.closePath();c.fillStyle='#FFD54F';c.fill();c.lineWidth=S*.012;c.strokeStyle='#8A5E00';c.stroke();
+    [[.3,.35],[.7,.33],[.33,.75],[.68,.78]].forEach(function(q){c.fillStyle='#FFFBE0';star4(c,S*q[0],S*q[1],S*.035);c.fill()})}
+  c.restore();trace(0);c.lineWidth=lw;c.strokeStyle='#0B2C4A';c.stroke();
+  /* 깃 · 걸쇠 */c.beginPath();c.moveTo(cx-S*.12,y0-S*.01);c.quadraticCurveTo(cx,y0+S*.09,cx+S*.12,y0-S*.01);c.lineWidth=S*.06;c.strokeStyle='#0B2C4A';c.lineCap='round';c.stroke();c.lineWidth=S*.04;c.strokeStyle=C.tr;c.stroke();
+  c.beginPath();c.arc(cx,y0+S*.055,S*.05,0,Math.PI*2);c.fillStyle=C.champ?'#FFD54F':C.tr;c.fill();c.lineWidth=lw*.8;c.strokeStyle='#0B2C4A';c.stroke()}
+
+/* ---------- 챔피언 왕관(모자) ---------- */
+ACC_HEAD.ch_crown=function(c,U){var lw=Math.max(1.4,U*.06),i;
+  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.5;c.drawImage(glow('255,215,90'),-U*.95,-U*1.05,U*1.9,U*1.3);c.restore();
+  /* 붉은 벨벳 */c.beginPath();c.moveTo(-U*.38,-U*.1);c.bezierCurveTo(-U*.4,-U*.7,U*.4,-U*.7,U*.38,-U*.1);c.closePath();c.fillStyle=lg(c,-U*.7,0,'#FF5470','#9A0F2E');c.fill();ol(c,lw);
+  /* 금 왕관 5갈래 */var pts=[[-U*.5,0],[-U*.56,-U*.62],[-U*.32,-U*.34],[-U*.17,-U*.78],[0,-U*.42],[U*.17,-U*.78],[U*.32,-U*.34],[U*.56,-U*.62],[U*.5,0]];
+  c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fillStyle=lg(c,-U*.8,0,'#FFF3A0','#E09A10');c.fill();ol(c,lw);
+  c.beginPath();c.rect(-U*.5,-U*.2,U*1,U*.22);c.fillStyle=lg(c,-U*.2,U*.02,'#FFE070','#C8860C');c.fill();ol(c,lw*.8);
+  [[-U*.3,'#3F8CF5'],[0,'#E5386B'],[U*.3,'#3F8CF5']].forEach(function(q,k){c.beginPath();if(k===1){c.moveTo(0,-U*.2);c.lineTo(U*.09,-U*.09);c.lineTo(0,U*.02);c.lineTo(-U*.09,-U*.09);c.closePath()}else c.arc(q[0],-U*.09,U*.06,0,Math.PI*2);c.fillStyle=q[1];c.fill();ol(c,lw*.6)});
+  [[-U*.56,-U*.62],[-U*.17,-U*.78],[U*.17,-U*.78],[U*.56,-U*.62]].forEach(function(p){c.beginPath();c.arc(p[0],p[1],U*.07,0,Math.PI*2);c.fillStyle=lg(c,p[1]-U*.07,p[1]+U*.07,'#FFFFFF','#DCE6F0');c.fill();ol(c,lw*.6)});
+  /* 꼭대기 작은 '1' 별 */c.fillStyle='#FFF6C0';star4(c,0,-U*.98,U*.14);c.fill();c.lineWidth=lw*.5;c.strokeStyle='#8A5E00';c.stroke();
+  c.beginPath();c.moveTo(-U*.36,-U*.5);c.lineTo(-U*.3,-U*.22);c.lineWidth=U*.04;c.strokeStyle='rgba(255,255,255,.55)';c.lineCap='round';c.stroke();
+  var tw=Math.max(0,Math.sin(t*3.2));if(tw>.2){c.fillStyle='#FFFFFF';star4(c,U*.42,-U*.72,U*.12*tw);c.fill()}};
+
+/* ---------- 금 트로피(펫): 그림을 한 번 그려 펫 그림 자리(HWACS)에 넣음 ---------- */
+function trophyCanvas(){var W=200,Hh=240,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;var c=cv.getContext('2d'),gold=function(y0,y1){var g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#FFF6B8');g.addColorStop(.45,'#FFC93A');g.addColorStop(1,'#B9730A');return g};
+  c.lineJoin='round';c.lineCap='round';
+  /* 손잡이 */[-1,1].forEach(function(sg){c.beginPath();c.ellipse(100+sg*66,78,26,32,0,0,Math.PI*2);c.lineWidth=17;c.strokeStyle='#7A4A05';c.stroke();c.lineWidth=11;c.strokeStyle=gold(46,110);c.stroke()});
+  /* 컵 */c.beginPath();c.moveTo(42,30);c.lineTo(158,30);c.bezierCurveTo(158,110,132,140,100,144);c.bezierCurveTo(68,140,42,110,42,30);c.closePath();c.fillStyle=gold(30,145);c.fill();c.lineWidth=6;c.strokeStyle='#7A4A05';c.stroke();
+  c.beginPath();c.ellipse(100,30,58,11,0,0,Math.PI*2);c.fillStyle='#FFE27A';c.fill();c.lineWidth=5;c.stroke();c.beginPath();c.ellipse(100,31,48,7,0,0,Math.PI*2);c.fillStyle='#C98A12';c.fill();
+  /* 반짝 */c.beginPath();c.moveTo(58,44);c.quadraticCurveTo(56,96,80,124);c.lineWidth=8;c.strokeStyle='rgba(255,255,255,.55)';c.stroke();
+  /* 얼굴 */c.fillStyle='#3A2200';[[82,82],[118,82]].forEach(function(e){c.beginPath();c.ellipse(e[0],e[1],7,9,0,0,Math.PI*2);c.fill();c.fillStyle='#FFFFFF';c.beginPath();c.arc(e[0]+2.5,e[1]-3.5,2.6,0,Math.PI*2);c.fill();c.fillStyle='#3A2200'});
+  c.beginPath();c.arc(100,96,12,.15*Math.PI,.85*Math.PI);c.lineWidth=4.5;c.strokeStyle='#3A2200';c.stroke();c.fillStyle='rgba(255,120,120,.45)';c.beginPath();c.ellipse(70,100,8,5,0,0,Math.PI*2);c.ellipse(130,100,8,5,0,0,Math.PI*2);c.fill();
+  /* 기둥 · 받침 */c.beginPath();c.moveTo(88,142);c.lineTo(112,142);c.lineTo(116,176);c.lineTo(84,176);c.closePath();c.fillStyle=gold(142,176);c.fill();c.lineWidth=5;c.strokeStyle='#7A4A05';c.stroke();
+  c.beginPath();c.roundRect?c.roundRect(52,176,96,46,10):c.rect(52,176,96,46);c.fillStyle=(function(){var g=c.createLinearGradient(0,176,0,222);g.addColorStop(0,'#3A5FA8');g.addColorStop(1,'#16285A');return g})();c.fill();c.lineWidth=5;c.strokeStyle='#0B1A3A';c.stroke();
+  c.beginPath();c.rect(76,188,48,22);c.fillStyle=gold(188,210);c.fill();c.lineWidth=3;c.strokeStyle='#7A4A05';c.stroke();
+  c.font='bold 20px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#7A4A05';c.fillText('1',100,200);
+  c.fillStyle='#FFFFFF';(function(x,y,r){c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x,y,x+r,y);c.quadraticCurveTo(x,y,x,y+r);c.quadraticCurveTo(x,y,x-r,y);c.quadraticCurveTo(x,y,x,y-r);c.fill()})(146,26,12);
+  cv.complete=true;cv.naturalWidth=W;cv.naturalHeight=Hh;return cv}
+try{PRPET.ch_trophy='pet_trophy';PRPET_K.pet_trophy=['pulse',1.15];HWACS.pet_trophy=trophyCanvas()}catch(e){}
+
+/* ---------- 챔피언 리본(효과): 금빛 리본 두 줄이 꼬리 뒤로 꼬이며 따라옴 ---------- */
+var accBackCH=accBack;accBack=function(c,id,x,y,s,ang,pts){if(id!=='ch_ribbon')return accBackCH.apply(this,arguments);
+  var p=accTrailPts(pts,x,y,s,ang),n=Math.min(p.length,13),k,b;c.save();c.lineCap='round';c.lineJoin='round';
+  for(b=0;b<2;b++){var Q=[];for(k=0;k<n;k++){var pa=p[Math.max(0,k-1)],pb=p[Math.min(n-1,k+1)],dx=pb.x-pa.x,dy=pb.y-pa.y,ln=Math.hypot(dx,dy)||1,tw=Math.sin(t*5-k*.7+b*Math.PI)*Math.min(1,k/2);Q.push([p[k].x-dy/ln*tw*s*.22,p[k].y+dx/ln*tw*s*.22])}
+    var e0=Q[0],e1=Q[n-1],gr=c.createLinearGradient(e0[0],e0[1],e1[0],e1[1]),col=b?'255,226,122':'255,84,112';gr.addColorStop(0,'rgba('+col+',.95)');gr.addColorStop(1,'rgba('+col+',0)');
+    var gw=c.createLinearGradient(e0[0],e0[1],e1[0],e1[1]);gw.addColorStop(0,'rgba(255,255,255,.75)');gw.addColorStop(1,'rgba(255,255,255,0)');
+    c.beginPath();c.moveTo(Q[0][0],Q[0][1]);for(k=1;k<n-1;k++)c.quadraticCurveTo(Q[k][0],Q[k][1],(Q[k][0]+Q[k+1][0])/2,(Q[k][1]+Q[k+1][1])/2);c.lineTo(e1[0],e1[1]);
+    c.lineWidth=s*.13;c.strokeStyle=gr;c.stroke();c.lineWidth=s*.035;c.strokeStyle=gw;c.stroke()}
+  for(k=3;k<n;k+=3){var q=p[k],tw3=Math.max(0,Math.sin(t*4+k));if(tw3>.25){c.globalAlpha=(1-k/n)*tw3;c.fillStyle='#FFF6C0';star4(c,q.x,q.y-s*.2,s*.16*tw3);c.fill()}}
+  c.restore()};
+
+/* ---------- 아이템 ---------- */
+ACC.push(
+ {id:'cp_red',slot:'cape',name:T('빨간 영웅 망토'),c:{cur:'pearls',price:2000}},
+ {id:'cp_weed',slot:'cape',name:T('해초 망토'),c:{cur:'pearls',price:2500}},
+ {id:'cp_night',slot:'cape',name:T('밤하늘 망토'),c:{cur:'pearls',price:3500}},
+ {id:'cp_pirate',slot:'cape',name:T('해적 망토'),c:{cur:'gems',price:400},gemOnly:1,prem:1},
+ {id:'cp_dragon',slot:'cape',name:T('용왕 비단 망토'),c:{cur:'gems',price:700},gemOnly:1,prem:1},
+ {id:'ch_ribbon',slot:'fx',name:T('챔피언 리본'),c:{cur:'gems',price:1e9},ex:1,ch:1},
+ {id:'ch_trophy',slot:'pet',name:T('금 트로피'),c:{cur:'gems',price:1e9},ex:1,ch:3},
+ {id:'ch_crown',slot:'head',name:T('챔피언 왕관'),c:{cur:'gems',price:1e9},ex:1,ch:5},
+ {id:'ch_cape',slot:'cape',name:T('전설 챔피언 망토'),c:{cur:'gems',price:1e9},ex:1,ch:10});
+
+/* 망토 칸 단추(모자 · 얼굴 · 효과 · 펫 다음) — 칸 목록에 넣기 전에 단추부터 */
+(function(){var pet=$('accS-pet');if(!pet||$('accS-cape'))return;var b=document.createElement('button');b.type='button';b.id='accS-cape';b.setAttribute('aria-pressed','false');b.textContent=T('망토');pet.parentNode.appendChild(b);
+  b.addEventListener('click',function(){accSlot='cape';renderAcc()});ACC_SLOTS.push(['cape',T('망토')])})();
+var accOfCP=accOf;accOf=function(fid){var q=AS().eq[fid];if(q&&q.cape&&!(q.head||q.face||q.fx||q.pet))return q;return accOfCP(fid)};
+var drawFishDecoCP=drawFishDeco;drawFishDeco=function(c,pts,x,y,s,ang,L,o){var q=(o&&o.q)||accOf(L.id);
+  if(q&&q.cape&&CAPE[q.cape]){c.save();try{if(o&&o.alpha!=null)c.globalAlpha*=o.alpha;var g=accGeom(L,s,o||{});fishFrame(c,x,y,ang,L,o||{},s);drawCape(c,q.cape,g,t*4+((o&&o.phase)||0))}catch(e){}c.restore()}
+  return drawFishDecoCP.apply(this,arguments)};
+/* 상점 아이콘: 망토는 망토만 */
+var accIconCP=accIcon;accIcon=function(A){if(!A||A.slot!=='cape')return accIconCP(A);var S=56,k=2,cv=document.createElement('canvas');cv.width=S*k;cv.height=S*k;cv.className='accico';var c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);
+  try{capeIcon(c,A.id,S)}catch(e){}return cv};
+/* 보스 물고기가 아무 모자나 쓸 때 챔피언 왕관은 빼기 */
+try{var campBossCH=campBoss;campBoss=function(){var r=campBossCH.apply(this,arguments);try{var e=CAMP.boss;if(e&&e.q&&CHN[e.q.head])e.q.head='crown'}catch(x){}return r}}catch(e){}
+/* 상점 카드: 주간 1위 전용은 잠금 표시(미리보기는 됨) */
+var renderAccCH=renderAcc;renderAcc=function(){var r=renderAccCH.apply(this,arguments);try{CH.forEach(function(o){var g=$('acc-'+o.id);if(!g)return;var own=ownsAcc(o.id),em=g.querySelector('em'),bt=g.querySelector('button.buy');g.classList.add('chonly');
+    if(!own){if(em){em.textContent=fmN('주간 1위 {n}회면 받아요',o.n);em.className='chtag'}if(bt){bt.textContent='🔒 👑'+o.n;bt.disabled=true}}
+    else if(em&&em.textContent===T('가지고 있어요')){em.textContent=T('주간 1위 전용');em.className='chtag'}})}catch(e){}return r};
+
+/* ---------- 내 주간 1위 횟수 → 전용 꾸미기 받기 ---------- */
+function chGrant(){var got=[];CH.forEach(function(o){if(wk1()>=o.n&&AS().own.indexOf(o.id)<0){AS().own.push(o.id);got.push(o)}});
+  if(got.length){persist();try{buzz(40)}catch(e){}banner('👑 '+T('주간 1위 보상'),got.map(function(o){var A=accById(o.id);return A?A.name:o.id}).join(' · '));try{if(page==='sea')renderSea()}catch(e){}}}
+var crAt=0;function crSync(force){if(!save.pid)return;if(!force&&Date.now()-crAt<600000)return;crAt=Date.now();
+  lbReq('rpc/gf_my_crown',{p_pid:save.pid}).then(function(r){var x=r&&r[0];if(!x)return;var n=Math.max(0,x.w1|0);if(n>wk1()){save.wk1=n;persist()}chGrant()}).catch(function(){})}
+window.__crown={sync:crSync,grant:chGrant};if(BUILD!=='release'||window.__GF_TEST)window.__crown.run=function(src){return eval(src)};
+setTimeout(function(){crSync(1)},7000);
+
+/* ---------- 랭킹: 등급 · 👑횟수 ---------- */
+var CRR={};var lbReqCR=lbReq;lbReq=function(path,body){var p=String(path||''),m0=/^gf_scores\?select=nick,fish,score&mode=eq\.([a-z0-9_]+)&order=score\.desc,updated_at\.asc&limit=30$/.exec(p),a=null;
+  if(m0)a={p_mode:m0[1]};else if(p==='rpc/gf_top_week'&&body)a={p_mode:body.p_mode,p_week:true,p_prev:!!body.p_prev};else if(p==='rpc/gf_top_cc'&&body)a={p_mode:body.p_mode,p_week:!!body.p_week,p_prev:!!body.p_prev};
+  if(!a)return lbReqCR.apply(this,arguments);var key=a.p_mode+(a.p_week?(a.p_prev?'_p':'_w'):'_a'),self=this,args=arguments;
+  return lbReqCR('rpc/gf_top_cc2',a).then(function(rows){if(!Array.isArray(rows))throw 0;CRR[key]=rows;setTimeout(crDeco,0);return rows}).catch(function(){return lbReqCR.apply(self,args)})};
+function crBadge(nm,ct,w){if(!nm||nm.dataset.cr)return;nm.dataset.cr=1;var row=nm.querySelector('.lbnmrow')||nm;
+  if(ct>0){var b=document.createElement('i');b.className='crt';b.textContent=RM[ct-1];b.style.background=CCOL[ct-1];row.insertBefore(b,row.firstChild)}
+  if(w>0){var wv=document.createElement('i');wv.className='crw';wv.textContent='👑'+w;wv.title=fmN('주간 1위 {n}회',w);var sm=nm.querySelector('small');if(sm){wv.classList.add('crs');sm.insertBefore(wv,sm.firstChild)}else row.appendChild(wv)}
+  if(ct>=4){nm.classList.add('crb');nm.style.setProperty('--crc',CCOL[ct-1])}}
+function nickOf(nm){var row=nm.querySelector('.lbnmrow')||nm,i,x='';for(i=0;i<row.childNodes.length;i++){var n=row.childNodes[i];if(n.nodeType===3)x+=n.nodeValue}return x.trim()}
+function crDeco(){try{var box=$('lbList');if(!box)return;var m=lbMode,wk=lbPer==='week'&&!/^(camp|surv|puzs)$/.test(m),rows=CRR[m+(wk?'_w':'_a')]||[];
+  Array.prototype.forEach.call(box.querySelectorAll('li'),function(li){var nm=li.querySelector('.bnm');if(!nm||nm.dataset.cr)return;
+    if(li.classList.contains('me')&&(li.classList.contains('mine')||!rows.length)){crBadge(nm,myTier(),wk1());return}
+    var r=rows[(+li.dataset.r||0)-1];if(!r)return;var tx=nickOf(nm);if(tx&&netClean(r.nick)!==tx)return;crBadge(nm,r.ct|0,r.w1|0)});
+  var pv=$('lbPrev'),pr=CRR[m+'_p'];if(pv&&pr)Array.prototype.forEach.call(pv.querySelectorAll('.pd'),function(d){var k=/\bp(\d)\b/.exec(d.className),r=k&&pr[+k[1]-1],nm=d.querySelector('.pd-nm');if(r&&nm&&!nm.dataset.cr){nm.dataset.cr=1;if((r.w1|0)>0){var w=document.createElement('i');w.className='crw';w.textContent='👑'+(r.w1|0);nm.appendChild(w)}}});
+  var lg0=$('crLeg');if(!lg0){lg0=document.createElement('p');lg0.id='crLeg';lg0.className='crleg';box.parentNode.insertBefore(lg0,box.nextSibling)}lg0.textContent=T('👑 숫자 = 역대 주간 1위 횟수 · Ⅰ~Ⅷ = 왕관 등급(싱글 최고 점수)')}catch(e){}}
+try{var mo=new MutationObserver(function(){setTimeout(crDeco,0)});['lbList','lbPrev'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true})})}catch(e){}
+var lbShowCR=lbShow;lbShow=function(){var r=lbShowCR.apply(this,arguments);crSync();setTimeout(crDeco,0);return r};
+
+var st=document.createElement('style');st.textContent='.crt{display:inline-block;min-width:17px;height:16px;padding:0 3px;margin-right:4px;border-radius:8px;font:800 10px/16px sans-serif;color:#2b1b00;text-align:center;vertical-align:1px;font-style:normal;box-shadow:inset 0 -1px 0 rgba(0,0,0,.2)}'+
+ '.lbnmrow .crt{margin-right:3px}.crw{display:inline-block;margin-left:5px;font:800 12px/1 sans-serif;color:#8A5E00;background:#FFF1C2;border-radius:8px;padding:2px 5px;font-style:normal;white-space:nowrap;vertical-align:1px}'+
+ '.bnm.crb{box-shadow:inset 0 0 0 2px var(--crc);border-radius:10px;padding:2px 7px}.crw.crs{margin:0 5px 0 0;font-size:11px;padding:1px 5px}.pd-nm .crw{display:block;margin:2px auto 0;width:max-content}'+
+ '.crleg{margin:6px 4px 0;font-size:11.5px;line-height:1.4;color:#56627C;text-align:center}'+
+ '.good.acc .chtag{color:#7A5A00;background:#FFF1C2;border-radius:8px;padding:1px 6px;font-style:normal}.good.acc.chonly{box-shadow:inset 0 0 0 2px #FFD54F}'+
+ '.acc-seg{max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;justify-content:center}';document.head.appendChild(st);
+
+/* 소식 줄(설정 › 업데이트 소식 · 스토어 새 소식과 같은 내용) */
+try{var NV=NEWS['1.1.37'];if(NV&&NV.indexOf('👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')<0)NV.push('🧥 꾸미기에 「망토」 칸 새로: 망토 5종 · 주간 1위 전용 꾸미기 4종(리본 · 트로피 · 왕관 · 전설 망토)','👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')}catch(e){}
+}catch(e){try{console.error('crown_1137',e)}catch(_){}}})();

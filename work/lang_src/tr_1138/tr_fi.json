@@ -1,0 +1,19 @@
+{
+ "망토": "Viitta",
+ "빨간 영웅 망토": "Punainen sankariviitta",
+ "밤하늘 망토": "Yötaivasviitta",
+ "해초 망토": "Merileväviitta",
+ "해적 망토": "Merirosvoviitta",
+ "용왕 비단 망토": "Lohikäärmekuninkaan viitta",
+ "챔피언 리본": "Mestarin nauha",
+ "금 트로피": "Kultapokaali",
+ "챔피언 왕관": "Mestarin kruunu",
+ "전설 챔피언 망토": "Legendaarinen mestariviitta",
+ "주간 1위 {n}회": "Viikon ykkönen ×{n}",
+ "주간 1위 {n}회면 받아요": "Avautuu: {n}× viikon ykkönen",
+ "주간 1위 전용": "Vain viikon ykköselle",
+ "주간 1위 보상": "Viikon ykkösen palkinto",
+ "👑 숫자 = 역대 주간 1위 횟수 · Ⅰ~Ⅷ = 왕관 등급(싱글 최고 점수)": "👑 luku = viikon ykkössijat yhteensä · Ⅰ~Ⅷ = kruunutaso (paras Soolo-tulos)",
+ "🧥 꾸미기에 「망토」 칸 새로: 망토 5종 · 주간 1위 전용 꾸미기 4종(리본 · 트로피 · 왕관 · 전설 망토)": "🧥 Uusi ”Viitta”-paikka koristeluun: 5 viittaa · 4 viikon ykkösen erikoisesinettä (nauha · pokaali · kruunu · legendaarinen viitta)",
+ "👑 랭킹에 왕관 등급과 주간 1위 횟수 표시": "👑 Sijat näyttävät nyt kruunutasot ja viikon ykkössijat"
+}

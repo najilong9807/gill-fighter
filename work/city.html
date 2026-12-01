@@ -2022,7 +2022,7 @@ function vehSpawn(){var R=Object.keys(G.road).length;if(R<8)return;var avg=0,n=0
   if(road<want&&Math.random()<.6){var pick=[],stops=G.b.filter(function(b){return b.k==='d_bus'}),tt=bOf('turtle'),st=bOf('store')||bOf('hall'),prod=G.b.filter(function(b){return b.lv&&/^(quarry|farm|kiln|factory|sew|pearl)$/.test(b.k)}),homes=G.b.filter(function(b){return isZ(b.k)&&b.k.charAt(1)==='R'&&b.lv});
     if(stops.length)pick.push('bus','bus');if(tt&&tt.lv&&homes.length)pick.push('turtle');if(prod.length&&st)pick.push('cart','cart');if(!pick.length)return;var kd=pick[Math.floor(Math.random()*pick.length)];
     if(kd==='bus'){var a=stops[Math.floor(Math.random()*stops.length)],o=stops.length>1?stops.filter(function(x){return x!==a}):null,b2=o?o[Math.floor(Math.random()*o.length)]:null;vehNew('bus',roadNear(a),b2?roadNear(b2):roadRand())}
-    else if(kd==='turtle'){var h=homes[Math.floor(Math.random()*homes.length)];if(Math.random()<.5)vehNew('turtle',roadNear(tt),roadNear(h));else vehNew('turtle',roadNear(h),roadNear(tt))}
+    else if(kd==='turtle'){var h=homes[Math.floor(Math.random()*homes.length)];if(Math.random()<.5)vehNew('turtle',roadNear(tt),roadNear(h));else if(vehNew('turtle',roadNear(h),roadNear(tt)))VEH[VEH.length-1].e=1/* 1.1.38 배달 끝나고 돌아가는 길: 빈 등 */}
     else{var pb=prod[Math.floor(Math.random()*prod.length)];vehNew('cart',roadNear(pb),roadNear(st))}}
   /* 트램: 이어진 선로마다 한 대 */
   if(RST.by){var trams=VEH.filter(function(v){return v.k==='tram'}).length,cs=Object.keys(RST.by).filter(function(c){return RST.by[c].length>=2});
@@ -2926,7 +2926,7 @@ function landling(kind,fr){var m=F(16,14,24),cy=6.5,la=fr?1:0,body=kind==='otter
   torus(m,7.5,cy,9.4,3.8,.75,'#c9ced8')
   blob(m,3.4,5.4,7.6,1.1,1.1,2.8,'#e8ecf2',function(x,y,z,c){return z>9.6?'#8b90a0':(z>6.6&&z<7.6?'#ff7d4d':c)},2.6);blob(m,3.4,7.8,7.6,1.1,1.1,2.8,'#e8ecf2',function(x,y,z,c){return z>9.6?'#8b90a0':(z>6.6&&z<7.6?'#ff7d4d':c)},2.6);m.set(4,6,11,'#8b90a0');m.set(4,7,11,'#8b90a0');return m}
 /* 게 일꾼: 주황 몸 + 연두 조끼 + 노란 안전모 + 눈 자루 + 집게 + 다리 */
-function crab(fr){var m=F(16,16,14),cx=8,cy=8;ell(m,cx,cy,4,5,4,2.6,'#ff7a4d',null,function(x,y,z,c){return (y>=cy-1&&y<=cy+1&&z<=4)?'#c9ee3f':c});
+function crab(fr,m,cx,cy){m=m||F(16,16,14);cx=cx||8;cy=cy||8;ell(m,cx,cy,4,5,4,2.6,'#ff7a4d',null,function(x,y,z,c){return (y>=cy-1&&y<=cy+1&&z<=4)?'#c9ee3f':c});
   for(var s=-1;s<=1;s+=2)for(var l=0;l<3;l++){var lx=cx-2+l*2,k=((l+(s>0?1:0)+fr)%2);m.set(lx,cy+s*5,2,'#e8603a');m.set(lx,cy+s*6,1-k,'#e8603a');m.set(lx,cy+s*6,k?1:0,'#e8603a')}
   [[cx+4,cy-3],[cx+4,cy+3]].forEach(function(p,i){m.box(p[0],p[1],3,p[0]+1,p[1],4,'#ff7a4d');ell(m,p[0]+3,p[1],4+(fr&&i?1:0),1.6,1.2,1.3,'#ff7a4d');m.set(p[0]+4,p[1],5+(fr&&i?1:0),'#ffe0cf')});
   [cy-1,cy+1].forEach(function(y){m.set(cx+3,y,7,'#ff7a4d');m.set(cx+3,y,8,'#ffffff');m.set(cx+4,y,8,'#22304d')});
@@ -2935,10 +2935,21 @@ function crab(fr){var m=F(16,16,14),cx=8,cy=8;ell(m,cx,cy,4,5,4,2.6,'#ff7a4d',nu
 function bus(tram){var L=tram?30:22,m=F(L+4,14,20),c1=tram?'#f5cf5a':'#4fc3c9',c2=tram?'#3fae9e':'#ffd7e0';
   rbox(m,2,2,3,L+1,11,11,c1);rbox(m,3,3,11.5,L,10,13,c2);for(var x=5;x<=L-2;x+=4){m.box(x,2,7,x+2,2,9,'#9fd8ff');m.box(x,11,7,x+2,11,9,'#9fd8ff')}m.box(L+1,4,6,L+1,9,9,'#9fd8ff');m.set(L+1,3,4,'#fff3b0');m.set(L+1,10,4,'#fff3b0');
   [[6,1.2],[6,11.8],[L-2,1.2],[L-2,11.8]].forEach(function(p){blob(m,p[0],p[1],1.4,1.5,.6,1.5,'#2b2b38',null,2)});if(tram){for(var z=14;z<=17;z++)m.set(R(L/2)+2,7,z,'#2b2b38');m.box(R(L/2)-1,6,18,R(L/2)+5,8,18,'#2b2b38')}return m}
-function turtleV(fr){var m=F(26,18,16);ell(m,12,9,5,8.5,6.5,4.6,'#4f9e5a',null,function(x,y,z,c){return ((x+y+z)%5===0)?'#3e8f50':c});ell(m,22,9,4,3,2.4,2.2,'#8fd18a');m.set(24,7,5,'#22304d');m.set(24,11,5,'#22304d');
-  var f2=fr?1:-1;[[15,2],[15,15],[7,3],[7,14]].forEach(function(p,i){m.box(p[0]+(i%2?f2:-f2),p[1],1,p[0]+2+(i%2?f2:-f2),p[1]+1,2,'#8fd18a')});m.box(8,6,9,14,12,13,'#c07f45');m.box(8,6,13,14,12,13,'#8d5a2c');m.box(10,6,10,12,12,12,'#d99a5c');return m}
-function cartV(fr){var m=F(24,14,16);rbox(m,4,2,3,18,11,7,'#c07f45');m.box(5,3,7,17,10,7,'#8d5a2c');for(var x=5;x<=17;x+=3)m.box(x,3,8,x+1,10,10,x%2?'#74c95a':'#9a86b8');
-  [[7,1],[7,12],[15,1],[15,12]].forEach(function(p){for(var a=0;a<10;a++){var an=a/10*Math.PI*2+(fr?.3:0);m.set(R(p[0]+Math.cos(an)*2),p[1],R(2+Math.sin(an)*2),'#5b3a1f')}m.set(p[0],p[1],2,'#ffd166')});m.box(18,6,4,22,7,4,'#8d5a2c');return m}
+/* 1.1.38(늑구 '거북이가 짐을 지고 다니는데 좀 더 택배기사님 같으면'): 파란 택배 모자(챙) · 목에 파란 스카프 · 등에 테이프 붙은 상자 두 개 + 파란 멜빵 끈 · 상자에 흰 송장. 돌아오는 길(e)은 빈 등에 끈만 */
+var CUR='#2f6fd6',CUR2='#1f4f9e',BOX='#d6a565',BOX2='#b9874a',TAPE='#f3e2a6';
+function turtleV(fr,e){var m=F(26,18,18);ell(m,12,9,5,8.5,6.5,4.6,'#4f9e5a',null,function(x,y,z,c){return ((x+y+z)%5===0)?'#3e8f50':c});ell(m,22,9,4,3,2.4,2.2,'#8fd18a');m.set(24,7,5,'#22304d');m.set(24,11,5,'#22304d');
+  var f2=fr?1:-1;[[15,2],[15,15],[7,3],[7,14]].forEach(function(p,i){m.box(p[0]+(i%2?f2:-f2),p[1],1,p[0]+2+(i%2?f2:-f2),p[1]+1,2,'#8fd18a')});
+  /* 목 스카프 */ ell(m,18.6,9,4.4,1.1,3,2.3,CUR);m.set(18,12,3,CUR2);m.set(17,12,2,CUR2);
+  /* 택배 모자: 둥근 정수리 + 앞챙 + 노란 표 */ ell(m,21.2,9,6.6,2,2.2,1.1,CUR);m.box(23,8,6,24,10,6,CUR2);m.set(22,9,7,'#ffd23f');
+  if(e){/* 빈 등: 멜빵 끈만 */m.box(11,3,9,12,15,9,CUR2);return m}
+  /* 큰 상자 + 테이프 + 송장 */ m.box(7,5,9,15,13,12,BOX);m.box(7,5,12,15,13,12,BOX2);m.box(11,5,12,11,13,12,TAPE);m.box(7,9,12,15,9,12,TAPE);m.box(8,5,10,10,5,11,'#ffffff');m.set(9,5,10,'#22304d');
+  /* 작은 상자(조금 비껴 얹힘) */ m.box(8,7,13,13,11,15,BOX);m.box(8,7,15,13,11,15,BOX2);m.box(10,7,15,10,11,15,TAPE);m.box(8,11,14,9,11,14,'#ffffff');
+  /* 멜빵 끈: 상자를 감아 등껍데기 옆으로 */ m.box(14,4,8,14,4,12,CUR2);m.box(14,14,8,14,14,12,CUR2);m.box(14,4,13,14,14,13,CUR2);return m}
+/* 1.1.38(늑구 '수레가 혼자 돌아다님'): 게 일꾼이 앞에서 손잡이를 끌고 감(앞 = +x). 수레는 뒤 · 끌채 두 줄 */
+function cartV(fr){var m=F(38,16,16);var o=1;rbox(m,4,2+o,3,18,11+o,7,'#c07f45');m.box(5,3+o,7,17,10+o,7,'#8d5a2c');for(var x=5;x<=17;x+=3)m.box(x,3+o,8,x+1,10+o,10,x%2?'#74c95a':'#9a86b8');
+  [[7,1],[7,12],[15,1],[15,12]].forEach(function(p){for(var a=0;a<10;a++){var an=a/10*Math.PI*2+(fr?.3:0);m.set(R(p[0]+Math.cos(an)*2),p[1]+o,R(2+Math.sin(an)*2),'#5b3a1f')}m.set(p[0],p[1]+o,2,'#ffd166')});
+  /* 끌채 두 개 + 가로대(게가 집게로 잡음) */ m.box(18,4,5,25,4,5,'#8d5a2c');m.box(18,12,5,25,12,5,'#8d5a2c');m.box(25,4,5,25,12,5,'#6e4321');
+  crab(fr,m,29,8);return m}
 var FIG={};function fig(key,fn){return vxFig('fig|'+key,fn)}
 function headOff(){return 13*(VX_T/20)*VX_DZ*VX_K*2/1.155*cam.z}
 /* 주민 그리기 바꿔 끼우기 */
@@ -2961,9 +2972,9 @@ var _da=drawArrive;drawArrive=function(f,t){if(!VX_ON||f.st==='swim'||(f.g||0)<.
 var _cr=crabAt;crabAt=function(x,y,t,ph){if(!VX_ON)return _cr.apply(this,arguments);var fr=Math.sin(t*.02+ph)>0?1:0,m=fig('crab'+fr,function(){return crab(fr)});
   ctx.save();ctx.fillStyle='rgba(15,60,80,.2)';ctx.beginPath();ctx.ellipse(x,y+3*cam.z,15*cam.z,4*cam.z,0,0,7);ctx.fill();ctx.restore();vxDrawFig(m,'fig|crab'+fr,x,y+4*cam.z-Math.abs(Math.sin(t*.012+ph))*2*cam.z,Math.PI/2)};
 /* 탈것 */
-var VMOD={bus:function(){return bus(false)},tram:function(){return bus(true)},turtle:function(fr){return turtleV(fr)},cart:function(fr){return cartV(fr)}};
+var VMOD={bus:function(){return bus(false)},tram:function(){return bus(true)},turtle:function(fr,e){return turtleV(fr,e)},cart:function(fr){return cartV(fr)}};
 var _dv=drawVeh;drawVeh=function(v,t){if(!VX_ON||!VMOD[v.k])return _dv.apply(this,arguments);var q=vehPos(v),p=sc(q.i,q.j),z=cam.z;if(z<.35)return;var al=Math.min(1,q.u*2,(q.n-q.u)*2),fr=(v.k==='turtle'||v.k==='cart')&&Math.sin((v.wk||0)*1.6+v.ph)>0?1:0,
-    bob=v.jam?0:v.k==='cart'?Math.abs(Math.sin((v.wk||0)*1.6+v.ph))*.5:Math.sin((v.wk||0)+v.ph)*.8,ex=Math.atan2(q.dy,q.dx),key=v.k+fr,m=fig(key,function(){return VMOD[v.k](fr)});
+    bob=v.jam?0:v.k==='cart'?Math.abs(Math.sin((v.wk||0)*1.6+v.ph))*.5:Math.sin((v.wk||0)+v.ph)*.8,ex=Math.atan2(q.dy,q.dx),e=v.k==='turtle'&&v.e?1:0,key=v.k+fr+(e?'e':''),m=fig(key,function(){return VMOD[v.k](fr,e)});
   ctx.save();ctx.globalAlpha=Math.max(0,al);ctx.fillStyle='rgba(15,60,80,.22)';ctx.beginPath();ctx.ellipse(p.x,p.y+2,22*z,6*z,0,0,7);ctx.fill();vxDrawFig(m,'fig|'+key,p.x,p.y-bob*z,ex);ctx.restore()};
 /* 땅 손님: 새 주민 중 몇은 수달 · 펭귄 관광객(🏛 Lv.3부터, 놀이공원 · 등대 · 수족관마다 더 자주) */
 var _nw=newWalker;newWalker=function(){var n=WALK.length,r=_nw.apply(this,arguments);try{if(WALK.length>n&&hallLv()>=3){var pr=.05+.05*((lvOf('fair')?1:0)+(lvOf('light')?1:0)+(lvOf('aqua')?1:0));if(Math.random()<pr){var f=WALK[WALK.length-1];f.land=Math.random()<.5?'otter':'penguin';f.job=null}}}catch(e){}return r};

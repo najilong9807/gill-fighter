@@ -88,7 +88,7 @@ function vehSpawn(){var R=Object.keys(G.road).length;if(R<8)return;var avg=0,n=0
   if(road<want&&Math.random()<.6){var pick=[],stops=G.b.filter(function(b){return b.k==='d_bus'}),tt=bOf('turtle'),st=bOf('store')||bOf('hall'),prod=G.b.filter(function(b){return b.lv&&/^(quarry|farm|kiln|factory|sew|pearl)$/.test(b.k)}),homes=G.b.filter(function(b){return isZ(b.k)&&b.k.charAt(1)==='R'&&b.lv});
     if(stops.length)pick.push('bus','bus');if(tt&&tt.lv&&homes.length)pick.push('turtle');if(prod.length&&st)pick.push('cart','cart');if(!pick.length)return;var kd=pick[Math.floor(Math.random()*pick.length)];
     if(kd==='bus'){var a=stops[Math.floor(Math.random()*stops.length)],o=stops.length>1?stops.filter(function(x){return x!==a}):null,b2=o?o[Math.floor(Math.random()*o.length)]:null;vehNew('bus',roadNear(a),b2?roadNear(b2):roadRand())}
-    else if(kd==='turtle'){var h=homes[Math.floor(Math.random()*homes.length)];if(Math.random()<.5)vehNew('turtle',roadNear(tt),roadNear(h));else vehNew('turtle',roadNear(h),roadNear(tt))}
+    else if(kd==='turtle'){var h=homes[Math.floor(Math.random()*homes.length)];if(Math.random()<.5)vehNew('turtle',roadNear(tt),roadNear(h));else if(vehNew('turtle',roadNear(h),roadNear(tt)))VEH[VEH.length-1].e=1/* 1.1.38 배달 끝나고 돌아가는 길: 빈 등 */}
     else{var pb=prod[Math.floor(Math.random()*prod.length)];vehNew('cart',roadNear(pb),roadNear(st))}}
   /* 트램: 이어진 선로마다 한 대 */
   if(RST.by){var trams=VEH.filter(function(v){return v.k==='tram'}).length,cs=Object.keys(RST.by).filter(function(c){return RST.by[c].length>=2});

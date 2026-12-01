@@ -8,7 +8,9 @@
    능력치 없음(대전 공정성 그대로) ===== */
 (function(){try{
 var CCOL=['#FF8A80','#F5C9A0','#CFD8DC','#FFD54F','#FF5470','#4FA3FF','#B9F2FF','#8C6CFF'],RM=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ'];
-var CH=[{id:'ch_ribbon',n:1},{id:'ch_trophy',n:3},{id:'ch_crown',n:5},{id:'ch_cape',n:10}],CHN={};CH.forEach(function(o){CHN[o.id]=o.n});
+/* 망토: 1.1.37 에선 뺌(늑구 '이번 업뎃에서 일단 망토 빼고' — 물고기 체형별 핏이 안 맞음, 1.1.38 에서 핏 맞춰 켬) */
+var CAPE_ON=false;
+var CH=[{id:'ch_ribbon',n:1},{id:'ch_trophy',n:3},{id:'ch_crown',n:5}].concat(CAPE_ON?[{id:'ch_cape',n:10}]:[]),CHN={};CH.forEach(function(o){CHN[o.id]=o.n});
 function fmN(k,n){return T(k).replace('{n}',nf(n))}
 function myTier(){try{return window.GF_CROWN?GF_CROWN()|0:0}catch(e){return 0}}
 function wk1(){return Math.max(0,save.wk1|0)}
@@ -111,28 +113,31 @@ var accBackCH=accBack;accBack=function(c,id,x,y,s,ang,pts){if(id!=='ch_ribbon')r
 
 /* ---------- 아이템 ---------- */
 ACC.push(
+ {id:'ch_ribbon',slot:'fx',name:T('챔피언 리본'),c:{cur:'gems',price:1e9},ex:1,ch:1},
+ {id:'ch_trophy',slot:'pet',name:T('금 트로피'),c:{cur:'gems',price:1e9},ex:1,ch:3},
+ {id:'ch_crown',slot:'head',name:T('챔피언 왕관'),c:{cur:'gems',price:1e9},ex:1,ch:5});
+if(CAPE_ON)ACC.push(
  {id:'cp_red',slot:'cape',name:T('빨간 영웅 망토'),c:{cur:'pearls',price:2000}},
  {id:'cp_weed',slot:'cape',name:T('해초 망토'),c:{cur:'pearls',price:2500}},
  {id:'cp_night',slot:'cape',name:T('밤하늘 망토'),c:{cur:'pearls',price:3500}},
  {id:'cp_pirate',slot:'cape',name:T('해적 망토'),c:{cur:'gems',price:400},gemOnly:1,prem:1},
  {id:'cp_dragon',slot:'cape',name:T('용왕 비단 망토'),c:{cur:'gems',price:700},gemOnly:1,prem:1},
- {id:'ch_ribbon',slot:'fx',name:T('챔피언 리본'),c:{cur:'gems',price:1e9},ex:1,ch:1},
- {id:'ch_trophy',slot:'pet',name:T('금 트로피'),c:{cur:'gems',price:1e9},ex:1,ch:3},
- {id:'ch_crown',slot:'head',name:T('챔피언 왕관'),c:{cur:'gems',price:1e9},ex:1,ch:5},
  {id:'ch_cape',slot:'cape',name:T('전설 챔피언 망토'),c:{cur:'gems',price:1e9},ex:1,ch:10});
 
 /* 망토 칸 단추(모자 · 얼굴 · 효과 · 펫 다음) — 칸 목록에 넣기 전에 단추부터 */
-(function(){var pet=$('accS-pet');if(!pet||$('accS-cape'))return;var b=document.createElement('button');b.type='button';b.id='accS-cape';b.setAttribute('aria-pressed','false');b.textContent=T('망토');pet.parentNode.appendChild(b);
+(function(){var pet=$('accS-pet');if(!CAPE_ON||!pet||$('accS-cape'))return;var b=document.createElement('button');b.type='button';b.id='accS-cape';b.setAttribute('aria-pressed','false');b.textContent=T('망토');pet.parentNode.appendChild(b);
   b.addEventListener('click',function(){accSlot='cape';renderAcc()});ACC_SLOTS.push(['cape',T('망토')])})();
-var accOfCP=accOf;accOf=function(fid){var q=AS().eq[fid];if(q&&q.cape&&!(q.head||q.face||q.fx||q.pet))return q;return accOfCP(fid)};
+var accOfCP=accOf;accOf=function(fid){var q=AS().eq[fid];if(CAPE_ON&&q&&q.cape&&!(q.head||q.face||q.fx||q.pet))return q;return accOfCP(fid)};
 var drawFishDecoCP=drawFishDeco;drawFishDeco=function(c,pts,x,y,s,ang,L,o){var q=(o&&o.q)||accOf(L.id);
-  if(q&&q.cape&&CAPE[q.cape]){c.save();try{if(o&&o.alpha!=null)c.globalAlpha*=o.alpha;var g=accGeom(L,s,o||{});fishFrame(c,x,y,ang,L,o||{},s);drawCape(c,q.cape,g,t*4+((o&&o.phase)||0))}catch(e){}c.restore()}
+  if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]){c.save();try{if(o&&o.alpha!=null)c.globalAlpha*=o.alpha;var g=accGeom(L,s,o||{});fishFrame(c,x,y,ang,L,o||{},s);drawCape(c,q.cape,g,t*4+((o&&o.phase)||0))}catch(e){}c.restore()}
   return drawFishDecoCP.apply(this,arguments)};
 /* 상점 아이콘: 망토는 망토만 */
 var accIconCP=accIcon;accIcon=function(A){if(!A||A.slot!=='cape')return accIconCP(A);var S=56,k=2,cv=document.createElement('canvas');cv.width=S*k;cv.height=S*k;cv.className='accico';var c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);
   try{capeIcon(c,A.id,S)}catch(e){}return cv};
 /* 보스 물고기가 아무 모자나 쓸 때 챔피언 왕관은 빼기 */
 try{var campBossCH=campBoss;campBoss=function(){var r=campBossCH.apply(this,arguments);try{var e=CAMP.boss;if(e&&e.q&&CHN[e.q.head])e.q.head='crown'}catch(x){}return r}}catch(e){}
+/* 상점 목록: 'ex'(무작위 보상 · 보스 모자에서 빠짐) 아이템은 가진 것만 보이는데, 주간 1위 전용은 잠긴 채로도 보여 목표가 되게 */
+var hwListCH=hwList;hwList=function(arr,own){var r=hwListCH.apply(this,arguments);try{if(arr===ACC)ACC.forEach(function(A){if(A.ch&&r.indexOf(A)<0)r.push(A)})}catch(e){}return r};
 /* 상점 카드: 주간 1위 전용은 잠금 표시(미리보기는 됨) */
 var renderAccCH=renderAcc;renderAcc=function(){var r=renderAccCH.apply(this,arguments);try{CH.forEach(function(o){var g=$('acc-'+o.id);if(!g)return;var own=ownsAcc(o.id),em=g.querySelector('em'),bt=g.querySelector('button.buy');g.classList.add('chonly');
     if(!own){if(em){em.textContent=fmN('주간 1위 {n}회면 받아요',o.n);em.className='chtag'}if(bt){bt.textContent='🔒 👑'+o.n;bt.disabled=true}}
@@ -169,9 +174,9 @@ var st=document.createElement('style');st.textContent='.crt{display:inline-block
  '.lbnmrow .crt{margin-right:3px}.crw{display:inline-block;margin-left:5px;font:800 12px/1 sans-serif;color:#8A5E00;background:#FFF1C2;border-radius:8px;padding:2px 5px;font-style:normal;white-space:nowrap;vertical-align:1px}'+
  '.bnm.crb{box-shadow:inset 0 0 0 2px var(--crc);border-radius:10px;padding:2px 7px}.crw.crs{margin:0 5px 0 0;font-size:11px;padding:1px 5px}.pd-nm .crw{display:block;margin:2px auto 0;width:max-content}'+
  '.crleg{margin:6px 4px 0;font-size:11.5px;line-height:1.4;color:#56627C;text-align:center}'+
- '.good.acc .chtag{color:#7A5A00;background:#FFF1C2;border-radius:8px;padding:1px 6px;font-style:normal}.good.acc.chonly{box-shadow:inset 0 0 0 2px #FFD54F}'+
- '.acc-seg{max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;justify-content:center}';document.head.appendChild(st);
+ '.good.acc .chtag{color:#7A5A00;background:#FFF1C2;border-radius:8px;padding:1px 6px;font-style:normal;font-size:11px;line-height:1.25;white-space:normal;display:block;max-width:100%;box-sizing:border-box;text-align:center;overflow-wrap:anywhere}.good.acc.chonly{box-shadow:inset 0 0 0 2px #FFD54F}'+
+ (CAPE_ON?'.acc-seg{max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;justify-content:center}':'');document.head.appendChild(st);
 
 /* 소식 줄(설정 › 업데이트 소식 · 스토어 새 소식과 같은 내용) */
-try{var NV=NEWS['1.1.37'];if(NV&&NV.indexOf('👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')<0)NV.push('🧥 꾸미기에 「망토」 칸 새로: 망토 5종 · 주간 1위 전용 꾸미기 4종(리본 · 트로피 · 왕관 · 전설 망토)','👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')}catch(e){}
+try{var NV=NEWS['1.1.37'];if(NV&&NV.indexOf('👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')<0)NV.push(CAPE_ON?'🧥 꾸미기에 「망토」 칸 새로: 망토 5종 · 주간 1위 전용 꾸미기 4종(리본 · 트로피 · 왕관 · 전설 망토)':'🏆 주간 1위 전용 꾸미기 3종: 챔피언 리본(1회) · 금 트로피(3회) · 챔피언 왕관(5회)','👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')}catch(e){}
 }catch(e){try{console.error('crown_1137',e)}catch(_){}}})();

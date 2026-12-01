@@ -179,17 +179,30 @@ function drawCloak(c,id,F,ph,gv){var C=CAPE[id];if(!C||!F)return;var Q=cloakPath
   if(fur){furLine(c,HP,Hc*.34,1);furLine(c,EP,Hc*.3,2);furLine(c,FP,Hc*.34,3);furLine(c,[[T[0][0]+th*.02,T[0][1]+Hc*.05],[T[0][0]-Hc*.5,T[0][1]-Hc*.02]],Hc*.36,4)}
   else{[HP,FP].forEach(function(P){c.beginPath();c.moveTo(P[0][0],P[0][1]);for(var q=1;q<P.length;q++)c.lineTo(P[q][0],P[q][1]);c.lineWidth=Hc*.16+lw*2;c.strokeStyle='#0B2C4A';c.lineCap='round';c.lineJoin='round';c.stroke();c.lineWidth=Hc*.16;c.strokeStyle=C.tr;c.stroke()})}}
 /* 목끈(금 단추) · 턱 밑 흰 방울 */
-function drawStrap(c,id,F,ph,gv){var C=CAPE[id];if(!C||!F)return;gv=gv||[0,1];var th=Math.max(4,F.nBot-F.nTop),Hc=F.Hc,nx=F.nx+th*.05,bw=Math.max(1.6,th*.09),ga=Math.atan2(gv[1],gv[0]);
-  var p0=[nx,F.nTop-Hc*.08],p1=[nx+th*.08,F.nTop+th*.5],p2=[nx+th*.04,F.nBot+th*.04];
-  c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(p0[0],p0[1]);c.quadraticCurveTo(p1[0],p1[1],p2[0],p2[1]);c.lineWidth=bw+2;c.strokeStyle='#2A0B10';c.stroke();c.lineWidth=bw;c.strokeStyle=C.vb||C.b;c.stroke();
+function drawStrap(c,id,F,ph,gv,GI){var C=CAPE[id];if(!C||!F)return;gv=gv||[0,1];var th=Math.max(4,F.nBot-F.nTop),Hc=F.Hc,nx=F.nx+th*.05,bw=Math.max(1.3,Math.min(th*.055,Hc*.14)),ga=Math.atan2(gv[1],gv[0]);
+  var p0=GI?[GI.ax+GI.Wi*.06*GI.sx,GI.ay+GI.Hi*.16*GI.sy]:[nx,F.nTop-Hc*.08],p1=[nx+th*.1,F.nTop+th*.55],p2=[nx+th*.06,F.nBot-th*.04];
+  c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(p0[0],p0[1]);c.quadraticCurveTo(p1[0],p1[1],p2[0],p2[1]);c.lineWidth=bw+1.6;c.strokeStyle='rgba(42,11,16,.8)';c.stroke();c.lineWidth=bw;c.strokeStyle=C.va||C.a;c.stroke();
   c.beginPath();c.moveTo(p0[0]+bw*.2,p0[1]);c.quadraticCurveTo(p1[0]+bw*.2,p1[1],p2[0],p2[1]-bw*.2);c.lineWidth=bw*.3;c.strokeStyle='rgba(255,255,255,.3)';c.stroke();
   gold(c,p0[0]+(p1[0]-p0[0])*.35,p0[1]+(p1[1]-p0[1])*.35,bw*.55);gold(c,p2[0],p2[1],bw*.6);
-  /* 큰 금 걸쇠(망토 앞 위) */gold(c,F.nx,F.nTop+Hc*.02,Math.max(2,Hc*.13));
-  /* 방울: 짧은 끈 + 흰 털방울, 화면 아래로 */var Lr=th*.18+bw,sw=Math.sin(ph*.9)*.25,ex=p2[0]+Math.cos(ga+sw)*Lr,ey=p2[1]+Math.sin(ga+sw)*Lr,pr=Math.max(2.4,Math.min(th*.12,Hc*.28));
-  c.beginPath();c.moveTo(p2[0],p2[1]);c.lineTo(ex,ey);c.lineWidth=bw*.5+2;c.strokeStyle='#2A0B10';c.stroke();c.lineWidth=bw*.5;c.strokeStyle=C.vb||C.b;c.stroke();
+  /* 큰 금 걸쇠(망토 앞 위) — 그림 망토엔 단추가 있어 생략 */if(!GI)gold(c,F.nx,F.nTop+Hc*.02,Math.max(2,Hc*.13));
+  /* 방울: 짧은 끈 + 흰 털방울, 화면 아래로 */var Lr=th*.12+bw,sw=Math.sin(ph*.9)*.25,ex=p2[0]+Math.cos(ga+sw)*Lr,ey=p2[1]+Math.sin(ga+sw)*Lr,pr=Math.max(2.4,Math.min(th*.12,Hc*.28));
+  c.beginPath();c.moveTo(p2[0],p2[1]);c.lineTo(ex,ey);c.lineWidth=bw*.6+1.6;c.strokeStyle='rgba(42,11,16,.8)';c.stroke();c.lineWidth=bw*.6;c.strokeStyle=C.va||C.a;c.stroke();
   var cx=ex+Math.cos(ga+sw)*pr*.8,cy=ey+Math.sin(ga+sw)*pr*.8;c.beginPath();c.arc(cx,cy+pr*.15,pr*1.05,0,Math.PI*2);c.fillStyle='rgba(60,70,90,.35)';c.fill();
   for(var k=0;k<7;k++){var a=k/7*Math.PI*2,r=pr*.55,g=c.createRadialGradient(cx+Math.cos(a)*r*.6-r*.3,cy+Math.sin(a)*r*.6-r*.3,r*.1,cx+Math.cos(a)*r*.6,cy+Math.sin(a)*r*.6,r);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#D2D9E2');c.beginPath();c.arc(cx+Math.cos(a)*r*.6,cy+Math.sin(a)*r*.6,r,0,Math.PI*2);c.fillStyle=g;c.fill()}
   c.beginPath();c.arc(cx-pr*.15,cy-pr*.2,pr*.5,0,Math.PI*2);c.fillStyle='#FFFFFF';c.fill()}
+/* ===== 망토 5차: 그림 파일(힉스필드로 그린 빨간 망토 + 색만 바꾼 5종, svart/cape_*.webp) =====
+   목 고리(그림의 오른쪽 위)를 물고기 목에 걸고, 그림을 세로 조각 20개로 나눠 목에서 멀수록 크게 물결 · 중력 처짐 → 펄럭임 */
+var CAPE_IMG={cp_red:'cape_red',cp_weed:'cape_weed',cp_night:'cape_night',cp_pirate:'cape_pirate',cp_dragon:'cape_dragon',ch_cape:'cape_champ'},CAX=.86,CAY=.13;
+setTimeout(function(){try{for(var k in CAPE_IMG)hwAcs(CAPE_IMG[k])}catch(e){}},2500);
+function capeImgGeom(F,im){var th=Math.max(4,F.nBot-F.nTop),Wi=im.naturalWidth,Hi=im.naturalHeight,Lt=(F.nx-F.xb)+F.Lb*.3,sx=Lt/(CAX*Wi),sy=(th*1.15+F.Hc*.3)/((1-CAY)*Hi);sy=Math.max(sx*.55,Math.min(sx*1.15,sy));
+  return {th:th,Wi:Wi,Hi:Hi,sx:sx,sy:sy,ax:F.nx,ay:F.nTop+th*.04}}
+function G0w(F){return (F.nx-F.xb)/3}
+function drawCapeImg(c,id,F,ph,gv){var key=CAPE_IMG[id],im=key&&hwAcs(key);if(!im)return null;gv=gv||[0,1];var G=capeImgGeom(F,im),S=Math.max(12,Math.min(40,Math.round(G0w(F)))),i,Hc=F.Hc;
+  for(i=0;i<S;i++){var x0=G.Wi*i/S,x1=G.Wi*(i+1)/S,xm=(x0+x1)/2,u=Math.max(0,(CAX*G.Wi-xm)/(CAX*G.Wi)),
+      dy=Math.sin(ph-u*4)*Hc*.28*u*u+Math.sin(ph*1.3-u*2.6+1)*Hc*.08*u+gv[1]*Hc*.35*u*u,dx=gv[0]*Hc*.5*u*u,
+      sq=1+Math.sin(ph*1.1-u*3.4)*.03*u;
+    var ov=Math.min(3,G.Wi-x1);c.drawImage(im,x0,0,x1-x0+ov,G.Hi,G.ax+(x0-CAX*G.Wi)*G.sx+dx,G.ay-CAY*G.Hi*G.sy*sq+dy,(x1-x0+ov)*G.sx,G.Hi*G.sy*sq)} /* 조각 사이 틈(돌렸을 때 가는 줄)이 안 보이게 3px 겹침 */
+  return G}
 function capeTrace(c,P){var i;c.beginPath();c.moveTo(P.top[0][0],P.top[0][1]);for(i=1;i<P.top.length;i++){var a=P.top[i-1],b=P.top[i];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}
   var e=P.top[P.top.length-1],f=P.bot[P.bot.length-1];c.lineTo(e[0],e[1]);
   /* 끝단: 살짝 물결 · 왕관 망토는 뾰족 3갈래 */c.quadraticCurveTo((e[0]+f[0])/2-(f[1]-e[1])*.12,(e[1]+f[1])/2,f[0],f[1]);
@@ -315,10 +328,10 @@ var drawFishDecoCP=drawFishDeco;drawFishDeco=function(c,pts,x,y,s,ang,L,o){var q
   if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]){c.save();try{if(o&&o.alpha!=null)c.globalAlpha*=o.alpha;if(capeOK(L)&&CAPE[q.cape].champ){var FB=capeFit(L,s,o||{});if(FB){fishFrame(c,x,y,ang,L,o||{},s);c.globalCompositeOperation='lighter';c.globalAlpha*=.45;var gR=FB.Lb*.9;c.drawImage(glow('200,150,255'),(FB.nx+FB.xb)/2-gR,FB.nTop-gR*.6,gR*2,gR*1.6)}}}catch(e){}c.restore()}
   return drawFishDecoCP.apply(this,arguments)};
 /* 망토 천(등을 덮음) · 목끈 · 매듭 · 방울은 몸 앞에: accFront(모자 · 얼굴) 바로 앞 → 모자 · 안경이 그 위. 뒤 레이어엔 전설 망토 빛만 */
-var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){fishFrame(c,x,y,ang,L,o||{},s);drawCloak(c,q.cape,F,ph,gLoc(ang));drawStrap(c,q.cape,F,ph,gLoc(ang))}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
+var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){fishFrame(c,x,y,ang,L,o||{},s);var GI=drawCapeImg(c,q.cape,F,ph,gLoc(ang));if(GI)drawStrap(c,q.cape,F,ph,gLoc(ang),GI) /* 그림이 읽히기 전엔 안 그림(코드 망토가 잠깐 보였다 바뀌지 않게) */}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
 /* 상점 아이콘: 망토는 망토만 */
 var accIconCP=accIcon;accIcon=function(A){if(!A||A.slot!=='cape')return accIconCP(A);var S=56,k=2,cv=document.createElement('canvas');cv.width=S*k;cv.height=S*k;cv.className='accico';var c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);
-  try{capeIcon(c,A.id,S)}catch(e){}return cv};
+  try{var im0=CAPE_IMG[A.id]&&hwAcs(CAPE_IMG[A.id]);if(im0){var w0=S*.96,h0=w0*im0.naturalHeight/im0.naturalWidth;c.drawImage(im0,(S-w0)/2,(S-h0)/2,w0,h0)}else capeIcon(c,A.id,S)}catch(e){}return cv};
 /* 보스 물고기가 아무 모자나 쓸 때 챔피언 왕관은 빼기 */
 try{var campBossCH=campBoss;campBoss=function(){var r=campBossCH.apply(this,arguments);try{var e=CAMP.boss;if(e&&e.q&&CHN[e.q.head])e.q.head='crown'}catch(x){}return r}}catch(e){}
 /* 상점 목록: 'ex'(무작위 보상 · 보스 모자에서 빠짐) 아이템은 가진 것만 보이는데, 주간 1위 전용은 잠긴 채로도 보여 목표가 되게 */

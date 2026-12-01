@@ -42,7 +42,11 @@ function capeProf(spr){if(spr.cpf!==undefined)return spr.cpf;var im=spr.img,W=96
   var th=[],mx=0;for(i=xl;i<=xr;i++){th[i]=top[i]>=0?bot[i]-top[i]:0;if(th[i]>mx)mx=th[i]}
   var bl=xl,br=xr;while(bl<xr&&th[bl]<mx*.28)bl++;while(br>bl&&th[br]<mx*.28)br--;
   var T=[],B=[];for(i=0;i<W;i++){var a=[],b=[];for(j=i-3;j<=i+3;j++)if(j>=bl&&j<=br&&top[j]>=0){a.push(top[j]);b.push(bot[j])}if(a.length){a.sort(function(p,q){return p-q});b.sort(function(p,q){return p-q});T[i]=a[a.length>>1]/Hh-.5;B[i]=b[b.length>>1]/Hh-.5}else T[i]=B[i]=null}
-  return spr.cpf={W:W,bl:bl,br:br,T:T,B:B,mx:mx/Hh}}
+  /* 실제 등선: 윗 윤곽(픽셀 행)에서 폭 좁은 위쪽 튀어나옴(등지느러미 · 가시)을 '열기'(넓은 창 최댓값 → 최솟값)로 깎고 부드럽게 — 망토는 이 선에 붙고, 지느러미는 망토 구멍으로 나온 것처럼 위에 다시 그림 */
+  var hw=Math.max(3,Math.round((br-bl)*.16)),er=[],op=[],OT=[],q2;for(i=bl;i<=br;i++){var m1=-1;for(q2=Math.max(bl,i-hw);q2<=Math.min(br,i+hw);q2++)if(top[q2]>=0&&top[q2]>m1)m1=top[q2];er[i]=m1}
+  for(i=bl;i<=br;i++){var m2=1e9;for(q2=Math.max(bl,i-hw);q2<=Math.min(br,i+hw);q2++)if(er[q2]>=0&&er[q2]<m2)m2=er[q2];op[i]=m2}
+  for(i=0;i<W;i++){if(i<bl||i>br){OT[i]=null;continue}var sm=0,n2=0;for(q2=i-3;q2<=i+3;q2++)if(q2>=bl&&q2<=br){sm+=op[q2];n2++}OT[i]=sm/n2/Hh-.5}
+  return spr.cpf={W:W,bl:bl,br:br,T:T,B:B,OT:OT,mx:mx/Hh}}
 /* 기본 치수: 몸 윤곽 · 목(눈 뒤) 위치 · 망토 높이 */
 /* 화면 아래(중력)를 물고기 몸 좌표계로: fishFrame 과 같은 뒤집기 규칙 */
 function gLoc(ang){var fl=Math.cos(ang)<0;return [Math.sin(ang),fl?-Math.cos(ang):Math.cos(ang)]}
@@ -52,7 +56,7 @@ function capeFit(L,s,o){var spr=SPRITES[L.id];if(!spr||!spr.ok)return null;var p
   var xb=((pf.bl+.5)/W-.5)*w,xh=((pf.br+.5)/W-.5)*w,Lb=xh-xb,bodyH=pf.mx*h,g=null;try{g=accGeom(L,s,o||{})}catch(e){}
   /* 목 = 눈 바로 뒤(아가미 자리) — 망토를 목 뒤에 걸고 앞에서 끈으로 묶음 */
   var nx=g&&g.ex!=null?g.ex-Math.max((g.E||s*.12)*3.3,Lb*.15):xb+Lb*.68;nx=Math.max(xb+Lb*.45,Math.min(xh-Lb*.14,nx));
-  var nTop=at(kx(nx),pf.T)*h,nBot=at(kx(nx),pf.B)*h,eBot=g&&g.ex!=null?at(kx(g.ex),pf.B)*h:nBot;nBot=Math.min(nBot,Math.max(eBot,nTop+(eBot-nTop)*1.05));var Hc=Math.max(s*.34,Math.min(bodyH*.5,Lb*.2,s*.95));
+  var nTop=(pf.OT?Math.max(at(kx(nx),pf.T),at(kx(nx),pf.OT)):at(kx(nx),pf.T))*h,nBot=at(kx(nx),pf.B)*h,eBot=g&&g.ex!=null?at(kx(g.ex),pf.B)*h:nBot;nBot=Math.min(nBot,Math.max(eBot,nTop+(eBot-nTop)*1.05));var Hc=Math.max(s*.34,Math.min(bodyH*.5,Lb*.2,s*.95));
   return {pf:pf,w:w,h:h,at:at,kx:kx,xb:xb,xh:xh,Lb:Lb,Hc:Hc,nx:nx,nTop:nTop,nBot:nBot,ex:g&&g.ex!=null?g.ex:xh}}
 function capePathFit(L,s,o,ph,gv){var F=capeFit(L,s,o);if(!F)return null;gv=gv||[0,1];var pf=F.pf,h=F.h,at=F.at,kx=F.kx,Lb=F.Lb,Hc=F.Hc,xa=F.nx,xt=F.xb-Lb*.12,top=[],bot=[],i,N=12;
   /* 윗단 기준선은 목 → 꼬리 위까지 매끈한 곡선(등지느러미 가시 무시), 아랫단은 몸 윤곽 안쪽(가려짐) */
@@ -337,7 +341,9 @@ var drawFishDecoCP=drawFishDeco;drawFishDeco=function(c,pts,x,y,s,ang,L,o){var q
   if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]){c.save();try{if(o&&o.alpha!=null)c.globalAlpha*=o.alpha;if(capeOK(L)&&CAPE[q.cape].champ){var FB=capeFit(L,s,o||{});if(FB){fishFrame(c,x,y,ang,L,o||{},s);c.globalCompositeOperation='lighter';c.globalAlpha*=.45;var gR=FB.Lb*.9;c.drawImage(glow('200,150,255'),(FB.nx+FB.xb)/2-gR,FB.nTop-gR*.6,gR*2,gR*1.6)}}}catch(e){}c.restore()}
   return drawFishDecoCP.apply(this,arguments)};
 /* 망토 천(등을 덮음) · 목끈 · 매듭 · 방울은 몸 앞에: accFront(모자 · 얼굴) 바로 앞 → 모자 · 안경이 그 위. 뒤 레이어엔 전설 망토 빛만 */
-var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){fishFrame(c,x,y,ang,L,o||{},s);var GI=drawCapeImg(c,q.cape,F,ph,gLoc(ang),L);if(GI)drawStrap(c,q.cape,F,ph,gLoc(ang),GI) /* 그림이 읽히기 전엔 안 그림(코드 망토가 잠깐 보였다 바뀌지 않게) */}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
+var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){var m0=c.getTransform?c.getTransform():null;fishFrame(c,x,y,ang,L,o||{},s);var GI=drawCapeImg(c,q.cape,F,ph,gLoc(ang),L);if(GI){drawStrap(c,q.cape,F,ph,gLoc(ang),GI);
+  /* 등지느러미 구멍: 실제 등선 위쪽(망토가 덮은 구간)만 잘라 물고기를 한 번 더 그림 → 지느러미가 망토를 뚫고 나온 것처럼 */
+  if(m0&&F.pf.OT){var pf=F.pf,xl=GI.ax-CAX*GI.Wi*GI.sx,xr=F.nx-GI.th*.18,N2=18,k2,up=GI.th*4;c.beginPath();c.moveTo(xl,-up+F.nTop);for(k2=0;k2<=N2;k2++){var xx=xr+(xl-xr)*(1-k2/N2),kk=F.kx(xx),v=F.at(kk,pf.OT);c.lineTo(xx,v*F.h-GI.th*.03)}c.lineTo(xr,-up+F.nTop);c.closePath();c.clip();c.setTransform(m0);drawFish(c,x,y,s,ang,L,o||{})}}}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
 /* 상점 아이콘: 망토는 망토만 */
 var accIconCP=accIcon;accIcon=function(A){if(!A||A.slot!=='cape')return accIconCP(A);var S=56,k=2,cv=document.createElement('canvas');cv.width=S*k;cv.height=S*k;cv.className='accico';var c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);
   try{var im0=CAPE_IMG[A.id]&&hwAcs(CAPE_IMG[A.id]);if(im0){var w0=S*.96,h0=w0*im0.naturalHeight/im0.naturalWidth;c.drawImage(im0,(S-w0)/2,(S-h0)/2,w0,h0)}else capeIcon(c,A.id,S)}catch(e){}return cv};

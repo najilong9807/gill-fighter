@@ -43,10 +43,16 @@ function capeProf(spr){if(spr.cpf!==undefined)return spr.cpf;var im=spr.img,W=96
   var bl=xl,br=xr;while(bl<xr&&th[bl]<mx*.28)bl++;while(br>bl&&th[br]<mx*.28)br--;
   var T=[],B=[];for(i=0;i<W;i++){var a=[],b=[];for(j=i-3;j<=i+3;j++)if(j>=bl&&j<=br&&top[j]>=0){a.push(top[j]);b.push(bot[j])}if(a.length){a.sort(function(p,q){return p-q});b.sort(function(p,q){return p-q});T[i]=a[a.length>>1]/Hh-.5;B[i]=b[b.length>>1]/Hh-.5}else T[i]=B[i]=null}
   /* 실제 등선: 윗 윤곽(픽셀 행)에서 폭 좁은 위쪽 튀어나옴(등지느러미 · 가시)을 '열기'(넓은 창 최댓값 → 최솟값)로 깎고 부드럽게 — 망토는 이 선에 붙고, 지느러미는 망토 구멍으로 나온 것처럼 위에 다시 그림 */
+  /* 12/1 큰 지느러미(돛새치 돛 · 날치 날개 · 베타): 윗선이 한 칸 사이에 확 뛰어오르면(몸 높이 7%↑) 지느러미 시작 → 다시 원래 높이 근처(12% 안)로 돌아오는 곳까지를 지느러미로 보고 그 사이는 양 끝을 잇는 직선으로 바꿈. 아랫선(배 · 뒷지느러미)도 거꾸로 같게 */
+  function deFin(arr,sg,oth){var o=arr.slice(),J=Hh*.07,Rt=Hh*.12,k,e;for(var a2=Math.max(bl,xl)+1;a2<=br;a2++){if(o[a2]<0||o[a2-1]<0)continue;if((arr[a2]-arr[a2-1])*sg<-J){/* 반대쪽 윤곽도 같이 크게 벌어지면 몸이 굵어지는 것(나비고기 · 엔젤 꼬리자루 → 몸) — 지느러미 아님 */var ob=oth[Math.max(xl,a2-5)],oa=oth[Math.min(xr,a2+4)];var sb2=arr[Math.max(xl,a2-5)],sa2=arr[Math.min(xr,a2+4)];if(ob>=0&&oa>=0&&sb2>=0&&sa2>=0&&(oa-ob)*sg>.6*Math.abs(sa2-sb2))continue;var base=arr[a2-1];e=-1;for(k=a2+1;k<=xr;k++)if(arr[k]>=0&&(arr[k]-base)*sg>-Rt){e=k;break}
+      if(e<0)continue;for(k=a2;k<e;k++)o[k]=base+(arr[e]-base)*(k-a2+1)/(e-a2+1);a2=e}}return o}
+  var top0=top;top=deFin(top0,1,bot);var botF=deFin(bot,-1,top0);
   var hw=Math.max(3,Math.round((br-bl)*.16)),er=[],op=[],OT=[],q2;for(i=bl;i<=br;i++){var m1=-1;for(q2=Math.max(bl,i-hw);q2<=Math.min(br,i+hw);q2++)if(top[q2]>=0&&top[q2]>m1)m1=top[q2];er[i]=m1}
   for(i=bl;i<=br;i++){var m2=1e9;for(q2=Math.max(bl,i-hw);q2<=Math.min(br,i+hw);q2++)if(er[q2]>=0&&er[q2]<m2)m2=er[q2];op[i]=m2}
   for(i=0;i<W;i++){if(i<bl||i>br){OT[i]=null;continue}var sm=0,n2=0;for(q2=i-3;q2<=i+3;q2++)if(q2>=bl&&q2<=br){sm+=op[q2];n2++}OT[i]=sm/n2/Hh-.5}
-  return spr.cpf={W:W,bl:bl,br:br,T:T,B:B,OT:OT,mx:mx/Hh}}
+  var OB=[];for(i=0;i<W;i++){if(i<bl||i>br){OB[i]=null;continue}var sb=0,nb=0;for(q2=i-3;q2<=i+3;q2++)if(q2>=bl&&q2<=br&&botF[q2]>=0){sb+=botF[q2];nb++}OB[i]=nb?sb/nb/Hh-.5:null}top=top0;
+
+  return spr.cpf={W:W,bl:bl,br:br,T:T,B:B,OT:OT,OB:OB,mx:mx/Hh}}
 /* 기본 치수: 몸 윤곽 · 목(눈 뒤) 위치 · 망토 높이 */
 /* 화면 아래(중력)를 물고기 몸 좌표계로: fishFrame 과 같은 뒤집기 규칙 */
 function gLoc(ang){var fl=Math.cos(ang)<0;return [Math.sin(ang),fl?-Math.cos(ang):Math.cos(ang)]}
@@ -55,7 +61,7 @@ function capeFit(L,s,o){var spr=SPRITES[L.id];if(!spr||!spr.ok)return null;var p
   function kx(x){return (x/w+.5)*W-.5}
   var xb=((pf.bl+.5)/W-.5)*w,xh=((pf.br+.5)/W-.5)*w,Lb=xh-xb,bodyH=pf.mx*h,g=null;try{g=accGeom(L,s,o||{})}catch(e){}
   /* 목 = 눈 바로 뒤(아가미 자리) — 망토를 목 뒤에 걸고 앞에서 끈으로 묶음 */
-  var nx=g&&g.ex!=null?g.ex-Math.max((g.E||s*.12)*3.3,Lb*.15):xb+Lb*.68;nx=Math.max(xb+Lb*.45,Math.min(xh-Lb*.14,nx));
+  var nx=g&&g.ex!=null?g.ex-Math.max((g.E||s*.12)*2.4,Lb*.13):xb+Lb*.68;nx=Math.max(xb+Lb*.52,Math.min(xh-Lb*.14,nx));
   var nTop=(pf.OT?Math.max(at(kx(nx),pf.T),at(kx(nx),pf.OT)):at(kx(nx),pf.T))*h,nBot=at(kx(nx),pf.B)*h,eBot=g&&g.ex!=null?at(kx(g.ex),pf.B)*h:nBot;nBot=Math.min(nBot,Math.max(eBot,nTop+(eBot-nTop)*1.05));var Hc=Math.max(s*.34,Math.min(bodyH*.5,Lb*.2,s*.95));
   return {pf:pf,w:w,h:h,at:at,kx:kx,xb:xb,xh:xh,Lb:Lb,Hc:Hc,nx:nx,nTop:nTop,nBot:nBot,ex:g&&g.ex!=null?g.ex:xh}}
 function capePathFit(L,s,o,ph,gv){var F=capeFit(L,s,o);if(!F)return null;gv=gv||[0,1];var pf=F.pf,h=F.h,at=F.at,kx=F.kx,Lb=F.Lb,Hc=F.Hc,xa=F.nx,xt=F.xb-Lb*.12,top=[],bot=[],i,N=12;
@@ -184,7 +190,7 @@ function drawCloak(c,id,F,ph,gv){var C=CAPE[id];if(!C||!F)return;var Q=cloakPath
   else{[HP,FP].forEach(function(P){c.beginPath();c.moveTo(P[0][0],P[0][1]);for(var q=1;q<P.length;q++)c.lineTo(P[q][0],P[q][1]);c.lineWidth=Hc*.16+lw*2;c.strokeStyle='#0B2C4A';c.lineCap='round';c.lineJoin='round';c.stroke();c.lineWidth=Hc*.16;c.strokeStyle=C.tr;c.stroke()})}}
 /* 목끈(금 단추) · 턱 밑 흰 방울 */
 function drawStrap(c,id,F,ph,gv,GI){var C=CAPE[id];if(!C||!F)return;gv=gv||[0,1];var th=Math.max(4,F.nBot-F.nTop),Hc=F.Hc,nx=F.nx+th*.05,bw=Math.max(1.3,Math.min(th*.055,Hc*.14)),ga=Math.atan2(gv[1],gv[0]);
-  var p0=GI?[GI.ax+GI.Wi*.06*GI.sx,GI.ay+GI.Hi*.16*GI.sy]:[nx,F.nTop-Hc*.08],p1=[nx+th*.1,F.nTop+th*.55],p2=[nx+th*.06,F.nBot-th*.04];
+  var p0=GI&&GI.btn?GI.btn:GI?[GI.ax+GI.Wi*.06*GI.sx,GI.ay+GI.Hi*.16*GI.sy]:[nx,F.nTop-Hc*.08],p1=[nx+th*.1,F.nTop+th*.55],p2=[nx+th*.06,F.nBot-th*.04];
   c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(p0[0],p0[1]);c.quadraticCurveTo(p1[0],p1[1],p2[0],p2[1]);c.lineWidth=bw+1.6;c.strokeStyle='rgba(42,11,16,.8)';c.stroke();c.lineWidth=bw;c.strokeStyle=C.va||C.a;c.stroke();
   c.beginPath();c.moveTo(p0[0]+bw*.2,p0[1]);c.quadraticCurveTo(p1[0]+bw*.2,p1[1],p2[0],p2[1]-bw*.2);c.lineWidth=bw*.3;c.strokeStyle='rgba(255,255,255,.3)';c.stroke();
   gold(c,p0[0]+(p1[0]-p0[0])*.35,p0[1]+(p1[1]-p0[1])*.35,bw*.55);gold(c,p2[0],p2[1],bw*.6);
@@ -210,12 +216,58 @@ var CKC={};function capeK(L,id){if(CKC[L.id]!=null)return CKC[L.id];var key=CAPE
     var k=1,cv=cover(1),tries=0;while(cv>.45&&k>.55&&tries<6){k*=Math.max(.8,Math.sqrt(.45/cv));cv=cover(k);tries++}t=t0;try{cvFree(cv1);cvFree(cv2)}catch(e){}
     return CKC[L.id]=Math.max(.55,k)}catch(e){return CKC[L.id]=1}}
 function G0w(F){return (F.nx-F.xb)/3}
-function drawCapeImg(c,id,F,ph,gv,L){var key=CAPE_IMG[id],im=key&&hwAcs(key);if(!im)return null;gv=gv||[0,1];var G=capeImgGeom(F,im,L?capeK(L,id):1),S=Math.max(12,Math.min(40,Math.round(G0w(F)))),i,Hc=F.Hc;
-  for(i=0;i<S;i++){var x0=G.Wi*i/S,x1=G.Wi*(i+1)/S,xm=(x0+x1)/2,u=Math.max(0,(CAX*G.Wi-xm)/(CAX*G.Wi)),
-      dy=Math.sin(ph-u*4)*Hc*.28*u*u+Math.sin(ph*1.3-u*2.6+1)*Hc*.08*u+gv[1]*Hc*.35*u*u,dx=gv[0]*Hc*.5*u*u,
-      sq=1+Math.sin(ph*1.1-u*3.4)*.03*u;
-    var ov=Math.min(3,G.Wi-x1);c.drawImage(im,x0,0,x1-x0+ov,G.Hi,G.ax+(x0-CAX*G.Wi)*G.sx+dx,G.ay-CAY*G.Hi*G.sy*sq+dy,(x1-x0+ov)*G.sx,G.Hi*G.sy*sq)} /* 조각 사이 틈(돌렸을 때 가는 줄)이 안 보이게 3px 겹침 */
-  return G}
+/* ===== 망토 6차(12/1 늑구 '입체감 있게 · 핏하게, 맞을 때까지 공학적으로') — 몸에 맞춰 휘는 그림 =====
+   ① 그림 열(세로 줄)마다 천의 윗단 ct · 아랫단 cb 를 미리 재 둠(capeIP)
+   ② 그림 가로는 목(CAX) → 꼬리 시작까지 늘이고, 열마다 그 자리 물고기 '진짜 등선(OT)'에 윗단을 붙이고 몸 두께의 CF 만큼 아래로 덮게 세로 배율을 따로 정함
+      → 등이 굽은 물고기 · 긴 물고기 · 납작한 물고기 모두 등을 따라 착 붙고, 배 아래로 넘치지 않음(크기 줄이기 capeK 필요 없음)
+   ③ 입체: 그림에 미리 굽는 명암(윗단 등줄기 빛 · 아래로 갈수록 몸을 감아 돌아가며 어두움) + 몸에 지는 그림자 한 겹
+   ④ 펄럭임: 윗단은 등에 붙인 채 아랫단만 늘었다 줄었다(목에서 멀수록 크게) + 꼬리 쪽 끝자락만 살짝 들썩 */
+var CF=.6,CLIFT=.035,CIP={};
+/* 그림을 한 번 '펴기': 열마다 천 윗단을 맨 위(0)로 끌어올림 → 윗단이 곧은 그림. 아랫단(털 단) 모양 · 길이 차이는 그대로 → 몸에 붙이면 아랫단만 그림대로 물결 */
+function capeIP(key,im){var o=CIP[key];if(o)return o;var Wi=im.naturalWidth,Hi=im.naturalHeight;if(!Wi)return null;
+  try{var cv=document.createElement('canvas');cv.width=Wi;cv.height=Hi;var x=cv.getContext('2d');x.drawImage(im,0,0);var d=x.getImageData(0,0,Wi,Hi).data,ct=[],cb=[],i,j,lx=Wi,rx=0;
+    for(i=0;i<Wi;i++){var tp=-1,bt=-1;for(j=0;j<Hi;j++)if(d[(j*Wi+i)*4+3]>110){if(tp<0)tp=j;bt=j}ct[i]=tp<0?null:tp;cb[i]=bt;if(tp>=0){if(i<lx)lx=i;if(i>rx)rx=i}}
+    for(i=0;i<Wi;i++)if(ct[i]==null){ct[i]=i<lx?ct[lx]:ct[rx];cb[i]=i<lx?cb[lx]:cb[rx]}
+    /* 윗단은 ±12px 부드럽게(털 결 때문에 들쭉날쭉하지 않게) */
+    var CT=[],hmax=0;for(i=0;i<Wi;i++){var a=0,n=0;for(j=i-24;j<=i+24;j++)if(j>=lx&&j<=rx){a+=ct[j];n++}CT[i]=n?a/n:ct[i];if(cb[i]-CT[i]>hmax)hmax=cb[i]-CT[i]}
+    var Hf=Math.ceil(hmax+6),fv=document.createElement('canvas');fv.width=Wi;fv.height=Hf;var f=fv.getContext('2d');for(i=lx;i<=rx;i++){var y0=Math.max(0,CT[i]-3);f.drawImage(cv,i,0,1,Hi,i,-y0,1,Hi)}
+    /* 열마다 아랫단까지 높이 H[i] (펴진 그림 기준) · 몸쪽 기준 높이 Href(목 ~ 끝 가운데값) */
+    var H=[],arr=[];for(i=0;i<Wi;i++){H[i]=Math.max(4,cb[i]-CT[i]+3);if(i>=lx&&i<=CAX*Wi)arr.push(H[i])}arr.sort(function(p,q){return p-q});var Href=arr[arr.length>>1]||Hf;
+    /* 명암 굽기: 위 12% 등줄기 빛 · 55%부터 몸을 감아 돌아가며 어두움 */
+    f.globalCompositeOperation='source-atop';var g=f.createLinearGradient(0,0,0,Hf);g.addColorStop(0,'rgba(255,240,235,.24)');g.addColorStop(.1,'rgba(255,240,235,0)');g.addColorStop(.45,'rgba(30,0,20,0)');g.addColorStop(.8,'rgba(30,0,25,.24)');g.addColorStop(1,'rgba(20,0,20,.34)');f.fillStyle=g;f.fillRect(0,0,Wi,Hf);
+    var sv=document.createElement('canvas');sv.width=Wi;sv.height=Hf;var y=sv.getContext('2d');y.globalAlpha=.11;for(var k=0;k<9;k++)y.drawImage(fv,(k%3-1)*7,(Math.floor(k/3)-1)*7);y.globalCompositeOperation='source-in';y.globalAlpha=1;y.fillStyle='#08101e';y.fillRect(0,0,Wi,Hf);
+    /* 등 너머 반대쪽 자락(어둡게) — 등줄기 위로 살짝 보여 망토가 몸을 감싼 듯 */var fa=document.createElement('canvas');fa.width=Wi;fa.height=Hf;var z=fa.getContext('2d');z.drawImage(fv,0,0);z.globalCompositeOperation='source-atop';z.fillStyle='rgba(25,5,15,.5)';z.fillRect(0,0,Wi,Hf);
+    try{cvFree(cv)}catch(e){}
+    return CIP[key]={im:fv,sh:sv,far:fa,Wi:Wi,Hi:Hf,H:H,Href:Href,lx:lx/Wi,rx:rx/Wi,ct:CT}}catch(e){return null}}
+/* 물고기 몸 좌표 X 에서 등선 · 배선 */
+function capeBody(F,X){var k=F.kx(X),top=(F.pf.OT?F.at(k,F.pf.OT):F.at(k,F.pf.T))*F.h,bot=(F.pf.OB?F.at(k,F.pf.OB):F.at(k,F.pf.B))*F.h;return [top,Math.max(top+2,bot)]}
+var CASP=1.25;function capeWarp(F,P,ph,gv){var nb0=capeBody(F,F.nx),xEnd=Math.max(F.xb+F.Lb*.03,Math.min(F.nx-F.Lb*.24,F.nx-CASP*((CAX-P.lx)*P.Wi)/P.Href*CF*(nb0[1]-nb0[0]))),sx=(F.nx-xEnd)/((CAX-P.lx)*P.Wi),x0i=P.lx*P.Wi,x1i=P.rx*P.Wi,S=Math.max(16,Math.min(36,Math.round((x1i-x0i)*sx/3.5))),i,R=[];gv=gv||[0,1];
+  var nb=capeBody(F,F.nx),thN=nb[1]-nb[0],cf=Math.max(.46,Math.min(.62,.62-.3*(thN/Math.max(1,F.nx-xEnd)-.45)));/* 짧고 둥근 물고기(아귀 · 블롭피시): 망토가 길이보다 1/1.6 넘게 높아지지 않게 */cf=Math.min(cf,(F.nx-xEnd)/(1.6*Math.max(1,thN)));cf*=F.cm||1;
+  for(i=0;i<S;i++){var a=x0i+(x1i-x0i)*i/S,b=x0i+(x1i-x0i)*(i+1)/S,xm=(a+b)/2,X=F.nx+(xm-CAX*P.Wi)*sx,u=Math.max(0,Math.min(1,(CAX*P.Wi-xm)/((CAX-P.lx)*P.Wi))),
+      bd=capeBody(F,Math.min(X,F.nx)),T=bd[1]-bd[0],hc=P.H[Math.round(xm)]||P.Href,
+      fl=1+(Math.sin(ph-u*4)*.07+Math.sin(ph*1.3-u*2.6+1)*.03)*u+gv[1]*.06*u*u,
+      sy=Math.min(cf*T/P.Href,.92*T/hc)*fl,
+      top=bd[0]-T*CLIFT-(u>.9?Math.max(0,Math.sin(ph*.9-u*3))*T*.06*(u-.9)*10:0),dx=gv[0]*T*.12*u*u;
+    R.push({a:a,b:b,X:X+dx,y0:top,sy:sy,T:T})}
+  /* 이웃 조각과 세로 배율 · 윗단을 한 번 더 부드럽게(계단 줄이기) */
+  for(var it=0;it<6;it++)for(i=1;i<S-1;i++){R[i].sy=(R[i-1].sy+2*R[i].sy+R[i+1].sy)/4;R[i].y0=(R[i-1].y0+2*R[i].y0+R[i+1].y0)/4}
+  return {R:R,sx:sx,xEnd:xEnd,thN:thN}}
+/* 덮는 비율 되먹임(12/1): 물고기마다 한 번, 몸과 망토를 따로 그려 몸의 42% 넘게 덮으면 망토 높이(cf)를 줄여 다시 재기(4번까지) */
+var CCM={},CCB=0;function capeCov(L,key,P){if(CCM[L.id]!=null)return CCM[L.id];if(CCB)return 1;CCB=1;var m=1;
+  try{var sz=48,Wd=sz*5,a1=document.createElement('canvas'),b1=document.createElement('canvas');a1.width=b1.width=a1.height=b1.height=Wd;var a=a1.getContext('2d'),b=b1.getContext('2d'),t0=t;t=0;var F=capeFit(L,sz,{});
+    if(F){drawFish(a,Wd/2,Wd/2,sz,0,L,{});var d1=a.getImageData(0,0,Wd,Wd).data,fish=0,i;for(i=3;i<d1.length;i+=4)if(d1[i]>100)fish++;
+      for(var it=0;it<4;it++){F.cm=m;b.clearRect(0,0,Wd,Wd);b.save();fishFrame(b,Wd/2,Wd/2,0,L,{},sz);drawCapeImg(b,null,F,0,[0,1],null,P);b.restore();var d2=b.getImageData(0,0,Wd,Wd).data,n=0;for(i=3;i<d2.length;i+=4)if(d1[i]>100&&d2[i]>100)n++;var cv=fish?n/fish:0;
+        if(cv<=.42)break;m*=Math.max(.7,.42/cv)}}t=t0;try{cvFree(a1);cvFree(b1)}catch(e){}}catch(e){}CCB=0;return CCM[L.id]=Math.max(.5,m)}
+function drawCapeImg(c,id,F,ph,gv,L,P0){var key=id&&CAPE_IMG[id],im=key&&hwAcs(key),P=P0;if(!P){if(!im)return null;P=capeIP(key,im)}if(!P)return null;if(L)F.cm=capeCov(L,key,P);var W=capeWarp(F,P,ph,gv),R=W.R,n=R.length,i,r;
+  /* 조각 경계의 윗단 높이(이웃 평균) → 조각을 기울여(shear) 그려 윗단이 계단 없이 이어지게 */
+  var yE=[],sE=[];for(i=0;i<=n;i++){var A=R[Math.max(0,i-1)],B=R[Math.min(n-1,i)];yE[i]=(A.y0+B.y0)/2;sE[i]=(A.sy+B.sy)/2}
+  function strip(img,i,dy,ks){var r=R[i],wd=(r.b-r.a)*W.sx,xL=r.X-wd/2,k=(yE[i+1]-yE[i])/wd,sy=(sE[i]+sE[i+1])/2*ks,op=img===P.im;
+    c.save();c.transform(1,k,0,1,xL,yE[i]+dy);c.drawImage(img,r.a,0,r.b-r.a,P.Hi,0,0,wd+(op?.6:.05),P.Hi*sy);c.restore()}
+  if(P.far){for(i=0;i<n;i++){var r0=R[i],uu=(r0.a+r0.b)/2/P.Wi;if(uu<CAX-.1)strip(P.far,i,-r0.T*.06,.28)}}
+  if(P.sh)for(i=0;i<n;i++)strip(P.sh,i,R[i].T*.07,1);
+  for(i=0;i<n;i++)strip(P.im,i,0,1);
+  var bx=605,rb=R[0];for(i=0;i<R.length;i++)if(R[i].a<=bx&&R[i].b>bx)rb=R[i];
+  return {th:Math.max(4,F.nBot-F.nTop),xl:W.xEnd,btn:[F.nx+(bx-CAX*P.Wi)*W.sx,rb.y0+(100-P.ct[bx]+3)*rb.sy],R:R,P:P}}
 function capeTrace(c,P){var i;c.beginPath();c.moveTo(P.top[0][0],P.top[0][1]);for(i=1;i<P.top.length;i++){var a=P.top[i-1],b=P.top[i];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}
   var e=P.top[P.top.length-1],f=P.bot[P.bot.length-1];c.lineTo(e[0],e[1]);
   /* 끝단: 살짝 물결 · 왕관 망토는 뾰족 3갈래 */c.quadraticCurveTo((e[0]+f[0])/2-(f[1]-e[1])*.12,(e[1]+f[1])/2,f[0],f[1]);
@@ -343,7 +395,7 @@ var drawFishDecoCP=drawFishDeco;drawFishDeco=function(c,pts,x,y,s,ang,L,o){var q
 /* 망토 천(등을 덮음) · 목끈 · 매듭 · 방울은 몸 앞에: accFront(모자 · 얼굴) 바로 앞 → 모자 · 안경이 그 위. 뒤 레이어엔 전설 망토 빛만 */
 var accFrontCP=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CAPE_ON&&q&&q.cape&&CAPE[q.cape]&&capeOK(L)){c.save();try{var ph=t*4+((o&&o.phase)||0),F=capeFit(L,s,o||{});if(F){var m0=c.getTransform?c.getTransform():null;fishFrame(c,x,y,ang,L,o||{},s);var GI=drawCapeImg(c,q.cape,F,ph,gLoc(ang),L);if(GI){drawStrap(c,q.cape,F,ph,gLoc(ang),GI);
   /* 등지느러미 구멍: 실제 등선 위쪽(망토가 덮은 구간)만 잘라 물고기를 한 번 더 그림 → 지느러미가 망토를 뚫고 나온 것처럼 */
-  if(m0&&F.pf.OT){var pf=F.pf,xl=GI.ax-CAX*GI.Wi*GI.sx,xr=F.nx-GI.th*.18,N2=18,k2,up=GI.th*4;c.beginPath();c.moveTo(xl,-up+F.nTop);for(k2=0;k2<=N2;k2++){var xx=xr+(xl-xr)*(1-k2/N2),kk=F.kx(xx),v=F.at(kk,pf.OT);c.lineTo(xx,v*F.h-GI.th*.03)}c.lineTo(xr,-up+F.nTop);c.closePath();c.clip();c.setTransform(m0);drawFish(c,x,y,s,ang,L,o||{})}}}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
+  if(m0&&F.pf.OT){var pf=F.pf,xl=GI.xl!=null?GI.xl:GI.ax-CAX*GI.Wi*GI.sx,xr=F.nx-GI.th*.18,N2=18,k2,up=GI.th*4;c.beginPath();c.moveTo(xl,-up+F.nTop);for(k2=0;k2<=N2;k2++){var xx=xr+(xl-xr)*(1-k2/N2),kk=F.kx(xx),v=F.at(kk,pf.OT);c.lineTo(xx,v*F.h-GI.th*.03)}c.lineTo(xr,-up+F.nTop);c.closePath();c.clip();c.setTransform(m0);drawFish(c,x,y,s,ang,L,o||{})}}}}catch(e){}c.restore()}return accFrontCP.apply(this,arguments)};
 /* 상점 아이콘: 망토는 망토만 */
 var accIconCP=accIcon;accIcon=function(A){if(!A||A.slot!=='cape')return accIconCP(A);var S=56,k=2,cv=document.createElement('canvas');cv.width=S*k;cv.height=S*k;cv.className='accico';var c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);
   try{var im0=CAPE_IMG[A.id]&&hwAcs(CAPE_IMG[A.id]);if(im0){var w0=S*.96,h0=w0*im0.naturalHeight/im0.naturalWidth;c.drawImage(im0,(S-w0)/2,(S-h0)/2,w0,h0)}else capeIcon(c,A.id,S)}catch(e){}return cv};

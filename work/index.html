@@ -18314,7 +18314,7 @@ function show(cb){if(el)return;after=cb||null;i=0;el=document.createElement('div
   var sx=null;el.addEventListener('pointerdown',function(e){sx=e.clientX});el.addEventListener('pointerup',function(e){if(sx==null)return;var dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)go(dx<0?1:-1)});
   PG.forEach(function(p){var q=new Image();q.src=img(p.k)});draw();try{crumb('up137')}catch(e){}}
 /* 소식 창 대신 소개 → 끝나면 다음 소식(건너뛴 버전 소식)이 있으면 이어서 */
-var newsOpenU=newsOpen;newsOpen=function(v){if(v===UPV&&!el){show(function(){if(NEWS_Q.length){var nv=NEWS_Q.shift();setTimeout(function(){newsOpenU(nv)},350)}else setTimeout(function(){try{updShow()}catch(e){}},600)});return true}return newsOpenU.apply(this,arguments)};
+var newsOpenU=newsOpen;newsOpen=function(v){if(v===UPV&&!el&&!save.up137){show(function(){if(NEWS_Q.length){var nv=NEWS_Q.shift();setTimeout(function(){newsOpenU(nv)},350)}else setTimeout(function(){try{updShow()}catch(e){}},600)});return true}return newsOpenU.apply(this,arguments)};
 /* 돌아왔을 때 보상 · 출석 등과 소식이 같이 있으면 '어서 오세요' 창(welShow)에 소식이 들어감 → 1.1.37 소식은 빼고 소개를 먼저, 끝나면 나머지 창 */
 try{var welShowU=welShow;welShow=function(news,away,got,rows){if(news&&news.indexOf(UPV)>=0&&!el&&!save.up137){var rest=news.filter(function(v){return v!==UPV}),nn=rest.length?rest:null;show(function(){if(nn||away||(got&&got.length)||(rows&&rows.length))setTimeout(function(){try{welShowU(nn,away,got,rows)}catch(e){}},300)});return}return welShowU.apply(this,arguments)}}catch(e){}
 /* 1.1.37 소식 줄(설정 › 업데이트 소식 · 스토어 글과 같은 내용) */

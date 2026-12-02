@@ -41,3 +41,5 @@
   var co=setInterval(function(){var ok=0;['.svch-tools','#modePick .mpick','#boostSheet .row','.sveq-bb'].forEach(function(q){var e=document.querySelector(q);if(e&&!e.__fo){e.__fo=1;new MutationObserver(run).observe(e,{childList:true,subtree:true,characterData:true})}if(e)ok++});if(ok>=4)clearInterval(co)},1500);
   window.__uiFit=function(){[].forEach.call(document.querySelectorAll(SEL),fit);nav()};
 }catch(e){}})();
+/* 1.1.38 소식 줄(설정 › 업데이트 소식 · 스토어 새 소식과 같은 내용, 번역 tr_1138 → tr_crown.js) */
+try{(function(){var K=["🧥 꾸미기 새 칸 「망토」: 망토 5종 + 주간 1위 10회 전설 망토 · 지금은 흰동가리 · 베타가 입어요", "🧩 먹이사슬 퍼즐: 스테이지 고르기(깬 단계 다시 하며 별 모으기) · 별 기준 표시 · 더 커진 어항 · 손맛 진동", "🏘 마을: 꽃게가 수레를 끌고, 택배 거북이 짐을 싣고 배달해요", "🌍 여러 언어에서 글자가 잘리거나 겹치던 화면을 다듬었어요"];NEWS['1.1.38']=K.map(function(k){return T(k)}).concat(NEWS['1.1.38']||[])})()}catch(e){}

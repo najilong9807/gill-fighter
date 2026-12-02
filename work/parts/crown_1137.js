@@ -468,4 +468,18 @@ var st=document.createElement('style');st.textContent='.crt{display:inline-block
 
 /* 소식 줄(설정 › 업데이트 소식 · 스토어 새 소식과 같은 내용) */
 try{var NV=NEWS['1.1.37'];if(NV&&NV.indexOf('👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')<0)NV.push(CAPE_ON?'🧥 꾸미기에 「망토」 칸 새로: 망토 5종 · 주간 1위 전용 꾸미기 4종(리본 · 트로피 · 왕관 · 전설 망토)':'🏆 주간 1위 전용 꾸미기 3종: 챔피언 리본(1회) · 금 트로피(3회) · 챔피언 왕관(5회)','👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')}catch(e){}
+/* 12/2 늑구 '힉스필드 만든 물고기만 적용하자 일단' — 망토를 입으면 흰동가리 · 베타는 망토 입은 그림(svart/cs_<물고기>_<색>.webp)으로 바꿔 그림.
+   그림은 원본 틀 가운데 기준으로 위아래 · 양옆 같은 여백(kx · ky 배) → 크기 · 위치는 원본 그대로. 5색은 빨강 망토 그림의 빨강만 색을 바꾼 것.
+   나머지 물고기는 지금처럼 코드 망토 */
+var CSPR={clownfish:[1.0300,1.0351],betta:[1.0429,1.0492]},CSCOL={cp_red:'red',cp_weed:'weed',cp_night:'night',cp_pirate:'pirate',cp_dragon:'dragon',ch_cape:'champ'},CSO={},CS_NOW=null;
+function csReg(k,src){var im=new Image(),o={img:im,ok:false,pad:44};im.onload=function(){try{o.lit=litCanvas(im);o.shadow=tintCanvas(im,10,'#08344E',0);o.white=glowCanvas(im,44,'#E8FDFF');o.red=glowCanvas(im,44,'#FF2424');o.ok=true;menuDirty=true}catch(e){}};im.src=src;return o}
+function capeSpr(fid,cid){var K=CSPR[fid],col=CSCOL[cid];if(!K||!col)return null;var k=fid+'_'+col,o=CSO[k];if(!o){o=CSO[k]=csReg(k,'svart/cs_'+k+'.webp');o.kx=K[0];o.ky=K[1]}return o.ok?o:null}
+/* 크기는 원본 그림 기준으로 재고 여백만큼 키움 */
+var spriteDimsCS=spriteDims;spriteDims=function(spr,s){if(spr&&spr.csBase){var d=spriteDimsCS(spr.csBase,s);return [d[0]*spr.kx,d[1]*spr.ky]}return spriteDimsCS(spr,s)};
+/* 망토 입은 물고기: 몸 그릴 때만 그림을 바꿔 끼움(모자 자리 · 크기 판정은 원본 그림 그대로) */
+var drawFishCS=drawFish;drawFish=function(c,x,y,s,ang,L,o){var cs=CS_NOW;if(cs&&L&&cs.fid===L.id){var b=SPRITES[L.id];if(b&&b.ok){cs.o.csBase=b;SPRITES[L.id]=cs.o;try{return drawFishCS.apply(this,arguments)}finally{SPRITES[L.id]=b}}}return drawFishCS.apply(this,arguments)};
+var drawFishDecoCS=drawFishDeco;drawFishDeco=function(c,pts,x,y,s,ang,L,o){var q=(o&&o.q)||accOf(L.id),cs=CAPE_ON&&q&&q.cape&&L&&capeSpr(L.id,q.cape);if(!cs)return drawFishDecoCS.apply(this,arguments);
+  var pv=CS_NOW;CS_NOW={fid:L.id,o:cs};try{return drawFishDecoCS.apply(this,arguments)}finally{CS_NOW=pv}};
+/* 그림 망토를 입은 물고기엔 코드 망토를 안 그림(모자 · 얼굴은 그대로) */
+var accFrontCS=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CS_NOW&&L&&CS_NOW.fid===L.id&&q&&q.cape){var q2={},k;for(k in q)q2[k]=q[k];delete q2.cape;return accFrontCS.call(this,c,q2,x,y,s,ang,L,o,g)}return accFrontCS.apply(this,arguments)};
 }catch(e){try{console.error('crown_1137',e)}catch(_){}}})();

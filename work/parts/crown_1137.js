@@ -430,7 +430,7 @@ try{var campBossCH=campBoss;campBoss=function(){var r=campBossCH.apply(this,argu
 var hwListCH=hwList;hwList=function(arr,own){var r=hwListCH.apply(this,arguments);try{if(arr===ACC)ACC.forEach(function(A){if(A.ch&&r.indexOf(A)<0)r.push(A)})}catch(e){}return r};
 /* 상점 카드: 주간 1위 전용은 잠금 표시(미리보기는 됨) */
 var renderAccCH=renderAcc;renderAcc=function(){var r=renderAccCH.apply(this,arguments);try{if(CAPE_ON){var box=$('goodsAcc'),nt=$('capeNo'),Lc=null;try{Lc=byId(sel)}catch(x){}var no=accSlot==='cape'&&Lc&&!capeOK(Lc);if(no&&box){if(!nt){nt=document.createElement('p');nt.id='capeNo';nt.className='capeno'}nt.textContent=T('이 물고기는 망토를 입을 수 없어요');box.insertBefore(nt,box.firstChild);box.querySelectorAll('.good.acc button.buy').forEach(function(bt){if(bt.textContent===T('입히기'))bt.disabled=true})}else if(nt&&nt.parentNode)nt.parentNode.removeChild(nt)}}catch(e){}try{CH.forEach(function(o){var g=$('acc-'+o.id);if(!g)return;var own=ownsAcc(o.id),em=g.querySelector('em'),bt=g.querySelector('button.buy');g.classList.add('chonly');
-    if(!own){if(em){em.textContent=fmN('주간 1위 {n}회면 받아요',o.n);em.className='chtag'}if(bt){bt.textContent='🔒 👑'+o.n;bt.disabled=true}}
+    if(!own){if(em){em.textContent=fmN('주간 1위 {n}회면 받아요',o.n);em.className='chtag'}if(bt){bt.textContent='🔒 🏆'+o.n;bt.disabled=true}}
     else if(em&&em.textContent===T('가지고 있어요')){em.textContent=T('주간 1위 전용');em.className='chtag'}})}catch(e){}return r};
 
 /* ---------- 내 주간 1위 횟수 → 전용 꾸미기 받기 ---------- */
@@ -447,23 +447,49 @@ var CRR={};var lbReqCR=lbReq;lbReq=function(path,body){var p=String(path||''),m0
   if(!a)return lbReqCR.apply(this,arguments);var key=a.p_mode+(a.p_week?(a.p_prev?'_p':'_w'):'_a'),self=this,args=arguments;
   return lbReqCR('rpc/gf_top_cc2',a).then(function(rows){if(!Array.isArray(rows))throw 0;CRR[key]=rows;setTimeout(crDeco,0);return rows}).catch(function(){return lbReqCR.apply(self,args)})};
 function crBadge(nm,ct,w){if(!nm||nm.dataset.cr)return;nm.dataset.cr=1;var row=nm.querySelector('.lbnmrow')||nm;
-  if(ct>0){var b=document.createElement('i');b.className='crt';b.textContent=RM[ct-1];b.style.background=CCOL[ct-1];row.insertBefore(b,row.firstChild)}
-  if(w>0){var wv=document.createElement('i');wv.className='crw';wv.textContent='👑'+w;wv.title=fmN('주간 1위 {n}회',w);var sm=nm.querySelector('small');if(sm){wv.classList.add('crs');sm.insertBefore(wv,sm.firstChild)}else row.appendChild(wv)}
-  if(ct>=4){nm.classList.add('crb');nm.style.setProperty('--crc',CCOL[ct-1])}}
+  if(ct>0){var b=crChip(ct);row.insertBefore(b,row.firstChild)}
+  if(w>0){var wv=document.createElement('i');wv.className='crw';wv.textContent='🏆'+w;wv.title=fmN('주간 1위 {n}회',w);var sm=nm.querySelector('small');if(sm){wv.classList.add('crs');sm.insertBefore(wv,sm.firstChild)}else row.appendChild(wv)}
+  /* 12/2 늑구 '저 테두리 왜 생기는겨 없애도 되고' → 금 왕관(4) 이상 이름 테두리 뺌 */}
 function nickOf(nm){var row=nm.querySelector('.lbnmrow')||nm,i,x='';for(i=0;i<row.childNodes.length;i++){var n=row.childNodes[i];if(n.nodeType===3)x+=n.nodeValue}return x.trim()}
 function crDeco(){try{var box=$('lbList');if(!box)return;var m=lbMode,wk=lbPer==='week'&&!/^(camp|surv|puzs)$/.test(m),rows=CRR[m+(wk?'_w':'_a')]||[];
   Array.prototype.forEach.call(box.querySelectorAll('li'),function(li){var nm=li.querySelector('.bnm');if(!nm||nm.dataset.cr)return;
     if(li.classList.contains('me')&&(li.classList.contains('mine')||!rows.length)){crBadge(nm,myTier(),wk1());return}
     var r=rows[(+li.dataset.r||0)-1];if(!r)return;var tx=nickOf(nm);if(tx&&netClean(r.nick)!==tx)return;crBadge(nm,r.ct|0,r.w1|0)});
-  var pv=$('lbPrev'),pr=CRR[m+'_p'];if(pv&&pr)Array.prototype.forEach.call(pv.querySelectorAll('.pd'),function(d){var k=/\bp(\d)\b/.exec(d.className),r=k&&pr[+k[1]-1],nm=d.querySelector('.pd-nm');if(r&&nm&&!nm.dataset.cr){nm.dataset.cr=1;if((r.w1|0)>0){var w=document.createElement('i');w.className='crw';w.textContent='👑'+(r.w1|0);nm.appendChild(w)}}});
-  var lg0=$('crLeg');if(!lg0){lg0=document.createElement('p');lg0.id='crLeg';lg0.className='crleg';box.parentNode.insertBefore(lg0,box.nextSibling)}lg0.textContent=T('👑 숫자 = 역대 주간 1위 횟수 · Ⅰ~Ⅷ = 왕관 등급(싱글 최고 점수)')}catch(e){}}
+  var pv=$('lbPrev'),pr=CRR[m+'_p'];if(pv&&pr)Array.prototype.forEach.call(pv.querySelectorAll('.pd'),function(d){var k=/\bp(\d)\b/.exec(d.className),r=k&&pr[+k[1]-1],nm=d.querySelector('.pd-nm');if(r&&nm&&!nm.dataset.cr){nm.dataset.cr=1;if((r.w1|0)>0){var w=document.createElement('i');w.className='crw';w.textContent='🏆'+(r.w1|0);nm.appendChild(w)}}});
+  crHelpBtn(box)}catch(e){}}
+/* 12/2 늑구 '저 표시가 뭘 의미하는지 모르겠음 · 숫자표시도 메뉴랑 결 맞게 · 랭킹보드에 설명판' →
+   로마 숫자(Ⅰ~Ⅷ) 대신 왕관 그림 + 1~8(홈 왕관과 같은 숫자) · 주간 1위 횟수는 🏆 · 순위 위에 '랭킹 표시 설명' 단추 → 설명판 */
+var CR_SVG='<svg viewBox="0 0 18 14" aria-hidden="true"><path d="M1.5 11.2 2.6 3.4l4 3.5L9 1.6l2.4 5.3 4-3.5 1.1 7.8z"/><rect x="2" y="12" width="14" height="2" rx="1"/></svg>';
+function crChip(ct){var b=document.createElement('i');b.className='crt'+((ct===5||ct===6||ct===8)?' dk':'');b.innerHTML=CR_SVG+'<b>'+ct+'</b>';b.style.background=CCOL[ct-1];b.setAttribute('role','img');b.setAttribute('aria-label',T('왕관 등급')+' '+ct);return b}
+var CR_NM=['산호 왕관','소라 왕관','은 왕관','금 왕관','루비 왕관','사파이어 왕관','다이아 왕관','심해 왕관'],CR_TH=[300,1000,2500,5000,10000,25000,60000,150000];
+function crHelpBtn(box){try{var o=$('crLeg');if(o)o.remove();var me=$('lbMe'),at=me||box,b=$('crHelpB');if(!b){b=document.createElement('button');b.type='button';b.id='crHelpB';b.className='crhelpb';b.addEventListener('click',function(e){e.stopPropagation();crHelp()})}
+  b.textContent='ⓘ '+T('랭킹 표시 설명');if(b.parentNode!==at.parentNode||b.previousSibling!==at)at.parentNode.insertBefore(b,at.nextSibling)}catch(e){}}
+function crHelp(){var el=$('crHelp');if(!el){el=document.createElement('div');el.className='overlay';el.id='crHelp';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','crHH');
+    el.innerHTML='<div class="panel"><h1 id="crHH"></h1><div class="crh-list" id="crHL"></div><div class="row"><button class="btn" type="button" id="crHOk"></button></div></div>';document.body.appendChild(el);
+    var cl=function(){el.hidden=true};$('crHOk').addEventListener('click',cl);el.addEventListener('click',function(e){if(e.target===el)cl()})}
+  $('crHH').textContent=T('랭킹 표시 설명');$('crHOk').textContent=T('확인');
+  var h='<div class="crh-sec"><div class="crh-k">'+crChip(1).outerHTML+'~'+crChip(8).outerHTML+'</div><div><b>'+T('왕관 등급')+'</b><small>'+T('싱글 최고 점수를 넘길 때마다 1 → 8로 올라가요')+'</small></div></div><div class="crh-grid">';
+  for(var i=0;i<8;i++)h+='<span>'+crChip(i+1).outerHTML+'<em>'+T(CR_NM[i])+'</em><small>'+fmN('{n}점부터',CR_TH[i])+'</small></span>';
+  h+='</div>';
+  var row=function(k,t,d){return '<div class="crh-sec"><div class="crh-k">'+k+'</div><div><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</div></div>'};
+  h+=row('<i class="crw">🏆3</i>',T('주간 1위 횟수'),T('끝난 주마다 1등을 하면 하나씩 늘어요'));
+  h+=row('<span class="crh-tt">💣 🦈 🔪</span>',T('1 · 2 · 3위 칭호'),T('바다 폭격기')+' · '+T('아가미 분쇄기')+' · '+T('지느러미 살인마'));
+  h+=row('<span class="crh-fl">🇰🇷</span>',T('나라 국기'),T('기기 지역 설정의 나라예요 · 설정에서 끌 수 있어요'));
+  h+=row('<span class="lbmetag">'+T('나')+'</span>',T('내 기록'),T('초록 테두리가 반짝이는 줄이 나예요'));
+  $('crHL').innerHTML=h;el.hidden=false;try{crumb('crHelp')}catch(e){}}
 try{var mo=new MutationObserver(function(){setTimeout(crDeco,0)});['lbList','lbPrev'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true})})}catch(e){}
 var lbShowCR=lbShow;lbShow=function(){var r=lbShowCR.apply(this,arguments);crSync();setTimeout(crDeco,0);return r};
 
 var st=document.createElement('style');st.textContent='.crt{display:inline-block;min-width:17px;height:16px;padding:0 3px;margin-right:4px;border-radius:8px;font:800 10px/16px sans-serif;color:#2b1b00;text-align:center;vertical-align:1px;font-style:normal;box-shadow:inset 0 -1px 0 rgba(0,0,0,.2)}'+
  '.lbnmrow .crt{margin-right:3px}.crw{display:inline-block;margin-left:5px;font:800 12px/1 sans-serif;color:#8A5E00;background:#FFF1C2;border-radius:8px;padding:2px 5px;font-style:normal;white-space:nowrap;vertical-align:1px}'+
  '.bnm.crb{box-shadow:inset 0 0 0 2px var(--crc);border-radius:10px;padding:2px 7px}.crw.crs{margin:0 5px 0 0;font-size:11px;padding:1px 5px}.pd-nm .crw{display:block;margin:2px auto 0;width:max-content}'+
- '.capeno{grid-column:1/-1;margin:4px 4px 10px;padding:8px 10px;border-radius:12px;background:#FFF1C2;color:#7A5A00;font-size:13px;text-align:center}.crleg{margin:6px 4px 0;font-size:11.5px;line-height:1.4;color:#56627C;text-align:center}'+
+ '.capeno{grid-column:1/-1;margin:4px 4px 10px;padding:8px 10px;border-radius:12px;background:#FFF1C2;color:#7A5A00;font-size:13px;text-align:center}'+
+ '.crt{display:inline-flex!important;align-items:center;gap:1px;width:max-content;height:17px;min-width:0;padding:0 5px 0 4px;font-family:var(--disp)!important;font-weight:400;color:#3A2600;flex:none}.bnm>.crt{align-self:flex-start}.crt svg{width:12px;height:10px;fill:currentColor;flex:none}.crt b{font:inherit;font-size:12px;line-height:17px}.crt.dk{color:#fff;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}'+
+ '.crhelpb{display:block;margin:2px auto 8px;padding:5px 12px;border:0;border-radius:14px;background:#E3F1FB;color:#1C5A86;font-family:var(--disp);font-size:13px;cursor:pointer}'+
+ '#crHelp{z-index:47}#crHelp .panel{max-width:400px;text-align:left}#crHelp h1{font-size:22px;margin:2px 0 8px;text-align:center}#crHelp .crh-list{max-height:62vh;overflow:auto}'+
+ '#crHelp .crh-sec{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px solid rgba(0,0,0,.07)}#crHelp .crh-k{display:flex;align-items:center;justify-content:center;gap:2px;font-weight:700}#crHelp .crh-sec b{display:block;font-size:15px}#crHelp .crh-sec small{display:block;font-size:12.5px;opacity:.8;line-height:1.35}'+
+ '#crHelp .lbmetag{display:inline-block;padding:0 6px;border-radius:7px;background:#2E9A4B;color:#fff;font-size:12px}#crHelp .crh-grid{display:grid;grid-template-columns:1fr;gap:3px;padding:6px 6px 10px;border-bottom:1px solid rgba(0,0,0,.07)}#crHelp .crh-grid span{display:flex;align-items:center;gap:6px;font-size:13.5px;min-width:0;padding:0 8px}#crHelp .crh-grid em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#crHelp .crh-grid small{margin-left:auto;opacity:.7;font-size:12px;white-space:nowrap}'+
+ '#crHelp .crh-bd{box-shadow:inset 0 0 0 2px var(--crc);border-radius:10px;padding:2px 8px;font-size:13px}#crHelp .crh-tt{font-size:15px;white-space:nowrap}#crHelp .crh-fl{font-size:20px}#crHelp .crw{margin:0}'+
  '.good.acc .chtag{color:#7A5A00;background:#FFF1C2;border-radius:8px;padding:1px 6px;font-style:normal;font-size:11px;line-height:1.25;white-space:normal;display:block;max-width:100%;box-sizing:border-box;text-align:center;overflow-wrap:anywhere}.good.acc.chonly{box-shadow:inset 0 0 0 2px #FFD54F}'+
  (CAPE_ON?'.acc-seg{max-width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:center}.acc-seg button{padding-left:9px!important;padding-right:9px!important;min-width:0!important}':'');document.head.appendChild(st);
 

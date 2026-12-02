@@ -18399,7 +18399,8 @@ function capePath(g,ph){var L=g.len,H=g.ht,ax=g.hx-L*.1,ay=g.hy+H*.06,Lc=L*.95,t
   return {top:top,bot:bot,ax:ax,ay:ay}}
 /* 1.1.38 핏: 물고기 그림의 실제 등선(윗 윤곽)을 읽어 그 위에 망토를 얹음 — 체형마다 길이 · 높이가 따라감 */
 var CAPE_NO={float:1,horse:1,manta:1,sun:1},CAPE_NO_ID={stingray:1,seaangel:1,moorish:1,giantsquid:1};
-function capeOK(L){return !!L&&!CAPE_NO[L.kind]&&!CAPE_NO_ID[L.id]}
+/* 12/2 늑구 '두 개만 넣어' — 망토는 그림을 만든 흰동가리 · 베타만 입음(CSPR). 다른 물고기 그림이 생기면 CSPR 에 넣으면 됨 */
+function capeOK(L){return !!L&&!!CSPR[L.id]&&!CAPE_NO[L.kind]&&!CAPE_NO_ID[L.id]}
 function capeProf(spr){if(spr.cpf!==undefined)return spr.cpf;var im=spr.img,W=96,Hh=Math.max(8,Math.round(96*im.height/im.width)),cc=document.createElement('canvas'),x,d,i,j;cc.width=W;cc.height=Hh;x=cc.getContext('2d');x.drawImage(im,0,0,W,Hh);
   try{d=x.getImageData(0,0,W,Hh).data}catch(e){try{cvFree(cc)}catch(_){}return spr.cpf=null}try{cvFree(cc)}catch(_){}
   var top=[],bot=[],xl=W,xr=-1;for(i=0;i<W;i++){top[i]=-1;bot[i]=-1;for(j=0;j<Hh;j++)if(d[(j*W+i)*4+3]>110){if(top[i]<0)top[i]=j;bot[i]=j}if(top[i]>=0){if(i<xl)xl=i;if(i>xr)xr=i}}

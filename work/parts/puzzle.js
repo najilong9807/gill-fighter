@@ -21,6 +21,18 @@ function pickW(w){var t=0,i;for(i=0;i<w.length;i++)t+=w[i];var r=Math.random()*t
 function nfs(n){try{return nf(n)}catch(e){return String(n)}}
 function snd(k){try{if(typeof svSnd==='function')svSnd(k==='merge'?'lv':k==='drop'?'hit':k)}catch(e){}}
 function bz(p){try{buzz(p)}catch(e){}}
+/* 12/2 늑구 '퍼즐 햅틱 있어야겠다 손맛 부족' — 예전 bz([8]) 처럼 배열을 넘기면 buzz 가 세기를 못 읽어 아이폰은 전부 가장 약한 톡(LIGHT),
+   안드로이드는 6~8ms 라 거의 안 느껴졌음 → 퍼즐 전용 햅틱: 상황마다 세기 · 알림 · 연타를 따로. 설정 '진동 끄기'(save.vib===false)면 안 울림
+   한 칸 = [지연ms, 'L'|'M'|'H'(톡 세기) 또는 'ok'|'warn'|'err'(알림), 안드로이드 웹 진동 ms] */
+var HPAT={tick:[[0,'L',6]],drop:[[0,'L',12]],swap:[[0,'L',10]],
+  land0:[[0,'L',10]],land1:[[0,'M',18]],land2:[[0,'H',28]],
+  eat:[[0,'M',20]],full:[[0,'H',32]],chain2:[[0,'M',18],[70,'H',30]],chain3:[[0,'M',18],[60,'M',18],[120,'H',34]],
+  grow:[[0,'H',36]],grow2:[[0,'H',36],[90,'H',40]],whale:[[0,'H',40],[100,'H',40],[220,'ok',90]],
+  warn:[[0,'warn',50]],beat:[[0,'M',16]],win:[[0,'ok',60],[180,'H',40]],lose:[[0,'err',80]]},HPT=0;
+function hp(k){try{if(save.vib===false)return;var P=HPAT[k];if(!P)return;var now=performance.now();var soft=/^(tick|drop|swap|land0|land1|beat)$/.test(k);if(soft&&now-HPT<(k==='tick'?70:35))return;HPT=now;/* 먹기 · 자람 · 경고 · 끝은 안 거름 */
+  var Hp=typeof hapt==='function'?hapt():null;P.forEach(function(q){var f=function(){try{if(Hp){var r=q[1]==='ok'||q[1]==='warn'||q[1]==='err'?Hp.notification({type:q[1]==='ok'?'SUCCESS':q[1]==='warn'?'WARNING':'ERROR'}):Hp.impact({style:q[1]==='H'?'HEAVY':q[1]==='M'?'MEDIUM':'LIGHT'});if(r&&r.catch)r.catch(function(){})}else if(navigator.vibrate)navigator.vibrate(q[2])}catch(e){}};if(q[0])setTimeout(f,q[0]);else f()})}catch(e){}}
+/* 떨어진 물고기가 처음 닿을 때(바닥 · 다른 물고기): 크고 빠를수록 세게 */
+function hpLand(a,v){if(a.ld)return;a.ld=1;var t=Math.max(0,a.t),w=v/600+t/4;hp(w>1.6?'land2':w>.8?'land1':'land0')}
 /* 물고기 그림(크기마다 한 번) */
 function pic(t,sz){var k=t+':'+sz;if(pics[k])return pics[k];var L=(typeof byId==='function')&&byId(TIERS[t]);if(!L)return null;var spm=typeof SPRITES!=='undefined'&&SPRITES[L.id];
   if(!spm||!spm.ok){try{var pc=document.createElement('canvas');pc.width=pc.height=1;drawFish(pc.getContext('2d'),0,0,1,0,L,{px:1})}catch(e){}return null}
@@ -74,22 +86,22 @@ function step(dt){var B=PZ.b,i,j,a,b,ax=L0.ax,aw=L0.aw,floor=L0.ay+L0.ah;
   for(i=0;i<B.length;i++){a=B[i];if(a.leave&&performance.now()>a.leave){a.y-=700*dt;continue}a.vy+=G*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.vx*=.995;if(Math.abs(a.vx)>25)a.face=a.vx>0?1:-1;a.age+=dt}
   for(var it=0;it<4;it++){
     for(i=0;i<B.length;i++){a=B[i];if(a.dead||(a.leave&&performance.now()>a.leave))continue;
-      if(a.x-a.r<ax){a.x=ax+a.r;a.vx=Math.abs(a.vx)*.3}if(a.x+a.r>ax+aw){a.x=ax+aw-a.r;a.vx=-Math.abs(a.vx)*.3}if(a.y+a.r>floor){a.y=floor-a.r;if(a.vy>0)a.vy*=-.15;a.vx*=.96}
+      if(a.x-a.r<ax){a.x=ax+a.r;a.vx=Math.abs(a.vx)*.3}if(a.x+a.r>ax+aw){a.x=ax+aw-a.r;a.vx=-Math.abs(a.vx)*.3}if(a.y+a.r>floor){a.y=floor-a.r;if(!a.ld&&a.vy>80)hpLand(a,a.vy);if(a.vy>0)a.vy*=-.15;a.vx*=.96}
       for(j=i+1;j<B.length;j++){b=B[j];if(b.dead)continue;var dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,ov=a.r+b.r-d;if(ov<=0)continue;
         if(a.t>=0&&b.t>=0&&Math.abs(a.t-b.t)===1&&!a.m&&!b.m){if(a.t>b.t)eat(a,b);else eat(b,a);if(a.dead)break;continue}
         var nx=dx/d,ny=dy/d,ma=a.r*a.r,mb=b.r*b.r,k=ov/(ma+mb);a.x-=nx*k*mb;a.y-=ny*k*mb;b.x+=nx*k*ma;b.y+=ny*k*ma;
-        var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){var imp=-(1.15)*rv/(1/ma+1/mb);a.vx-=imp*nx/ma;a.vy-=imp*ny/ma;b.vx+=imp*nx/mb;b.vy+=imp*ny/mb;var tx=-ny,ty=nx,rt=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty;a.vx+=tx*rt*.05;a.vy+=ty*rt*.05;b.vx-=tx*rt*.05;b.vy-=ty*rt*.05}}}}
+        var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<-120){if(!a.ld&&a.age>.05)hpLand(a,-rv);else if(!b.ld&&b.age>.05)hpLand(b,-rv)}if(rv<0){var imp=-(1.15)*rv/(1/ma+1/mb);a.vx-=imp*nx/ma;a.vy-=imp*ny/ma;b.vx+=imp*nx/mb;b.vy+=imp*ny/mb;var tx=-ny,ty=nx,rt=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty;a.vx+=tx*rt*.05;a.vy+=ty*rt*.05;b.vx-=tx*rt*.05;b.vy-=ty*rt*.05}}}}
   var nw=performance.now();B.forEach(function(o){if(o.leave&&nw>o.leave){o.vy=-900;o.m=true;if(o.y<L0.ay-o.r*2)o.dead=true}});PZ.b=B.filter(function(o){return !o.dead})}
 /* 먹기: 큰 쪽(pr)이 작은 쪽(py)을 꿀꺽 → 배부름 +1, 먹힌 물고기가 먹어 둔 것(배부름)도 통째로 넘어옴 · 3칸 찰 때마다 자람 · 고래상어는 바다로 */
 function eat(pr,py){py.dead=true;py.m=true;PZ.chain=(performance.now()-PZ.lastM<900)?PZ.chain+1:1;PZ.lastM=performance.now();var cm=Math.min(5,PZ.chain);var full=py.belly||0;
   var ge=EATP[py.t]*(1+full)*cm;PZ.score+=ge;PZ.eats++;if(full)PZ.whole++;pr.belly=(pr.belly||0)+1+full;pr.gulp=performance.now();pr.vx+=(py.x-pr.x)*.6;pr.vy+=(py.y-pr.y)*.6;
   for(var q=0;q<6+full*4;q++)fx({k:'bub',x:py.x+(Math.random()-.5)*py.r,y:py.y+(Math.random()-.5)*py.r,s:3+Math.random()*5,vy:40+Math.random()*60,d:700+Math.random()*300});pr.face=py.x>pr.x?1:-1;
-  fxTxt((cm>1?tr('연쇄')+' ×'+cm+'  ':'')+(full?tr('통째로 꿀꺽!'):tr('냠!'))+' +'+nfs(ge),pr.x,pr.y-pr.r-6,full||cm>1?22:18,full?'#FFB27A':'#fff');snd(full?'gem':'drop');bz(full?[14,20]:[8]);
+  fxTxt((cm>1?tr('연쇄')+' ×'+cm+'  ':'')+(full?tr('통째로 꿀꺽!'):tr('냠!'))+' +'+nfs(ge),pr.x,pr.y-pr.r-6,full||cm>1?22:18,full?'#FFB27A':'#fff');snd(full?'gem':'drop');hp(cm>=3?'chain3':cm===2?'chain2':full?'full':'eat');
   var grew=0;while(pr.belly>=EATN&&pr.t<TIERS.length-1){pr.belly-=EATN;pr.t++;grew++;PZ.score+=GROWP[pr.t]*cm;PZ.grows++;PZ.made[pr.t]=(PZ.made[pr.t]||0)+1}
   if(grew){pr.r=R(pr.t);pr.m=false;PZ.top=Math.max(PZ.top,pr.t);fx({k:'burst',x:pr.x,y:pr.y,r:pr.r*2.2,d:520});
-    if(pr.t>=4&&pr.t>PZ.seen){PZ.seen=pr.t;fxTxt(tr(TNAME[pr.t])+'!',pr.x,pr.y+pr.r+20,22,'#FFE07A')}else fxTxt(grew>1?tr('쑥쑥 자랐어요!')+' ×'+grew:tr('쑥 자랐어요!'),pr.x,pr.y+pr.r+18,grew>1?20:16,'#9FE3C2');snd('merge');bz(pr.t>=5?[18,24]:[12]);
+    if(pr.t>=4&&pr.t>PZ.seen){PZ.seen=pr.t;fxTxt(tr(TNAME[pr.t])+'!',pr.x,pr.y+pr.r+20,22,'#FFE07A')}else fxTxt(grew>1?tr('쑥쑥 자랐어요!')+' ×'+grew:tr('쑥 자랐어요!'),pr.x,pr.y+pr.r+18,grew>1?20:16,'#9FE3C2');snd('merge');hp(pr.t>=5||grew>1?'grow2':'grow');
     /* 자라면서 닿은 쓰레기를 치움 */PZ.b.forEach(function(o){if(o.t<0&&!o.dead&&Math.hypot(o.x-pr.x,o.y-pr.y)<pr.r+o.r+6){o.dead=true;PZ.trashOut++;PZ.score+=100*cm;fx({k:'ring',x:o.x,y:o.y,r:o.r*1.3,d:420,col:'#C9D3DD'});fxTxt(tr('쓰레기 치움!')+' +'+nfs(100*cm),o.x,o.y,16,'#E6EEF5')}});
-    if(pr.t>=TIERS.length-1){pr.belly=0;pr.leave=performance.now()+900;var gw=WHALE*cm;PZ.score+=gw;PZ.whale++;fx({k:'ring',x:pr.x,y:pr.y,r:pr.r*2,d:900,col:'#FFE07A'});fxTxt(tr('고래상어가 바다로!')+' +'+nfs(gw),pr.x,pr.y,24,'#FFE07A');snd('gem');bz([30,40,60]);
+    if(pr.t>=TIERS.length-1){pr.belly=0;pr.leave=performance.now()+900;var gw=WHALE*cm;PZ.score+=gw;PZ.whale++;fx({k:'ring',x:pr.x,y:pr.y,r:pr.r*2,d:900,col:'#FFE07A'});fxTxt(tr('고래상어가 바다로!')+' +'+nfs(gw),pr.x,pr.y,24,'#FFE07A');snd('gem');hp('whale');
       /* 고래상어가 떠나며 어항 쓰레기를 모두 치움 */PZ.b.forEach(function(o){if(o.t<0&&!o.dead){o.dead=true;PZ.trashOut++;fx({k:'ring',x:o.x,y:o.y,r:o.r*1.3,d:420,col:'#C9D3DD'})}})}}}
 function fx(o){o.t0=performance.now()+(o.dl||0);PZ.fx.push(o)}
 function fxTxt(s,x,y,sz,col){fx({k:'txt',s:s,x:x,y:y,sz:sz||20,col:col,d:950})}
@@ -123,7 +135,7 @@ function hasTrash(){return PZ&&PZ.b&&PZ.b.some(function(o){return o.t<0&&!o.dead
 function trashHint(o){if(!PZ)return;o=o||PZ.b.filter(function(q){return q.t<0&&!q.dead})[0];if(!o)return;var y=o.y-o.r-10,x=Math.max(L0.ax+90,Math.min(L0.ax+L0.aw-90,o.x));var tx=tr('쓰레기는 아무도 못 먹어요 · 옆에서 물고기가 자라면 치워져요').split(/\s*[·・•]\s*/);if(tx.length<2)tx=[tx[0]];fx({k:'tip',ls:tx,o:o,x:o.x,y:o.y-o.r,sz:tx.length>1?15:13,d:4200})}
 /* 단계 끝: 성공(별 · 진주 · 다음 단계) / 실패(넘침 · 물고기 다 씀 → 다시 하기) */
 function sEnd(win,why){if(!PZ||PZ.end)return;PZ.end=true;var S=pzs(),n=PZ.lv,left=PZ.lim-PZ.drops,star=0,pr=0,first=false;
-  if(win){star=left>=Math.ceil(PZ.lim*.3)?3:left>=Math.ceil(PZ.lim*.1)?2:1;first=n>S.lv;if(first)S.lv=n;S.st[n]=Math.max(S.st[n]||0,star);pr=Math.floor((first?Math.min(150,40+5*n):10)*(typeof rsLv==='function'?1+.04*rsLv('pz'):1));try{save.pearls+=pr}catch(e){}snd('gem');bz([30,40,60])}else bz([40,60]);
+  if(win){star=left>=Math.ceil(PZ.lim*.3)?3:left>=Math.ceil(PZ.lim*.1)?2:1;first=n>S.lv;if(first)S.lv=n;S.st[n]=Math.max(S.st[n]||0,star);pr=Math.floor((first?Math.min(150,40+5*n):10)*(typeof rsLv==='function'?1+.04*rsLv('pz'):1));try{save.pearls+=pr}catch(e){}snd('gem');hp('win')}else hp('lose');
   try{persist()}catch(e){}if(win)try{lbSync()}catch(e){}
   var box=document.createElement('div');box.className='pzEnd';box.innerHTML='<div class="pzCard"><h3>'+(win?fm('스테이지 {n} 성공!',{n:n}):tr('아쉬워요'))+'</h3>'+(win?'<b class="pzStars">'+'★★★'.slice(0,star)+'<i>'+'★★★'.slice(star)+'</i></b>':'<p>'+(why==='over'?tr('어항이 넘쳤어요'):tr('물고기를 다 썼어요'))+'</p>')+
     '<ul class="pzGoals">'+PZ.goals.map(function(q){var v=gProg(q);return '<li class="'+(v>=q.n?'ok':'')+'">'+(v>=q.n?'✓ ':'')+gText(q)+(v>=q.n?'':' ('+(q.k==='score'?nfs(v):v)+')')+'</li>'}).join('')+'</ul>'+(pr?'<p class="pzPr">'+tr('진주')+' +'+nfs(pr)+'</p>':'')+
@@ -146,14 +158,14 @@ function dropW(){var d=PZ.drops;return d<30?DROPW:d<80?[32,27,21,14,6]:[29,25,21
 /* 떨어질 자리: 곧장 아래로 내려가 처음 닿는 곳(물리 굴러감 전) · 닿는 물고기 */
 function landAt(x,r){var y=L0.ay+L0.ah-r,hit=null;PZ.b.forEach(function(o){if(o.leave||o.dead)return;var dx=Math.abs(o.x-x),rr2=r+o.r;if(dx>=rr2)return;var yy=o.y-Math.sqrt(rr2*rr2-dx*dx);if(yy<y){y=yy;hit=o}});return {y:y,hit:hit}}
 /* 보관: 지금 물고기를 맡기거나 맡긴 것과 바꿈(한 번 떨어뜨릴 때마다 한 번) */
-function keepSwap(){if(!PZ||PZ.end||PZ.swapped)return;if(PZ.keep<0){PZ.keep=PZ.cur;PZ.cur=PZ.nxt;PZ.nxt=pickW(dropW())}else{var k=PZ.keep;PZ.keep=PZ.cur;PZ.cur=k}PZ.swapped=true;PZ.keeps++;snd('tap');bz([8])}
+function keepSwap(){if(!PZ||PZ.end||PZ.swapped)return;if(PZ.keep<0){PZ.keep=PZ.cur;PZ.cur=PZ.nxt;PZ.nxt=pickW(dropW())}else{var k=PZ.keep;PZ.keep=PZ.cur;PZ.cur=k}PZ.swapped=true;PZ.keeps++;snd('tap');hp('swap')}
 function keepPos(){var cw=150,ty=Math.max(34,L0.ay-166);return {x:Math.max(86,L0.W/2-cw/2-42),y:ty+20,r:30}}
 function drop(){if(!PZ||PZ.end||PZ.cool>0)return;if(PZ.md==='s'&&PZ.drops>=PZ.lim)return;var t=PZ.cur,r=R(t),x=Math.max(L0.ax+r,Math.min(L0.ax+L0.aw-r,PZ.aim));
   PZ.b.push({x:x,y:L0.dropY,vx:0,vy:40,r:r,t:t,face:Math.random()<.5?-1:1,ph:Math.random()*6,age:0,m:false,belly:0});PZ.cur=PZ.nxt;PZ.nxt=pickW(dropW());PZ.swapped=false;
-  /* 쓰레기: 25번째부터, 처음엔 14번마다 → 갈수록 7번마다까지. 아무도 못 먹고 쌓임 · 옆에서 물고기가 자라면 치워짐 */if(PZ.drops+1>=PZ.trashAt){var tr0=R(1)*1.05,tx=L0.ax+tr0+Math.random()*(L0.aw-tr0*2);var tro={x:tx,y:L0.dropY-20,vx:(Math.random()-.5)*60,vy:60,r:tr0,t:-1,face:1,ph:0,age:0,m:true,belly:0,rot:Math.random()*6};PZ.b.push(tro);if(!PZ.trHint){PZ.trHint=1;var pz0=PZ;setTimeout(function(){if(PZ===pz0&&!tro.dead)trashHint(tro)},1300)}PZ.trashIn++;PZ.trashAt=PZ.drops+1+(PZ.trGap||Math.max(7,14-Math.floor(PZ.drops/30)))}PZ.cool=.45;PZ.drops++;snd('drop');bz([6]);if(PZ.md==='c'&&PZ.drops%5===0)snap()}
+  /* 쓰레기: 25번째부터, 처음엔 14번마다 → 갈수록 7번마다까지. 아무도 못 먹고 쌓임 · 옆에서 물고기가 자라면 치워짐 */if(PZ.drops+1>=PZ.trashAt){var tr0=R(1)*1.05,tx=L0.ax+tr0+Math.random()*(L0.aw-tr0*2);var tro={x:tx,y:L0.dropY-20,vx:(Math.random()-.5)*60,vy:60,r:tr0,t:-1,face:1,ph:0,age:0,m:true,belly:0,rot:Math.random()*6};PZ.b.push(tro);if(!PZ.trHint){PZ.trHint=1;var pz0=PZ;setTimeout(function(){if(PZ===pz0&&!tro.dead)trashHint(tro)},1300)}PZ.trashIn++;PZ.trashAt=PZ.drops+1+(PZ.trGap||Math.max(7,14-Math.floor(PZ.drops/30)))}PZ.cool=.45;PZ.drops++;snd('drop');hp('drop');if(PZ.md==='c'&&PZ.drops%5===0)snap()}
 function frame(now){if(!PZ)return;var dt=Math.min(.033,(now-(lastT||now))/1000);lastT=now;
   if(!PZ.end){if(PZ.cool>0)PZ.cool-=dt;var sub=4;for(var s=0;s<sub;s++)step(dt/sub);
-    /* 넘침: 떨어진 지 1초 넘은 물고기가 점선 위에 있으면 시간 셈 */var over=PZ.b.some(function(o){return o.age>1&&o.y-o.r<L0.line});PZ.danger=over?PZ.danger+dt:Math.max(0,PZ.danger-dt*2);if(PZ.danger>DANGER_T)end();
+    /* 넘침: 떨어진 지 1초 넘은 물고기가 점선 위에 있으면 시간 셈 */var over=PZ.b.some(function(o){return o.age>1&&o.y-o.r<L0.line});var dz0=PZ.danger;PZ.danger=over?PZ.danger+dt:Math.max(0,PZ.danger-dt*2);if(over&&dz0<=0)hp('warn');else if(over&&Math.floor(PZ.danger/.45)>Math.floor(dz0/.45))hp('beat');if(PZ.danger>DANGER_T)end();
     if(PZ.md==='s'&&!PZ.end){if(goalsDone())sEnd(true);else if(PZ.drops>=PZ.lim&&!PZ.b.some(function(o){return o.age<1.6&&!o.leave}))sEnd(false,'moves')}}
   draw(now);raf=requestAnimationFrame(frame)}
 function cover(im,x,y,w,h){var k=Math.max(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;g.drawImage(im,x+(w-dw)/2,y+h-dh,dw,dh)}
@@ -189,10 +201,10 @@ function draw(now){var W=L0.W,H=L0.H,i;g.setTransform(DPR,0,0,DPR,0,0);
   if(PZ.shown<PZ.score)PZ.shown=Math.min(PZ.score,PZ.shown+Math.max(1,(PZ.score-PZ.shown)*.18))}
 /* 손가락: 어디든 누르고 좌우로 움직여 겨누기 · 떼면 떨어뜨림 */
 function pt(e){var t=e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0]||e;return {x:t.clientX,y:t.clientY}}
-function down(e){if(!PZ||PZ.end)return;if(e.target&&e.target.tagName==='BUTTON')return;var q0=pt(e),KP=keepPos();var tq=PZ.b&&PZ.b.filter(function(o){return o.t<0&&!o.dead&&Math.hypot(o.x-q0.x,o.y-q0.y)<o.r+4})[0];if(tq&&!(PZ.tht>Date.now())){PZ.tht=Date.now()+3600;trashHint(tq)}if(Math.hypot(q0.x-KP.x,q0.y-KP.y)<KP.r+10){keepSwap();e.preventDefault();return}PZ.hold=true;PZ.aim=pt(e).x;e.preventDefault()}
-function mv(e){if(!PZ||!PZ.hold)return;PZ.aim=pt(e).x;e.preventDefault()}
+function down(e){if(!PZ||PZ.end)return;if(e.target&&e.target.tagName==='BUTTON')return;var q0=pt(e),KP=keepPos();var tq=PZ.b&&PZ.b.filter(function(o){return o.t<0&&!o.dead&&Math.hypot(o.x-q0.x,o.y-q0.y)<o.r+4})[0];if(tq&&!(PZ.tht>Date.now())){PZ.tht=Date.now()+3600;trashHint(tq)}if(Math.hypot(q0.x-KP.x,q0.y-KP.y)<KP.r+10){keepSwap();e.preventDefault();return}PZ.hold=true;PZ.aim=pt(e).x;PZ.aimC=null;e.preventDefault()}
+function mv(e){if(!PZ||!PZ.hold)return;PZ.aim=pt(e).x;var st=Math.max(14,R(PZ.cur)),cell=Math.floor(PZ.aim/st);if(PZ.aimC!=null&&cell!==PZ.aimC)hp('tick');PZ.aimC=cell;e.preventDefault()}
 function up(e){if(!PZ||!PZ.hold)return;PZ.hold=false;PZ.aim=pt(e).x;drop();e.preventDefault()}
-function end(){if(!PZ||PZ.end)return;if(PZ.md==='s'){sEnd(false,'over');return}PZ.end=true;delete save.pzRun;var s=sv(),nb=PZ.score>s.best;s.n++;s.sum+=PZ.score;if(nb)s.best=PZ.score;var pr=Math.floor(Math.min(150,PZ.score/200)*(typeof rsLv==='function'?1+.04*rsLv('pz'):1));/* 바다 연구 '퍼즐 손재주' */try{save.pearls+=pr}catch(e){}try{persist()}catch(e){}bz([40,60]);
+function end(){if(!PZ||PZ.end)return;if(PZ.md==='s'){sEnd(false,'over');return}PZ.end=true;delete save.pzRun;var s=sv(),nb=PZ.score>s.best;s.n++;s.sum+=PZ.score;if(nb)s.best=PZ.score;var pr=Math.floor(Math.min(150,PZ.score/200)*(typeof rsLv==='function'?1+.04*rsLv('pz'):1));/* 바다 연구 '퍼즐 손재주' */try{save.pearls+=pr}catch(e){}try{persist()}catch(e){}hp('lose');
   /* 랭킹 '퍼즐' 탭: 이번 주 최고는 save.wk.puz, 역대 최고는 save.pz.best → gf_submit(_week) mode 'puz' */try{if(nb){s.bt=PZ.top;persist()}wkBest('puz',PZ.score,TIERS[PZ.top])}catch(e){}/* s.bt = 최고 기록 판에서 가장 크게 키운 단계(랭킹에 나오는 물고기) */
   var box=document.createElement('div');box.className='pzEnd';box.innerHTML='<div class="pzCard"><h3>'+(nb?tr('새 기록!'):tr('어항이 넘쳤어요'))+'</h3><b class="pzSc">'+nfs(PZ.score)+'</b><p>'+tr('최고')+' '+nfs(s.best)+' · '+tr('가장 큰 물고기')+' <i class="pzTop"></i> '+tr(TNAME[PZ.top])+'</p><p class="pzPr">'+tr('진주')+' +'+nfs(pr)+'</p><div class="pzRk"><span class="pzRkT"></span><button type="button" class="pzRkB" id="pzRank">🏆 '+tr('랭킹')+' ›</button></div><div class="pzBtns"><button type="button" class="btn ghost" id="pzHome">'+tr('나가기')+'</button><button type="button" class="btn" id="pzAgain">'+tr('다시 하기')+'</button></div></div>';
   el.appendChild(box);var tp=box.querySelector('.pzTop'),pc=pic(PZ.top,40);if(pc){var im=new Image();im.src=pc.toDataURL();im.width=40;im.height=40;tp.appendChild(im)}
@@ -223,7 +235,7 @@ function start(md,lv){build();md=md||'c';var run=md==='c'&&save.pzRun&&save.pzRu
 function snap(){if(!PZ||PZ.md!=='c'||PZ.end||!L0.aw)return;try{var k=['score','drops','eats','grows','whale','whole','trashIn','trashOut','trashAt','keep','keeps','top','seen','cur','nxt','made'],o={};k.forEach(function(q){o[q]=PZ[q]});o.el=Date.now()-PZ.t0;
   save.pzRun={v:1,at:Date.now(),s:o,b:PZ.b.filter(function(q){return !q.leave&&!q.dead}).map(function(q){return [Math.round((q.x-L0.ax)/L0.aw*1e4)/1e4,Math.round((q.y-L0.ay)/L0.aw*1e4)/1e4,q.t,q.belly||0,q.face||1,Math.round((q.rot||0)*100)/100]})};persist()}catch(e){}}
 function restore(run){try{var o=run.s;Object.keys(o).forEach(function(q){if(q!=='el')PZ[q]=o[q]});PZ.made=o.made||[];PZ.t0=Date.now()-(o.el||0);PZ.shown=PZ.score;
-  PZ.b=run.b.map(function(a){var t=a[2];return {x:L0.ax+a[0]*L0.aw,y:L0.ay+a[1]*L0.aw,vx:0,vy:0,r:t<0?R(1)*1.05:R(t),t:t,face:a[4]||1,ph:Math.random()*6,age:0,m:t<0,belly:a[3]||0,rot:a[5]||0}})}catch(e){PZ.b=[]}}
+  PZ.b=run.b.map(function(a){var t=a[2];return {x:L0.ax+a[0]*L0.aw,y:L0.ay+a[1]*L0.aw,vx:0,vy:0,r:t<0?R(1)*1.05:R(t),t:t,face:a[4]||1,ph:Math.random()*6,age:0,m:t<0,belly:a[3]||0,rot:a[5]||0,ld:1}})}catch(e){PZ.b=[]}}
 function close(){if(PZ&&PZ.md==='c'&&!PZ.end)snap();if(el){el.hidden=true;var e=el.querySelector('.pzEnd');if(e)e.remove()}cancelAnimationFrame(raf);PZ=null;try{if(typeof energyUI==='function')energyUI()}catch(e){}try{if(typeof hudHome==='function')hudHome()}catch(e){}}
 /* 싱글 모드 고르기 창에 넷째 카드 */
 function card(){var mp=document.getElementById('modePick');if(!mp||document.getElementById('mpPuz'))return;if(!document.getElementById('pzCss')){var cs=document.createElement('style');cs.id='pzCss';cs.textContent='#modePick .mcard.puz{grid-column:1/-1;background:radial-gradient(circle at 88% 20%,rgba(255,255,255,.3) 0 7%,transparent 7.5%),radial-gradient(circle at 79% 36%,rgba(255,255,255,.2) 0 4%,transparent 4.5%),linear-gradient(165deg,#C9B5FF 0%,#8A6CF0 55%,#5B3FC4 100%)}#modePick .mcard.puz .mc-tx b,#modePick .mcard.puz .mc-sub{color:#fff}';document.head.appendChild(cs)}var row=mp.querySelector('.mpick > .row');if(!row)return;

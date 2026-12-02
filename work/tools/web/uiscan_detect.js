@@ -35,6 +35,8 @@ window.__uiScan = function (tag) {
     const es = getComputedStyle(e);
     if (es.textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1) out.push({ k: 'ellipsis', t: s.slice(0, 30), at: path(e) });
   }
+  // 낱말 가운데 줄바꿈(12/3): 띄어쓰기 언어에서 한 낱말이 두 줄에 걸치면 'midbreak'
+  for (const A of T) { if (A.rs.length < 2) continue; let n = null; const w2 = document.createTreeWalker(A.e, NodeFilter.SHOW_TEXT); let x; while (x = w2.nextNode()) { const tx = x.textContent; const re = /[^\s\-‐·/—–]+/g; let m; while (m = re.exec(tx)) { const wd = m[0]; if (wd.length < 3 || /[぀-ヿ㐀-鿿가-힯฀-๿]/.test(wd)) continue; const r = document.createRange(); r.setStart(x, m.index); r.setEnd(x, m.index + wd.length); const tops = [...r.getClientRects()].filter(q => q.width > 1).map(q => Math.round(q.top)); if (new Set(tops).size > 1 && Math.max(...tops) - Math.min(...tops) > 4) { n = wd; break } } if (n) break } if (n) out.push({ k: 'midbreak', t: n.slice(0, 30), at: path(A.e) }) }
   // 글자끼리 겹침(다른 요소의 글자 상자가 4px² 넘게 겹치면)
   for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
     const A = T[i], B = T[j]; if (A.e === B.e) continue;

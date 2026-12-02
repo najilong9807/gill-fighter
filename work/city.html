@@ -1617,6 +1617,12 @@ var _startJobQ=startJob;startJob=function(b,L){var r=_startJobQ.apply(this,argum
 var _placeDecoQ=placeDeco;placeDeco=function(){var r=_placeDecoQ.apply(this,arguments);if(r){wqAdd('dec',1);gfEv('dec')}return r};
 var _giftTakeQ=giftTake;giftTake=function(){var n=giftN();var r=_giftTakeQ.apply(this,arguments);try{n=Math.max(0,n-giftN())}catch(e){}if(n){wqAdd('box',n);gfEv('box',n)}return r};
 window.__wq=function(){var S=wqState();return S?S.q.map(function(q){return q.k+':'+wqVal(q)+'/'+q.goal+(q.got?'✓':'')}).join(' '):null};
+/* 12/3 늑구 '글자 겹침 · 줄넘김' 재점검: 오른쪽 세로 단추 글자(프랑스어 'Demande / s', 인니어 'Permintaa / n')가 낱말 가운데서 두 줄로 갈리던 것
+   → 한 줄로 두고 칸에 들어갈 때까지 글자만 줄임(최소 7.5px) */
+(function(){try{var s2=document.createElement('style');s2.textContent='#side button small{white-space:nowrap!important;text-overflow:clip!important}';document.head.appendChild(s2);
+  function fitSide(){try{[].forEach.call(document.querySelectorAll('#side button small'),function(e){if(!e.offsetParent)return;e.style.fontSize='';var f=parseFloat(getComputedStyle(e).fontSize)||10,n=0;while(e.scrollWidth>e.clientWidth+.5&&f>7.5&&n<16){f-=.5;e.style.fontSize=f+'px';n++}})}catch(e){}}
+  [300,1200,3000].forEach(function(t){setTimeout(fitSide,t)});addEventListener('resize',function(){setTimeout(fitSide,80)});
+  var o=new MutationObserver(function(){clearTimeout(fitSide.t);fitSide.t=setTimeout(fitSide,60)});var sd=document.getElementById('side');if(sd)o.observe(sd,{childList:true,subtree:true,characterData:true})}catch(e){}})();
 
 /* ===== 🏆 마을 기록(도장) + 마을 이름 짓기 (38차) =====
    - 오래 하는 목표: 산호궁 · 주민 · 배달 · 말풍선 · 구역 · 장식 · 열차/고래 배 · 주간 의뢰 · 쓰다듬기 · 명성

@@ -18974,6 +18974,8 @@ var accFrontCS=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CS_NOW&&L&&CS_
   /* 도감 카드 이름: 아랍어 · 이탈리아어 등 긴 이름이 좁은 카드(3열)에서 한 줄로 삐져나와 옆 카드 이름과 겹치던 것 → 줄이다 안 되면 두 줄 */
   try{if(typeof renderMenu==='function'&&!renderMenu.__u38){var rm0=renderMenu;renderMenu=function(){var r=rm0.apply(this,arguments);run();return r};renderMenu.__u38=1}}catch(e){}
   st.textContent+='#picks .pick strong .nm{overflow:hidden;text-align:start}';
+  /* 랭킹 표시 설명판: 러시아어 'Глубоководная кор…' 처럼 왕관 이름이 말줄임으로 잘리던 것 → 두 줄 */
+  st.textContent+='#crHL .crh-grid em{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.12;min-width:0}';
   window.__uiFit=function(){pass()};
 }catch(e){}})();
 /* 1.1.38 소식 줄(설정 › 업데이트 소식 · 스토어 새 소식과 같은 내용, 번역 tr_1138 → tr_crown.js) */

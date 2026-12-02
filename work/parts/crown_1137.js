@@ -449,7 +449,7 @@ var CRR={};var lbReqCR=lbReq;lbReq=function(path,body){var p=String(path||''),m0
 function crBadge(nm,ct,w){if(!nm||nm.dataset.cr)return;nm.dataset.cr=1;var row=nm.querySelector('.lbnmrow')||nm;
   if(ct>0){var b=crChip(ct);row.insertBefore(b,row.firstChild)}
   if(w>0){var wv=document.createElement('i');wv.className='crw';wv.textContent='🏆'+w;wv.title=fmN('주간 1위 {n}회',w);var sm=nm.querySelector('small');if(sm){wv.classList.add('crs');sm.insertBefore(wv,sm.firstChild)}else row.appendChild(wv)}
-  if(ct>=4){nm.classList.add('crb');nm.style.setProperty('--crc',CCOL[ct-1])}}
+  /* 12/2 늑구 '저 테두리 왜 생기는겨 없애도 되고' → 금 왕관(4) 이상 이름 테두리 뺌 */}
 function nickOf(nm){var row=nm.querySelector('.lbnmrow')||nm,i,x='';for(i=0;i<row.childNodes.length;i++){var n=row.childNodes[i];if(n.nodeType===3)x+=n.nodeValue}return x.trim()}
 function crDeco(){try{var box=$('lbList');if(!box)return;var m=lbMode,wk=lbPer==='week'&&!/^(camp|surv|puzs)$/.test(m),rows=CRR[m+(wk?'_w':'_a')]||[];
   Array.prototype.forEach.call(box.querySelectorAll('li'),function(li){var nm=li.querySelector('.bnm');if(!nm||nm.dataset.cr)return;
@@ -473,7 +473,6 @@ function crHelp(){var el=$('crHelp');if(!el){el=document.createElement('div');el
   h+='</div>';
   var row=function(k,t,d){return '<div class="crh-sec"><div class="crh-k">'+k+'</div><div><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</div></div>'};
   h+=row('<i class="crw">🏆3</i>',T('주간 1위 횟수'),T('끝난 주마다 1등을 하면 하나씩 늘어요'));
-  h+=row('<span class="crh-bd" style="--crc:'+CCOL[4]+'">'+T('이름')+'</span>',T('이름 테두리 색'),T('금 왕관(4) 이상이면 이름에 왕관 색 테두리'));
   h+=row('<span class="crh-tt">💣 🦈 🔪</span>',T('1 · 2 · 3위 칭호'),T('바다 폭격기')+' · '+T('아가미 분쇄기')+' · '+T('지느러미 살인마'));
   h+=row('<span class="crh-fl">🇰🇷</span>',T('나라 국기'),T('기기 지역 설정의 나라예요 · 설정에서 끌 수 있어요'));
   h+=row('<span class="lbmetag">'+T('나')+'</span>',T('내 기록'),T('초록 테두리가 반짝이는 줄이 나예요'));

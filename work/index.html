@@ -17976,9 +17976,11 @@ function fm(k,o){var t=tr(k);for(var x in o)t=t.split('{'+x+'}').join(o[x]);retu
 function gText(q){return q.k==='make'?fm('{f} {n}마리 만들기',{f:tr(TNAME[q.t]),n:q.n}):q.k==='eat'?fm('물고기 {n}번 먹기',{n:q.n}):q.k==='trash'?fm('쓰레기 {n}개 치우기',{n:q.n}):q.k==='whole'?fm('통째로 꿀꺽 {n}번',{n:q.n}):q.k==='whale'?fm('고래상어 {n}마리 바다로',{n:q.n}):fm('{n}점 넘기기',{n:nfs(q.n)})}
 /* 위 카드(스테이지): 목표 아이콘 + 지금/목표 · 아래 줄에 단계 · 남은 물고기 */
 function gIcon(q,x,y){if(q.k==='make')fish(x,y,q.t,10,1);else if(q.k==='whale')fish(x,y,7,10,1);else if(q.k==='trash')trash(x,y,8,0);else{g.font='15px sans-serif';g.textAlign='center';g.fillText(q.k==='eat'?'😋':q.k==='whole'?'🍽':'⭐',x,y+5)}}
+/* 12/2 UI 점검: 캔버스 글자가 칸보다 길면(독일어 · 러시아어 · 프랑스어 · 아랍어, 360px 폰) 글자 크기를 줄이고 그래도 길면 … 으로 */
+function fitT(t,mw,wt,sz,mn){var f=sz;g.font=wt+' '+f+'px Jua,sans-serif';while(f>(mn||9)&&g.measureText(t).width>mw){f-=.5;g.font=wt+' '+f+'px Jua,sans-serif'}if(g.measureText(t).width>mw){while(t.length>1&&g.measureText(t+'…').width>mw)t=t.slice(0,-1);t+='…'}return t}
 function goalCard(cx,ty){var G=PZ.goals,n=G.length,cw=n>1?66:110;G.forEach(function(q,i){var x=cx+(i-(n-1)/2)*cw,v=Math.min(gProg(q),q.n),ok=v>=q.n,txt=q.k==='score'?nfs(v):v+'/'+q.n;g.font='900 '+(q.k==='score'||n>1?16:20)+'px Jua,sans-serif';var tw=g.measureText(txt).width;
     gIcon(q,x-tw/2-6,ty+17);g.fillStyle=ok?'#2BAA5B':'#16324A';g.textAlign='left';g.fillText((ok?'✓':'')+txt,x-tw/2+7,ty+23)});
-  var left=PZ.lim-PZ.drops;g.textAlign='center';g.font='700 12px Jua,sans-serif';g.fillStyle=left<=5?'#E0405A':'#E08A1E';g.fillText(fm('{n}단계 · 남은 물고기 {m}',{n:PZ.lv,m:left}),cx,ty+41)}
+  var left=PZ.lim-PZ.drops;g.textAlign='center';g.fillStyle=left<=5?'#E0405A':'#E08A1E';var gt=fm('{n}단계 · 남은 물고기 {m}',{n:PZ.lv,m:left}),gf=fitT(gt,hudCW()-12,700,12,9);if(gf!==gt)gf=fitT('#'+PZ.lv+' · 🐟 '+left,hudCW()-12,700,12,9);/* 다 안 들어가면 숫자 꼴(남은 물고기 수가 잘리지 않게) */g.fillText(gf,cx,ty+41)}
 /* 단계 시작 안내 */
 function goalTip(){var b=document.createElement('div');b.className='pzTip';b.innerHTML='<div class="pzCard"><h3>'+fm('스테이지 {n}',{n:PZ.lv})+'</h3><p class="pzGoalH">'+tr('목표')+'</p><ul class="pzGoals">'+PZ.goals.map(function(q){return '<li>'+gText(q)+'</li>'}).join('')+'</ul>'+(hasTrash()?'<p class="pzTrR"><canvas class="pzTrI" width="64" height="64"></canvas><span>'+tr('쓰레기는 아무도 못 먹어요 · 옆에서 물고기가 자라면 치워져요')+'</span></p>':'')+'<p>'+tr('떨어뜨릴 수 있는 물고기')+' <b>'+PZ.lim+'</b></p><p class="pzStarR"><b>★★★</b> '+fm('남은 물고기 {n}마리 이상',{n:Math.ceil(PZ.lim*.3)})+'<br><b>★★<i>★</i></b> '+fm('남은 물고기 {n}마리 이상',{n:Math.ceil(PZ.lim*.1)})+'</p><div class="pzBtns"><button type="button" class="btn">'+tr('시작')+'</button></div></div>';
   el.appendChild(b);var ti=b.querySelector('.pzTrI');if(ti){var g0=g;try{g=ti.getContext('2d');trash(32,32,26,-.25)}catch(e){}g=g0}b.querySelector('.btn').onclick=function(){b.remove();trashHint()}}
@@ -18018,7 +18020,9 @@ function dropW(){var d=PZ.drops;return d<30?DROPW:d<80?[32,27,21,14,6]:[29,25,21
 function landAt(x,r){var y=L0.ay+L0.ah-r,hit=null;PZ.b.forEach(function(o){if(o.leave||o.dead)return;var dx=Math.abs(o.x-x),rr2=r+o.r;if(dx>=rr2)return;var yy=o.y-Math.sqrt(rr2*rr2-dx*dx);if(yy<y){y=yy;hit=o}});return {y:y,hit:hit}}
 /* 보관: 지금 물고기를 맡기거나 맡긴 것과 바꿈(한 번 떨어뜨릴 때마다 한 번) */
 function keepSwap(){if(!PZ||PZ.end||PZ.swapped)return;if(PZ.keep<0){PZ.keep=PZ.cur;PZ.cur=PZ.nxt;PZ.nxt=pickW(dropW())}else{var k=PZ.keep;PZ.keep=PZ.cur;PZ.cur=k}PZ.swapped=true;PZ.keeps++;snd('tap');hp('swap')}
-function keepPos(){var cw=150,ty=Math.max(34,L0.ay-166);return {x:Math.max(86,L0.W/2-cw/2-42),y:ty+20,r:30}}
+/* 위 점수 카드 폭: 좁은 폰(360px)에선 보관 · 다음 동그라미와 안 겹치게 줄임 */
+function hudCW(){return Math.max(110,Math.min(150,L0.W-244))}
+function keepPos(){var cw=hudCW(),ty=Math.max(34,L0.ay-166);return {x:Math.max(86,L0.W/2-cw/2-42),y:ty+20,r:30}}
 function drop(){if(!PZ||PZ.end||PZ.cool>0)return;if(PZ.md==='s'&&PZ.drops>=PZ.lim)return;var t=PZ.cur,r=R(t),x=Math.max(L0.ax+r,Math.min(L0.ax+L0.aw-r,PZ.aim));
   PZ.b.push({x:x,y:L0.dropY,vx:0,vy:40,r:r,t:t,face:Math.random()<.5?-1:1,ph:Math.random()*6,age:0,m:false,belly:0});PZ.cur=PZ.nxt;PZ.nxt=pickW(dropW());PZ.swapped=false;
   /* 쓰레기: 25번째부터, 처음엔 14번마다 → 갈수록 7번마다까지. 아무도 못 먹고 쌓임 · 옆에서 물고기가 자라면 치워짐 */if(PZ.drops+1>=PZ.trashAt){var tr0=R(1)*1.05,tx=L0.ax+tr0+Math.random()*(L0.aw-tr0*2);var tro={x:tx,y:L0.dropY-20,vx:(Math.random()-.5)*60,vy:60,r:tr0,t:-1,face:1,ph:0,age:0,m:true,belly:0,rot:Math.random()*6};PZ.b.push(tro);if(!PZ.trHint){PZ.trHint=1;var pz0=PZ;setTimeout(function(){if(PZ===pz0&&!tro.dead)trashHint(tro)},1300)}PZ.trashIn++;PZ.trashAt=PZ.drops+1+(PZ.trGap||Math.max(7,14-Math.floor(PZ.drops/30)))}PZ.cool=.45;PZ.drops++;snd('drop');hp('drop');if(PZ.md==='c'&&PZ.drops%5===0)snap()}
@@ -18033,9 +18037,9 @@ function draw(now){var W=L0.W,H=L0.H,i;g.setTransform(DPR,0,0,DPR,0,0);
   /* 배경: 산호초 그림 + 위쪽 살짝 어둡게(글씨 잘 보이게) */var bgi=art('bg');if(bgi){g.fillStyle='#2BA6C9';g.fillRect(0,0,W,H);cover(bgi,0,0,W,H)}else{var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2BA6C9');gr.addColorStop(1,'#0F5E8C');g.fillStyle=gr;g.fillRect(0,0,W,H)}
   var sh=g.createLinearGradient(0,0,0,H);sh.addColorStop(0,'rgba(8,40,90,.6)');sh.addColorStop(.35,'rgba(8,40,90,.3)');sh.addColorStop(1,'rgba(8,30,70,.45)');g.fillStyle=sh;g.fillRect(0,0,W,H);
   /* 빛줄기 */g.save();g.globalCompositeOperation='lighter';for(i=0;i<4;i++){var lx=W*(.15+i*.25)+Math.sin(now/2600+i)*20;var lg=g.createLinearGradient(0,0,0,H*.8);lg.addColorStop(0,'rgba(255,255,255,.10)');lg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=lg;g.beginPath();g.moveTo(lx-14,0);g.lineTo(lx+14,0);g.lineTo(lx+70,H*.8);g.lineTo(lx-10,H*.8);g.closePath();g.fill()}g.restore();
-  /* 위: 점수 카드(가운데) · 다음(오른쪽) */var ty=Math.max(34,L0.ay-166);var cw=150;uiCard(W/2-cw/2,ty-8,cw,56,18);g.textAlign='center';if(PZ.md==='s')goalCard(W/2,ty);else{g.fillStyle='#16324A';g.font='900 28px Jua,sans-serif';g.fillText(nfs(Math.round(PZ.shown)),W/2,ty+24);g.font='700 12px Jua,sans-serif';g.fillStyle='#E08A1E';g.fillText('👑 '+nfs(Math.max(sv().best,PZ.score)),W/2,ty+41)}
-  var nx=Math.min(W-86,W/2+cw/2+42),ny=ty+20;g.save();g.beginPath();g.arc(nx,ny+3,30,0,7);g.fillStyle='#16324A';g.fill();g.beginPath();g.arc(nx,ny,30,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2.5;g.strokeStyle='#16324A';g.stroke();g.restore();fish(nx,ny+3,PZ.nxt,20,1);g.fillStyle='#16324A';g.font='900 11px Jua,sans-serif';g.fillText(tr('다음'),nx,ny-17);
-  var KP=keepPos();g.save();g.globalAlpha=PZ.swapped?.55:1;g.beginPath();g.arc(KP.x,KP.y+3,30,0,7);g.fillStyle='#16324A';g.fill();g.beginPath();g.arc(KP.x,KP.y,30,0,7);g.fillStyle=PZ.keep<0?'#FFF4D6':'#fff';g.fill();g.lineWidth=2.5;g.strokeStyle='#16324A';g.stroke();if(PZ.keep>=0)fish(KP.x,KP.y+3,PZ.keep,20,1);else{g.fillStyle='rgba(22,50,74,.45)';g.font='900 20px sans-serif';g.fillText('⇅',KP.x,KP.y+10)}g.fillStyle='#16324A';g.font='900 11px Jua,sans-serif';g.fillText(tr('보관'),KP.x,KP.y-17);g.restore();
+  /* 위: 점수 카드(가운데) · 다음(오른쪽) */var ty=Math.max(34,L0.ay-166);var cw=hudCW();uiCard(W/2-cw/2,ty-8,cw,56,18);g.textAlign='center';if(PZ.md==='s')goalCard(W/2,ty);else{g.fillStyle='#16324A';g.font='900 28px Jua,sans-serif';g.fillText(nfs(Math.round(PZ.shown)),W/2,ty+24);g.font='700 12px Jua,sans-serif';g.fillStyle='#E08A1E';g.fillText('👑 '+nfs(Math.max(sv().best,PZ.score)),W/2,ty+41)}
+  var nx=Math.min(W-86,W/2+cw/2+42),ny=ty+20;g.save();g.beginPath();g.arc(nx,ny+3,30,0,7);g.fillStyle='#16324A';g.fill();g.beginPath();g.arc(nx,ny,30,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2.5;g.strokeStyle='#16324A';g.stroke();g.restore();fish(nx,ny+3,PZ.nxt,20,1);g.fillStyle='#16324A';g.fillText(fitT(tr('다음'),60,900,11,8),nx,ny-17);
+  var KP=keepPos();g.save();g.globalAlpha=PZ.swapped?.55:1;g.beginPath();g.arc(KP.x,KP.y+3,30,0,7);g.fillStyle='#16324A';g.fill();g.beginPath();g.arc(KP.x,KP.y,30,0,7);g.fillStyle=PZ.keep<0?'#FFF4D6':'#fff';g.fill();g.lineWidth=2.5;g.strokeStyle='#16324A';g.stroke();if(PZ.keep>=0)fish(KP.x,KP.y+3,PZ.keep,20,1);else{g.fillStyle='rgba(22,50,74,.45)';g.font='900 20px sans-serif';g.fillText('⇅',KP.x,KP.y+10)}g.fillStyle='#16324A';g.fillText(fitT(tr('보관'),60,900,11,8),KP.x,KP.y-17);g.restore();
   /* 어항: 테두리(진한 선 + 흰 테) · 유리 · 모래 · 장식 */var ax=L0.ax,ay=L0.ay,aw=L0.aw,ah=L0.ah;g.save();
   rr(ax-9,ay-9+4,aw+18,ah+18,26);g.fillStyle='rgba(22,50,74,.9)';g.fill();rr(ax-9,ay-9,aw+18,ah+18,26);g.fillStyle='#EAF7FF';g.fill();g.lineWidth=3;g.strokeStyle='#16324A';g.stroke();
   rr(ax,ay,aw,ah,18);g.save();g.clip();var wg=g.createLinearGradient(0,ay,0,ay+ah);wg.addColorStop(0,'#2F86C4');wg.addColorStop(.55,'#1C5E9E');wg.addColorStop(1,'#123F74');g.fillStyle=wg;g.fillRect(ax,ay,aw,ah);
@@ -18057,7 +18061,7 @@ function draw(now){var W=L0.W,H=L0.H,i;g.setTransform(DPR,0,0,DPR,0,0);
     else if(f.k==='burst'){var bu=art('burst');g.globalAlpha=1-k;g.globalCompositeOperation='lighter';var rs=f.r*(.6+k*.8);if(bu)g.drawImage(bu,f.x-rs,f.y-rs,rs*2,rs*2)}g.restore();return true});
   /* 아래: 먹이사슬 줄 — 누가 누구를 먹는지 *//* 12/2 먹이사슬 줄 크게: 물고기 아이콘 30→최대 42 · 지금까지 키운 가장 큰 단계에 금빛 테 · 아직 못 키운 단계는 흐리게 */var gap=8,fs=Math.max(22,Math.min(42,(W-40)/TIERS.length-gap,H-(ay+ah)-62)),pw=TIERS.length*(fs+gap)+20,ph=fs+44,fy=ay+ah+12+30+fs/2;
   g.save();rr(W/2-pw/2,fy-fs/2-30,pw,ph,18);g.fillStyle='rgba(6,34,70,.62)';g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(255,255,255,.22)';g.stroke();g.restore();
-  g.fillStyle='#fff';g.font='700 13px Jua,sans-serif';g.textAlign='center';g.fillText(tr('한 단계 큰 물고기가 바로 아래 물고기를 먹어요'),W/2,fy-fs/2-11);
+  g.fillStyle='#fff';g.textAlign='center';g.fillText(fitT(tr('한 단계 큰 물고기가 바로 아래 물고기를 먹어요'),pw-24,700,13,9),W/2,fy-fs/2-11);
   for(i=0;i<TIERS.length;i++){var fx0=W/2+(i-(TIERS.length-1)/2)*(fs+gap),got=i<=PZ.top;
     if(i===PZ.top){g.save();g.beginPath();g.arc(fx0,fy+2,fs/2+4,0,7);g.fillStyle='rgba(255,224,122,.28)';g.fill();g.lineWidth=2.5;g.strokeStyle='#FFE07A';g.stroke();g.restore()}
     fish(fx0,fy+2,i,fs/2,1,got?1:.32);
@@ -18888,6 +18892,36 @@ var accFrontCS=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CS_NOW&&L&&CS_
   function puzIco(){try{var b=document.getElementById('mpPuz'),i=b&&b.querySelector('.mc-ico');if(i&&!i.classList.contains('has3d')&&typeof icImg==='function'){i.textContent='';i.appendChild(icImg('eat'));i.classList.add('has3d')}}catch(e){}}
   var mp=null,t0=setInterval(function(){mp=document.getElementById('modePick');if(!mp)return;clearInterval(t0);puzIco();new MutationObserver(function(){setTimeout(puzIco,0)}).observe(mp,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true})},500);
   window.__ui1138={upd:upd,puzIco:puzIco};
+}catch(e){}})();
+/* 12/2 UI 점검(33개 언어 × 360 · 375 · 430 · 768px 폭, 글자 겹침 · 잘림 자동 검사) — 글자가 칸보다 길어 잘리거나 옆 것과 겹치던 곳:
+   모드 고르기 카드 제목(영어만 줄이던 것 → 모든 언어) · 부스터 창 아래 단추 · 심해 생존 도구 단추 · 생존 장비 단추 · 랭킹 탭 · 상점 칸 단추.
+   들어갈 때까지 글자만 줄이고(최소 9px, 카드 제목 15px), 그래도 넘치면 두 줄로. 상점 칸 줄은 글자를 줄이는 대신 옆으로 밀어 보게 */
+(function(){try{
+  var SEL='#modePick .mcard b,#boostSheet .row .btn,.svch-tools .svtr-btn,.sveq-bb button,.lbseg button';
+  function over(c){return c.scrollWidth>c.clientWidth+1||c.scrollHeight>c.clientHeight+2&&getComputedStyle(c).overflowY!=='visible'}
+  function fit(el){if(!el.offsetParent)return;var tg=el.querySelector('span:not(.ic3d)')||el;if(!el.offsetParent)return;var big=el.matches('#modePick .mcard b'),min=big?15:10;
+    function wide(){return el.scrollWidth>el.clientWidth+1||tg!==el&&tg.scrollWidth>tg.clientWidth+1}
+    tg.style.fontSize='';tg.style.whiteSpace='';tg.style.lineHeight='';tg.style.overflowWrap='';var f0=parseFloat(getComputedStyle(tg).fontSize)||14,f=f0,n=0;
+    /* ① 한 줄 그대로 글자만 줄이기 */while(wide()&&f>min&&n<30){f-=.5;tg.style.fontSize=f+'px';n++}if(!wide())return;
+    /* ② 그래도 넘치면 두 줄까지 허용하고 다시 줄이기(낱말은 안 쪼갬) */tg.style.whiteSpace='normal';tg.style.lineHeight='1.08';f=Math.min(f0,big?22:13);tg.style.fontSize=f+'px';n=0;
+    var lines=function(k){return tg.getBoundingClientRect().height<=f*1.08*k+2};while((wide()||!lines(2))&&f>(big?14:9)&&n<30){f-=.5;tg.style.fontSize=f+'px';n++}
+    /* 두 줄로 안 되면 낱말이 칸에 들어갈 때까지만 더 줄임(최소 7.5px, 세 줄까지) — 낱말 가운데를 끊지 않게 */while((wide()||!lines(3))&&f>7.5&&n<40){f-=.5;tg.style.fontSize=f+'px';n++}
+    if(wide())tg.style.overflowWrap='anywhere'}
+  function nav(){[].forEach.call(document.querySelectorAll('.seanav'),function(n){if(!n.offsetParent)return;var bad=[].some.call(n.querySelectorAll('button'),function(b){return b.scrollWidth>b.clientWidth+1});
+    if(bad&&!n.classList.contains('nvsc')){n.classList.add('nvsc');var on=n.querySelector('button.on');if(on)try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}})}
+  var st=document.createElement('style');st.textContent='.seanav.nvsc{justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.seanav.nvsc::-webkit-scrollbar{display:none}.seanav.nvsc button{flex:0 0 auto!important;min-width:auto!important}';document.head.appendChild(st);
+  var tm=0,tm2=0;/* 수족관: 제목이 두 줄(긴 언어)이 되면 날씨 · 시간 칩이 내려와 '유리 닦기' 단추에 가려지던 것 → 단추를 칩 아래로 */
+  function tank(){try{var c=document.getElementById('tkCleanBtn'),t=document.getElementById('aqTime');if(!c||!t||!c.offsetParent||!t.offsetParent)return;c.style.marginTop='';var cr=c.getBoundingClientRect(),tr=t.getBoundingClientRect();if(tr.bottom+4>cr.top&&tr.top<cr.bottom&&tr.right>cr.left&&tr.left<cr.right)c.style.marginTop=Math.ceil(tr.bottom+6-cr.top)+'px'}catch(e){}}
+  /* 모드 카드: '새 모드' 딱지가 제목 위에 얹히면(넓은 화면) 제목 오른쪽을 비우고, 네 제목 글자 크기를 가장 작은 것에 맞춰 들쭉날쭉하지 않게 */
+  function mp(){try{var bs=[].slice.call(document.querySelectorAll('#modePick .mcard b'));if(!bs.length||!bs[0].offsetParent)return;
+    bs.forEach(function(b){b.style.paddingRight='';var bt=b.closest('.mcard').querySelector('.mcbeta');if(!bt||!bt.offsetParent)return;var r=b.getBoundingClientRect(),q=bt.getBoundingClientRect();if(q.bottom>r.top+2&&q.top<r.bottom-2&&q.left<r.right&&q.right>r.left&&q.left>r.left+r.width*.4)b.style.paddingRight=Math.ceil(r.right-q.left+4)+'px'});
+    bs.forEach(function(b){b.__fk=null;fit(b)});var m=Math.max(15,Math.min.apply(null,bs.map(function(b){return parseFloat(getComputedStyle(b).fontSize)||22})));bs.forEach(function(b){if((parseFloat(b.style.fontSize)||99)>m)b.style.fontSize=m+'px'})}catch(e){}}
+  function pass(){try{[].forEach.call(document.querySelectorAll(SEL),fit);nav();tank();mp()}catch(e){}}function run(){clearTimeout(tm);clearTimeout(tm2);tm=setTimeout(pass,60);tm2=setTimeout(pass,500)}/* 창이 열린 뒤 아이콘을 다시 그리며 글자 칸을 새로 만드는 곳이 있어 한 번 더 */
+  /* 'hidden' 이 바뀔 때(창 열고 닫기)와 칸 단추를 누를 때만 — 게임 중 class 바뀜엔 안 붙음(렉 없게)  */new MutationObserver(run).observe(document.body,{attributes:true,attributeFilter:['hidden'],subtree:true});addEventListener('resize',run);document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('.seanav,.lbseg,.svch-tabs,#tabs'))run()},true);
+  /* 창을 연 뒤 아이콘 · 글자를 다시 그리는 칸(심해 생존 도구 등)은 안쪽이 바뀔 때도 다시 맞춤 */
+  st.textContent+='.svch-tools .svtr-btn span{word-break:keep-all;overflow-wrap:normal}';
+  var co=setInterval(function(){var ok=0;['.svch-tools','#modePick .mpick','#boostSheet .row','.sveq-bb'].forEach(function(q){var e=document.querySelector(q);if(e&&!e.__fo){e.__fo=1;new MutationObserver(run).observe(e,{childList:true,subtree:true,characterData:true})}if(e)ok++});if(ok>=4)clearInterval(co)},1500);
+  window.__uiFit=function(){[].forEach.call(document.querySelectorAll(SEL),fit);nav()};
 }catch(e){}})();
 /* UI1138-END */
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();

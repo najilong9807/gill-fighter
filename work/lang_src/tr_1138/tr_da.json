@@ -45,5 +45,8 @@
  "루비 왕관": "Rubinkrone",
  "사파이어 왕관": "Safirkrone",
  "다이아 왕관": "Diamantkrone",
- "심해 왕관": "Dybhavskrone"
+ "심해 왕관": "Dybhavskrone",
+ "🏘 마을: 가만히 볼 때 폰이 덜 뜨거워지고 배터리를 덜 써요": "🏘 By: telefonen bliver mindre varm og bruger mindre strøm, mens du kigger",
+ "🏆 랭킹: 이름을 정하지 않은 분께 이름을 붙여 드려 서로 헷갈리지 않아요": "🏆 Rangliste: spillere, der aldrig valgte et navn, får nu et, så ingen forveksles",
+ "⚔️ 대전: 시작하자마자 먹힌 판(크기 1)은 랭킹에 올라가지 않아요": "⚔️ Arena: spil, hvor du blev ædt med det samme (størrelse 1), vises ikke længere på ranglisten"
 }

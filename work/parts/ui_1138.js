@@ -87,3 +87,15 @@ try{(function(){var K=["🧥 꾸미기 새 칸 「망토」: 망토 5종 + 주�
 /* 12/3 늑구 '마을 발열 · 렉': 마을(전체 화면 iframe)을 여는 동안 그 뒤의 홈 화면(눈 · 전구 · 물고기)도 계속 초당 60번 그리고 있었음
    → 마을이 열려 있으면 본게임 그림은 쉼(퍼즐 렉 때와 같은 방법). 마을을 닫으면 바로 다시 그림 */
 (function(){try{if(typeof coveredNow==='function'&&!coveredNow.__u38){var cn0=coveredNow;coveredNow=function(now){try{if(document.body.classList.contains('cityOn')&&document.querySelector('iframe[src^="city.html"]'))return true}catch(e){}return cn0.apply(this,arguments)};coveredNow.__u38=1}}catch(e){}})();
+
+/* 12/3 추세 보고서 장면 점검 · 랭킹 점검 반영(1.1.39)
+   ① 수족관에서 뜨는 알림 띠(#banner)가 위쪽 시간 · 레벨 표시(#aqTime)를 덮던 것 → 수족관에서는 그 아래로
+   ② 랭킹 기본 이름 'Fish'(39명) · '물고기'(25명)가 서로 구분이 안 되던 것 → 이름을 직접 정한 적 없는 기기는 새 사람처럼 추천 이름(예: 배고픈문어42)을 붙이고 랭킹에 다시 올림
+   ③ 대전 랭킹 아래쪽을 채우던 크기 1 기록(시작하자마자 먹힌 판) → 목록에서 뺌 */
+(function(){try{
+  if(typeof banner0==='function'){var bz0=banner0;banner0=function(){var r=bz0.apply(this,arguments);try{var b=$('banner'),a=$('aqTime');if(b){b.style.removeProperty('top');if(page==='tank'&&a&&a.offsetParent&&!b.classList.contains('low')){var ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();if(br.top<ar.bottom+6)b.style.setProperty('top',Math.round(ar.bottom+10)+'px','important')}}}catch(e){}return r}}
+  setTimeout(function(){try{var n=String(save.nick||'').trim();if(!save.nickSet&&(!n||n==='Fish'||n==='물고기'||n===T('물고기'))&&typeof nickSuggest==='function'){save.nick=nickSuggest();save.lbSent={};save.lbSentW={};persist();try{if(typeof lbSync==='function')setTimeout(lbSync,1500)}catch(e){}}}catch(e){}},2500);
+  if(typeof lbReq==='function'){var lq0=lbReq;lbReq=function(path,body){var r=lq0.apply(this,arguments),p=String(path||''),mp=/mode=eq\.multi/.test(p)||(body&&body.p_mode==='multi'&&/gf_top/.test(p));
+    if(!mp||!r||typeof r.then!=='function')return r;return r.then(function(rows){try{if(Array.isArray(rows))return rows.filter(function(x){return !(x&&x.score!=null&&+x.score<=1)})}catch(e){}return rows})}}
+}catch(e){}})();
+try{(function(){var K=["🏘 마을: 가만히 볼 때 폰이 덜 뜨거워지고 배터리를 덜 써요", "🏆 랭킹: 이름을 정하지 않은 분께 이름을 붙여 드려 서로 헷갈리지 않아요", "⚔️ 대전: 시작하자마자 먹힌 판(크기 1)은 랭킹에 올라가지 않아요"];NEWS['1.1.39']=K.map(function(k){return T(k)}).concat(NEWS['1.1.39']||[])})()}catch(e){}

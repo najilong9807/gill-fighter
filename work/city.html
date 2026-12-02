@@ -3313,7 +3313,10 @@ var lastT=0,FERR=0,SANE=0;
 /* 저장에 모르는 건물(없앤 건물 · 다른 판 · 망가진 이름)은 빼서 'gfcity.v1.unknown' 에 따로 남김 — 모든 표(B · DEC · ZN)가 읽힌 뒤 첫 프레임에 */
 function dropUnknown(){var out=[];G.b=G.b.filter(function(b){var ok=B[b.k]||(typeof DEC!=='undefined'&&DEC[b.k])||(isZ(b.k)&&typeof ZN!=='undefined'&&ZN[b.k.charAt(1)]);if(!ok)out.push(b);return !!ok});
   if(out.length){try{localStorage.setItem(KEY+'.unknown',JSON.stringify(out))}catch(e){}try{occ()}catch(e){}save()}}
-function frame(t){if(!SANE){SANE=1;try{dropUnknown()}catch(e){}}try{frameB(t)}catch(e){FERR++;if(FERR===1||FERR%300===0)try{console.error('city frame',e)}catch(x){}}requestAnimationFrame(frame)}
+/* 12/3 늑구 '마을 발열 · 렉': 마을은 매 프레임(초당 60번) 큰 그림 전체를 다시 그렸음 → 손을 떼고 2.5초 지나 화면이 멈춰 있으면 초당 30번만 그림
+   (주민 걸음 · 눈은 30번이면 충분히 부드러움). 만지거나 화면이 움직이면 바로 60번으로 */
+var LACT=0,LDRAW=0,LCX=0,LCY=0,LCZ=0,LSK=false;['pointerdown','pointermove','wheel','keydown'].forEach(function(e){addEventListener(e,function(){LACT=performance.now()},{passive:true,capture:true})});
+function frame(t){if(!SANE){SANE=1;try{dropUnknown()}catch(e){}}if(Math.abs(cam.x-LCX)>.5||Math.abs(cam.y-LCY)>.5||Math.abs(cam.z-LCZ)>.002){LCX=cam.x;LCY=cam.y;LCZ=cam.z;LACT=t}if(t-LACT>2500&&(LSK=!LSK)&&t-LDRAW<45&&!document.hidden){requestAnimationFrame(frame);return}LDRAW=t;window.__cityFr=(window.__cityFr|0)+1;try{frameB(t)}catch(e){FERR++;if(FERR===1||FERR%300===0)try{console.error('city frame',e)}catch(x){}}requestAnimationFrame(frame)}
 function frameB(t){var now=NOW(),fdt=lastT?Math.min(.05,(t-lastT)/1000):0;camGo(fdt);camInertia();walkMove(fdt);lastT=t;step(now,false);cityTick(now);ordTick(now);trainTick(now);portTick(now);ctx.setTransform(DPR,0,0,DPR,0,0);drawBg(t);drawTiles(t);if(G.gate)drawShore(t);drawWorld(t,now);drawLand();drawFX();drawSnow(t);drawHint(t);floatUI();
   if(Math.random()<.03)FX.push({k:'b',x:Math.random()*VW,y:VH,vx:0,vy:-.6-Math.random(),r:2+Math.random()*3,l:1,dl:.004});
   if(t-lastUI>250){hud();lastUI=t}if(panelFor&&!PRESS&&t-lastPanel>1000&&$('panel').contains(document.activeElement)===false){lastPanel=t;if(panelFor==='ord')orderPanel();else if(panelFor==='evt')evtPanel();else if(panelFor.tr)trainPanel(panelFor.tr);else if(panelFor.pt)portPanel(panelFor.pt);else openPanel(panelFor)}

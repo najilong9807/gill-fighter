@@ -19000,6 +19000,10 @@ try{(function(){var K=["🧥 꾸미기 새 칸 「망토」: 망토 5종 + 주�
       for(var k=0;k<2;k++){var q=((a+k*.4)%.8)/.8;ctx.save();ctx.globalAlpha=(1-q)*.9;ctx.lineWidth=5;ctx.strokeStyle='#FFE45C';ctx.beginPath();var z=(typeof tankZ==='number'&&tankZ>0)?tankZ:1;ctx.lineWidth=5/z;ctx.arc(x,y,Math.max(w*.45,30/z)+q*Math.max(w*.6,46/z),0,7);ctx.stroke();ctx.restore()}}}}catch(e){}return r}}
   if(typeof decoTools==='function'){var dt0=decoTools;decoTools=function(){var r=dt0.apply(this,arguments);try{var t=$('ddTools'),n=$('ddName');if(t&&n&&!t.hidden){t.classList.remove('nmTop');if(n.textContent&&(n.clientWidth<70||n.scrollWidth>n.clientWidth+1))t.classList.add('nmTop')}}catch(e){}return r}}
 }catch(e){}})();
+
+/* 12/3 늑구 '마을 발열 · 렉': 마을(전체 화면 iframe)을 여는 동안 그 뒤의 홈 화면(눈 · 전구 · 물고기)도 계속 초당 60번 그리고 있었음
+   → 마을이 열려 있으면 본게임 그림은 쉼(퍼즐 렉 때와 같은 방법). 마을을 닫으면 바로 다시 그림 */
+(function(){try{if(typeof coveredNow==='function'&&!coveredNow.__u38){var cn0=coveredNow;coveredNow=function(now){try{if(document.body.classList.contains('cityOn')&&document.querySelector('iframe[src^="city.html"]'))return true}catch(e){}return cn0.apply(this,arguments)};coveredNow.__u38=1}}catch(e){}})();
 /* UI1138-END */
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();
 })();

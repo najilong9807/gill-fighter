@@ -120,8 +120,8 @@ function canStart(k,L){var why=[];if(L>D.HMAX)return ['최고 단계예요'];if(
 function startJob(b,L){var c=D.cost(b.k,L);pay(c);snd('build');var t=D.time(b.k,L)*1000,now=NOW();b.job={L:L,start:now,end:now+t};
   var p=centerOf(b);dust(p.x,p.y+10,14,1.2);save()}
 /* 보석으로 바로 끝내기: 20개 이상이면 한 번 물어봄(아가미 파이터와 같은 지갑이라 실수로 크게 쓰지 않게) */
-function gemPay(g){if(g>WAL.get('gem')){toast('보석이 모자라요');return false}if(g>=20&&!confirm('💎 '+g+'개를 써서 바로 끝낼까요?\n보석은 아가미 파이터와 같이 써요'))return false;if(g){WAL.add('gem',-g);snd('coin')}return true}
-function rush(b){if(!b.job)return;var left=(b.job.end-NOW())/1000,g=D.rushGems(left);if(!gemPay(g))return;b.job.end=NOW();closePanel();save()}
+function gemPay(g,then){if(g>WAL.get('gem')){toast('보석이 모자라요');return false}var go=function(){if(g){WAL.add('gem',-g);snd('coin')}if(then)then()};if(g>=20&&then){askOk('💎 '+g+'개를 써서 바로 끝낼까요?\n보석은 아가미 파이터와 같이 써요',go);return false}go();return !then}
+function rush(b){if(!b.job)return;var left=(b.job.end-NOW())/1000,g=D.rushGems(left);gemPay(g,function(){if(!b.job)return;b.job.end=NOW();closePanel();save()})}
 
 /* --- 입자 --- */
 function dust(x,y,n,s){for(var i=0;i<n;i++){var a=Math.random()*6.28,v=(s||1)*(.6+Math.random());FX.push({k:'d',x:x,y:y,vx:Math.cos(a)*v*2.2,vy:Math.sin(a)*v*.9-.4,r:6+Math.random()*9,l:1,dl:.018+Math.random()*.012})}}
@@ -262,10 +262,10 @@ function drawWorld(t,now){var items=[];VLAB=[];VCHIM=[];
   })}
 
 /* --- 입력: 끌기 · 두 손가락 확대 · 누르기 · 길 칠하기 --- */
-var TOOL=null,GH=null,SEL=null,PT={},drag=null,pinch=null;var ZMIN=.12,ZMAX=3; /* 1.1.32: 확대 · 축소 범위 넓힘(.35~1.6 → .12~3) */
+var TOOL=null,GH=null,SEL=null,PT={},drag=null,pinch=null,PANM=false; /* 12/3 늑구 '도로 놓다가 옆으로 밀면 도로가 생겨버림' → ✋ 단추로 한 손가락 끌기를 화면 이동으로 · 그리기는 손가락이 움직인 뒤에 시작(두 손가락이 닿는 사이 한 칸 먼저 칠해지지 않게) */var ZMIN=.12,ZMAX=3; /* 1.1.32: 확대 · 축소 범위 넓힘(.35~1.6 → .12~3) */
 cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);PT[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(PT);
   if(ids.length===2){var a=PT[ids[0]],b=PT[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:cam.z,a:Math.atan2(b.y-a.y,b.x-a.x),r:cam.r||0,rot:0};drag=null;return}
-  if(GH&&ghostHit(e.clientX,e.clientY)){GDRAG={};drag=null;return}VEL={x:0,y:0};drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,paint:!!TOOL&&TOOL!=='clear'};if(drag.paint){pushUndo(TOOLN[TOOL]||'구역 지정');paintAt(e.clientX,e.clientY)}});
+  if(GH&&ghostHit(e.clientX,e.clientY)){GDRAG={};drag=null;return}VEL={x:0,y:0};drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,paint:!!TOOL&&TOOL!=='clear'&&!PANM,pend:1}});
 cv.addEventListener('pointermove',function(e){if(!PT[e.pointerId])return;PT[e.pointerId]={x:e.clientX,y:e.clientY};var ids=Object.keys(PT);
   if(pinch&&ids.length===2){var a=PT[ids[0]],b=PT[ids[1]],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,f=tileF(mx,my);cam.z=Math.max(ZMIN,Math.min(ZMAX,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));
     /* 1.1.35 두 손가락 비틀기 = 마을 돌리기(9° 넘게 비틀어야 시작 — 확대만 할 때 살짝 돌아가지 않게) */
@@ -273,9 +273,9 @@ cv.addEventListener('pointermove',function(e){if(!PT[e.pointerId])return;PT[e.po
     var w=wpos(f.i,f.j);cam.x=w.x-(mx-VW/2)/cam.z;cam.y=w.y-(my-VH/2)/cam.z;return}
   if(GDRAG&&GH){var tt=tileAt(e.clientX,e.clientY),ss=sz(GH.k),nx=tt.i-Math.floor((ss-1)/2),ny=tt.j-Math.floor((ss-1)/2);if(nx!==GH.x||ny!==GH.y){GH.x=nx;GH.y=ny;placeBar()}return}
   if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;
-  if(drag.paint){paintAt(e.clientX,e.clientY);return}var nx2=drag.cx-dx/cam.z,ny2=drag.cy-dy/cam.z,tnow=performance.now(),dtm=Math.max(8,tnow-(drag.lt||tnow-16));VEL={x:(nx2-cam.x)/dtm*16,y:(ny2-cam.y)/dtm*16};drag.lt=tnow;cam.x=nx2;cam.y=ny2;clampCam()});
+  if(drag.paint){if(drag.pend){if(!drag.moved)return;drag.pend=0;pushUndo(TOOLN[TOOL]||'구역 지정');paintAt(drag.x,drag.y)}paintAt(e.clientX,e.clientY);return}var nx2=drag.cx-dx/cam.z,ny2=drag.cy-dy/cam.z,tnow=performance.now(),dtm=Math.max(8,tnow-(drag.lt||tnow-16));VEL={x:(nx2-cam.x)/dtm*16,y:(ny2-cam.y)/dtm*16};drag.lt=tnow;cam.x=nx2;cam.y=ny2;clampCam()});
 var VEL={x:0,y:0};function camInertia(){if(drag||pinch)return;if(Math.abs(VEL.x)+Math.abs(VEL.y)<.05){VEL.x=VEL.y=0;return}cam.x+=VEL.x;cam.y+=VEL.y;VEL.x*=.9;VEL.y*=.9;clampCam()}
-function endPt(e){delete PT[e.pointerId];if(GDRAG){GDRAG=null;return}if(drag&&(!drag.moved||performance.now()-(drag.lt||0)>80))VEL={x:0,y:0};if(drag&&drag.paint)setTimeout(endAct,0);if(Object.keys(PT).length<2)pinch=null;if(drag&&!drag.moved&&!drag.paint){if(TOOL==='clear'){pushUndo(TOOLN.clear);lastPaint='';paintAt(e.clientX,e.clientY);setTimeout(endAct,0);save()}else tap(e.clientX,e.clientY)}if(drag&&drag.paint)save();drag=null}
+function endPt(e){delete PT[e.pointerId];if(GDRAG){GDRAG=null;return}if(drag&&drag.paint&&drag.pend){drag.pend=0;pushUndo(TOOLN[TOOL]||'구역 지정');paintAt(e.clientX,e.clientY)}if(drag&&(!drag.moved||performance.now()-(drag.lt||0)>80))VEL={x:0,y:0};if(drag&&drag.paint)setTimeout(endAct,0);if(Object.keys(PT).length<2)pinch=null;if(drag&&!drag.moved&&!drag.paint){if(TOOL==='clear'){pushUndo(TOOLN.clear);lastPaint='';paintAt(e.clientX,e.clientY);setTimeout(endAct,0);save()}else tap(e.clientX,e.clientY)}if(drag&&drag.paint)save();drag=null}
 cv.addEventListener('pointerup',endPt);cv.addEventListener('pointercancel',endPt);
 cv.addEventListener('wheel',function(e){e.preventDefault();var wx=(e.clientX-VW/2)/cam.z+cam.x,wy=(e.clientY-VH/2)/cam.z+cam.y;cam.z=Math.max(ZMIN,Math.min(ZMAX,cam.z*(e.deltaY<0?1.1:.9)));cam.x=wx-(e.clientX-VW/2)/cam.z;cam.y=wy-(e.clientY-VH/2)/cam.z},{passive:false});
 function clampCam(){var R=rbUp(),d=R.ix*R.jy-R.jx*R.iy,i=(cam.x*R.jy-R.jx*cam.y)/d,j=(R.ix*cam.y-R.iy*cam.x)/d,ci=Math.max(-2,Math.min(N+1,i)),cj=Math.max(-2,Math.min(N+1,j));if(ci!==i||cj!==j){var w=wpos(ci,cj);cam.x=w.x;cam.y=w.y}} /* 1.1.35: 돌린 화면에서도 화면 가운데가 마을 땅 안에 오게 */
@@ -336,11 +336,12 @@ function showCat(c){CAT=c;var L=hallLv(),h='<div class="pills">'+CATS.map(functi
     ghostAt(k)}})}
 var TOOLN={road:'🛣 도로 건설',clear:'🧹 철거',zR:'🏠 집',zC:'🛍 가게',zI:'🔧 공방',z0:'🧽 헐기'};
 function startTool(t){TOOL=t;$('tray').hidden=true;TAB=null;$('bBuild').classList.remove('on');closePanel();var el=$('toolbar');el.hidden=false;el.className=t.charAt(0)==='z'?'z':'';$('dock').hidden=true;
-  var h='<div class="tl"><b>'+TOOLN[t]+'</b><small>'+(t==='road'?'끌어서 도로를 놓아요 · '+D_ROAD+'🫧':t==='clear'?'눌러서 철거해요':'끌어서 지정해요 · 5🫧')+(t==='clear'?' · 끌면 화면 이동':' · 이동은 두 손가락')+'</small></div>';
+  var h='<div class="tl"><b>'+TOOLN[t]+'</b><small>'+(t==='road'?'끌어서 도로를 놓아요 · '+D_ROAD+'🫧':t==='clear'?'눌러서 철거해요':'끌어서 지정해요 · 5🫧')+(t==='clear'?' · 끌면 화면 이동':PANM?' · 끌면 화면 이동':' · 이동은 두 손가락')+'</small></div>';
+  if(t!=='clear')h+='<button class="pan'+(PANM?' on':'')+'" id="tPan" aria-label="끌면 화면 이동" aria-pressed="'+(PANM?'true':'false')+'">✋</button>';
   if(t.charAt(0)==='z')h+='<div class="zs">'+['zR','zC','zI','z0'].map(function(z){return '<button data-z="'+z+'" class="'+(z===t?'on':'')+'">'+TOOLN[z].split(' ')[0]+'</button>'}).join('')+'</div>';
-  h+='<button class="main" id="tDone">✓ 끝</button>';el.innerHTML=h;$('tDone').onclick=function(){endTool();save()};
+  h+='<button class="main" id="tDone">✓ 끝</button>';el.innerHTML=h;$('tDone').onclick=function(){endTool();save()};if($('tPan'))$('tPan').onclick=function(){PANM=!PANM;startTool(TOOL);toast(PANM?'✋ 끌면 화면 이동':TOOLN[TOOL])};
   el.querySelectorAll('[data-z]').forEach(function(b){b.onclick=function(){var z=b.dataset.z;if(z!=='z0'&&hallLv()<ZN[z.charAt(1)].at){toast(ZN[z.charAt(1)].n+'은(는) 🏛 Lv.'+ZN[z.charAt(1)].at+'에 열려요');return}startTool(z)}})}
-function endTool(){TOOL=null;var el=$('toolbar');if(el)el.hidden=true;$('dock').hidden=false}
+function endTool(){TOOL=null;PANM=false;var el=$('toolbar');if(el)el.hidden=true;$('dock').hidden=false}
 function zoneTray(){openBuild('zone')}
 
 /* --- 🐢 주문 배달 --- */
@@ -380,7 +381,7 @@ function storePanel(){var el=$('panel'),h='<button class="x" id="pX">✕</button
   h+='</div><p class="role">가득 차면 건물 말풍선에 쌓인 채로 기다려요 · 조개 창고를 올리면 넓어져요</p>';el.innerHTML=h;el.hidden=false;$('pX').onclick=closePanel;panelFor=null}
 function menuPanel(){var el=$('panel'),h='<button class="x" id="pX">✕</button><h2>☰ 메뉴</h2><div class="mgrid">'+
   '<button data-m="life">🐟<b>마을 현황</b><small>인구 · 일자리 · 수요</small></button><button data-m="todo">🎯<b>할 일</b><small>다음 산호궁까지</small></button><button data-m="help">📖<b>도움말</b><small>마을이 도는 법</small></button><button data-m="snd">'+(SND?'🔊':'🔇')+'<b>소리</b><small>'+(SND?'켜져 있어요':'꺼져 있어요')+'</small></button><button data-m="pro">🎬<b>이야기</b><small>처음 이야기 다시 보기</small></button>'+(EMB?'':'<button data-m="reset">↺<b>처음부터</b><small>시험판 전용</small></button>')+'</div>';
-  el.innerHTML=h;el.hidden=false;$('pX').onclick=closePanel;panelFor=null;el.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){var m=b.dataset.m;if(m==='life')lifePanel();else if(m==='todo')todoPanel();else if(m==='help')helpPanel();else if(m==='snd'){sndToggle();menuPanel()}else if(m==='pro'){closePanel();prologue(0,1)}else if(confirm('마을을 처음부터 다시 시작할까요? (진주 · 보석은 그대로)')){localStorage.removeItem(KEY);location.reload()}}})}
+  el.innerHTML=h;el.hidden=false;$('pX').onclick=closePanel;panelFor=null;el.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){var m=b.dataset.m;if(m==='life')lifePanel();else if(m==='todo')todoPanel();else if(m==='help')helpPanel();else if(m==='snd'){sndToggle();menuPanel()}else if(m==='pro'){closePanel();prologue(0,1)}else askOk('마을을 처음부터 다시 시작할까요? (진주 · 보석은 그대로)',function(){localStorage.removeItem(KEY);location.reload()})}})}
 function todoPanel(){var el=$('panel'),L=hallLv(),h='<button class="x" id="pX">✕</button><h2>🎯 할 일</h2>';
   if(L<D.HMAX){var nl=needList('hall',L+1),c=D.cost('hall',L+1);h+='<div class="box"><b>🏛 산호궁 Lv.'+(L+1)+'</b><ul class="req">'+nl.map(function(n){return '<li class="'+(n.ok?'ok':'no')+'" data-k="'+n.k+'">'+(n.ok?'✓':'○')+' '+reqTxt(n)+'</li>'}).join('')+'</ul><div class="cost">'+costHtml(c)+'</div></div>'}
   var tips=[];if(!CS.food)tips.push('🍡 경단이 떨어졌어요 · 경단 공장 말풍선을 받아요');if(CS.pop>=CS.lim)tips.push('🐟 인구 한도가 찼어요 · 식당 · 학교 · 병원을 올려요');if(CS.w<.7)tips.push('👷 일꾼이 모자라요 · 집을 더 지어요');if(CS.dem.C>.3)tips.push('🛍 가게가 모자라요 · 짓기 → 🏠 집 · 가게');if(ordReady())tips.push('🐢 배달할 수 있는 주문이 '+ordReady()+'개 있어요');

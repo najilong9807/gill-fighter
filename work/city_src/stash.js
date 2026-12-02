@@ -29,7 +29,7 @@ function stashBar(){var el=$('stashBar');if(!el){el=document.createElement('div'
   if(!STM){el.hidden=true;return}var S=stashG(),h='<div class="sbt"><b>🏗 공사 모드</b><button class="sbAll" id="sbAll" type="button">📦 모두 보관</button><button id="sbEnd" type="button">끝내기</button></div>';
   if(!S.b.length)h+='<div class="sbe">보관함이 비었어요 · 「모두 보관」으로 마을을 비우고 다시 배치하거나, 건물을 꾹 눌러 옮겨요</div>';
   else h+='<div class="sbe">📦 '+S.b.length+' · 눌러서 꺼내 놓아요 · 도로부터 깔면 편해요</div><div class="sbl"></div>';
-  el.innerHTML=h;el.hidden=false;$('sbEnd').onclick=stashEnd;$('sbAll').onclick=function(){if(!confirm('산호궁만 남기고 건물 · 집 · 장식을 모두 보관할까요?\n도로 · 구역은 낸 값을 돌려받아요. 다시 놓을 때까지 주민 · 생산은 멈춰요.'))return;stashAll()};
+  el.innerHTML=h;el.hidden=false;$('sbEnd').onclick=stashEnd;$('sbAll').onclick=function(){askOk('산호궁만 남기고 건물 · 집 · 장식을 모두 보관할까요?\n도로 · 구역은 낸 값을 돌려받아요. 다시 놓을 때까지 주민 · 생산은 멈춰요.',stashAll)};
   /* 같은 건물 · 같은 단계는 한 칸으로 묶음(×개수) · 그림은 문자열로 넣지 않고 img.src 로(번역이 긴 그림 주소까지 훑지 않게) */
   var box=el.querySelector('.sbl');if(box){var G2={},order=[];S.b.forEach(function(b,i){var key=b.k+'|'+(b.lv||0);if(!G2[key]){G2[key]=[];order.push(key)}G2[key].push(i)});
     order.forEach(function(key){var ids=G2[key],b0=S.b[ids[0]],bt=document.createElement('button');bt.type='button';var im=document.createElement('img');im.alt='';im.src=stashThumb(b0.k);bt.appendChild(im);

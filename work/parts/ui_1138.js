@@ -63,3 +63,23 @@
 }catch(e){}})();
 /* 1.1.38 소식 줄(설정 › 업데이트 소식 · 스토어 새 소식과 같은 내용, 번역 tr_1138 → tr_crown.js) */
 try{(function(){var K=["🧥 꾸미기 새 칸 「망토」: 망토 5종 + 주간 1위 10회 전설 망토 · 지금은 흰동가리 · 베타가 입어요", "🧩 먹이사슬 퍼즐: 스테이지 고르기(깬 단계 다시 하며 별 모으기) · 별 기준 표시 · 더 커진 어항 · 손맛 진동", "🏘 마을: 꽃게가 수레를 끌고, 택배 거북이 짐을 싣고 배달해요", "🌍 여러 언어에서 글자가 잘리거나 겹치던 화면을 다듬었어요"];NEWS['1.1.38']=K.map(function(k){return T(k)}).concat(NEWS['1.1.38']||[])})()}catch(e){}
+
+/* 12/3 늑구 '수족관 넣기 누르면 바로 위치 잡아줘야지 · 넣기하면 어디로 갔나 보이지도 않아 · 넣기빼기가 꾸밀 때 불편'
+   ① 「내 소품」에서 + 넣기 → 창을 닫고 꾸미기 화면에서 방금 놓은 소품을 집은 채(점선 상자)로 보여 줌 · 화면을 그 소품으로 옮기고 물결 고리로 '여기!' 표시
+      → 바로 끌어서 자리를 잡으면 됨(작게 · 크게 · 뒤집기 · 보관 단추도 그대로 보임)
+   ② 「내 소품」 창 맨 위 빨간 제목 띠가 창 안쪽 스크롤에 잘리던 것 → 창은 그대로, 목록 칸만 스크롤
+   ③ 꾸미기 도구 줄 왼쪽 소품 이름이 단추에 밀려 '불…'처럼 잘리던 것 → 자리가 모자라면 이름을 도구 줄 위로 */
+(function(){try{
+  var st=document.createElement('style');st.textContent='#myDeco .myd-panel{overflow:visible!important;display:flex;flex-direction:column}#myDeco .myd-grid{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 4px 8px;margin:0 -4px}'+
+    '#ddTools.nmTop{flex-wrap:wrap;row-gap:4px}#ddTools.nmTop #ddName{flex:1 0 100%;order:-1;padding-left:4px}';document.head.appendChild(st);
+  var PUL=0;
+  /* 넣기(내 소품 창 · 아래 서랍 보관 카드 모두): 지금 보고 있는 화면 가운데 바닥에 놓고, 집은 채로 · 물결 고리 */
+  function spot(){var d=DS(),it=d.placed[deco.sel];if(!it)return;try{var W=TWW(),D=decoById(it.k),cx=(tankCam+viewW()*.5)/W;it.x=clamp(cx+(Math.random()-.5)*.04,12/W,1-12/W);it.y=clamp((floorAt(it.x*W)+ch*.03-decoW(D,1)*decoAR(D)*.42)/ch,.25,.95);persist()}catch(x){}
+    tankCam=clamp(it.x*TWW()-viewW()/2,0,camMax());camVel=0;PUL=performance.now()}
+  if(typeof decoPlace==='function'){var dp0=decoPlace;decoPlace=function(D){var n0=0;try{n0=DS().placed.length}catch(x){}var r=dp0.apply(this,arguments);try{var d=DS();if(d.placed.length>n0){var ov=$('myDeco');if(ov&&!ov.hidden)ov.hidden=true;if(!deco.on)decoStart();deco.sel=d.placed.length-1;spot();decoTools();refreshTank()}}catch(x){}return r}}
+
+  window.__decoDbg=function(){try{return {on:deco.on,sel:deco.sel,n:DS().placed.length,it:DS().placed[deco.sel],cam:tankCam,vw:viewW(),W:TWW(),pul:PUL}}catch(e){return String(e)}};
+  if(typeof drawDecoSel==='function'){var dds0=drawDecoSel;drawDecoSel=function(){var r=dds0.apply(this,arguments);try{var a=(performance.now()-PUL)/1000;if(PUL&&a<2.4&&deco.on&&deco.sel>=0){var it=DS().placed[deco.sel];if(it){var D=decoById(it.k),w=decoW(D,it.s),x=it.x*TWW(),y=it.y*ch;
+      for(var k=0;k<2;k++){var q=((a+k*.4)%.8)/.8;ctx.save();ctx.globalAlpha=(1-q)*.9;ctx.lineWidth=5;ctx.strokeStyle='#FFE45C';ctx.beginPath();var z=(typeof tankZ==='number'&&tankZ>0)?tankZ:1;ctx.lineWidth=5/z;ctx.arc(x,y,Math.max(w*.45,30/z)+q*Math.max(w*.6,46/z),0,7);ctx.stroke();ctx.restore()}}}}catch(e){}return r}}
+  if(typeof decoTools==='function'){var dt0=decoTools;decoTools=function(){var r=dt0.apply(this,arguments);try{var t=$('ddTools'),n=$('ddName');if(t&&n&&!t.hidden){t.classList.remove('nmTop');if(n.textContent&&(n.clientWidth<70||n.scrollWidth>n.clientWidth+1))t.classList.add('nmTop')}}catch(e){}return r}}
+}catch(e){}})();

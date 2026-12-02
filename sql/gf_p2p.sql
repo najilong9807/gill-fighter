@@ -1,7 +1,7 @@
 -- 대전 P2P 소개소 (1.1.14 앱, 원격 설정 gf_cfg 의 p2p=1 일 때만 사용)
 -- 실시간(Realtime) 서버를 안 쓰고 일반 DB 요청으로 '누가 같은 채널인지 + 연결 요청(offer/answer)'만 주고받는다.
 -- 대전 중 위치 · 물기 · 죽음은 폰끼리 직접(WebRTC). 서버 메시지 요금 · 동시 연결 한도와 상관없음.
--- 아직 배포하지 않음 — 종한 OK 뒤 적용
+-- 12/2 배포(늑구 '대전 실시간 → 1번(P2P)으로'), 부하 점검 고침 포함
 
 create table if not exists public.gf_p2p_mem (
   room text not null,
@@ -54,6 +54,10 @@ begin
 
   -- 채널 고르기: 1번부터 사람(12초 안에 신호 준) 수가 정원보다 적은 첫 채널
   if v_room is null or v_room = '' then
+    -- 12/2 부하 점검: 동시에 여러 명이 들어오면 모두 '아직 16명 안 됨'을 보고 한 채널에 몰리던 것(100명 → 한 채널 100명) · 다시 들어올 때 예전 채널 자리가 남던 것
+    --  → 채널 고르기는 한 번에 한 명씩(잠금, 아주 짧음) · 고르기 전에 내 예전 자리 지움
+    perform pg_advisory_xact_lock(hashtext('gfp2p:pick'));
+    delete from gf_p2p_mem where pid = p_me;
     with c as (select room, count(*) n from gf_p2p_mem
                where room like 'r14-%' and seen > now() - interval '12 seconds' and pid <> p_me group by room)
     select min(k) into v_k from generate_series(1, 999) k left join c on c.room = 'r14-'||k where coalesce(c.n,0) < v_per;

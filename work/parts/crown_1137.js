@@ -468,7 +468,7 @@ var st=document.createElement('style');st.textContent='.crt{display:inline-block
  (CAPE_ON?'.acc-seg{max-width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:center}.acc-seg button{padding-left:9px!important;padding-right:9px!important;min-width:0!important}':'');document.head.appendChild(st);
 
 /* 소식 줄(설정 › 업데이트 소식 · 스토어 새 소식과 같은 내용) */
-try{var NV=NEWS['1.1.37'];if(NV&&NV.indexOf('👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')<0)NV.push(CAPE_ON?'🧥 꾸미기에 「망토」 칸 새로: 망토 5종 · 주간 1위 전용 꾸미기 4종(리본 · 트로피 · 왕관 · 전설 망토)':'🏆 주간 1위 전용 꾸미기 3종: 챔피언 리본(1회) · 금 트로피(3회) · 챔피언 왕관(5회)','👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')}catch(e){}
+try{var NV=NEWS['1.1.37'];if(NV&&NV.indexOf('👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')<0)/* 12/2: 1.1.37 소식은 실제로 나간 것(망토 없음)만 — 망토 소식은 1.1.38 낼 때 따로(지금은 흰동가리 · 베타만이라 '망토 5종' 문구가 틀림) */NV.push('🏆 주간 1위 전용 꾸미기 3종: 챔피언 리본(1회) · 금 트로피(3회) · 챔피언 왕관(5회)','👑 랭킹에 왕관 등급과 주간 1위 횟수 표시')}catch(e){}
 /* 12/2 늑구 '힉스필드 만든 물고기만 적용하자 일단' — 망토를 입으면 흰동가리 · 베타는 망토 입은 그림(svart/cs_<물고기>_<색>.webp)으로 바꿔 그림.
    그림은 원본 틀 가운데 기준으로 위아래 · 양옆 같은 여백(kx · ky 배) → 크기 · 위치는 원본 그대로. 5색은 빨강 망토 그림의 빨강만 색을 바꾼 것.
    나머지 물고기는 지금처럼 코드 망토 */

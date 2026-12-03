@@ -41,4 +41,7 @@ var stU=showTab;showTab=function(p){var r=stU.apply(this,arguments);if(p==='sea'
 var TIPS=['💡 나보다 작은 물고기만 먹을 수 있어요. 이름 옆 크기를 비교해 보세요','💡 먹을수록 커지고, 커질수록 더 큰 물고기를 먹을 수 있어요','💡 위험할 땐 왼쪽 아래 특수능력 버튼을 눌러 보세요'];
 function tip(){try{var ov=$('over'),old=ov.querySelector('.otip');if(old)old.remove();if(ov.hidden||mode!=='single'||(save.runs|0)>20)return;var m=$('oMsg');if(!m)return;var p=document.createElement('p');p.className='otip';p.textContent=T(TIPS[(save.runs|0)%TIPS.length]);m.parentNode.insertBefore(p,m.nextSibling)}catch(e){}}
 try{new MutationObserver(function(){if(!$('over').hidden)tip()}).observe($('over'),{attributes:true,attributeFilter:['hidden']})}catch(e){}
+/* 12/3 늑구 '번역 안 된 거는': 화면 읽기용 이름표(aria-label·title·placeholder)에 남은 한국어를 번역 */
+function ariaTr(){try{if(LANG==='ko'&&!SUBL)return;document.querySelectorAll('[aria-label],[title],[placeholder]').forEach(function(e){['aria-label','title','placeholder'].forEach(function(a){var v=e.getAttribute(a);if(v&&/[가-힣]/.test(v)){var t=T(v);if(t&&t!==v)e.setAttribute(a,t)}})})}catch(e){}}
+setTimeout(ariaTr,1500);setInterval(ariaTr,3000);
 })();

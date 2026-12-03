@@ -46,6 +46,7 @@ window.CITY_TR=tr;window.__i18nMiss=MISS;
 try{var d1=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(Element.prototype,'innerHTML',{get:d1.get,set:function(v){d1.set.call(this,tr(v))},configurable:true})}catch(e){}
 try{var d2=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');Object.defineProperty(Node.prototype,'textContent',{get:d2.get,set:function(v){d2.set.call(this,tr(v))},configurable:true})}catch(e){}
 try{var C=CanvasRenderingContext2D.prototype;['fillText','strokeText','measureText'].forEach(function(f){var o=C[f];C[f]=function(){if(typeof arguments[0]==='string'&&HAN.test(arguments[0]))arguments[0]=tr(arguments[0]);return o.apply(this,arguments)}})}catch(e){}
+try{var sa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if((n==='aria-label'||n==='title'||n==='placeholder')&&typeof v==='string')v=tr(v);return sa.call(this,n,v)}}catch(e){} /* 1.1.40 화면 읽기 이름표도 번역 */
 try{var cf=window.confirm;window.confirm=function(s){return cf.call(window,tr(s))}}catch(e){}
 /* 처음부터 있던 글(틀 HTML) */
 function walk(n){if(n.nodeType===3){if(HAN.test(n.nodeValue))n.nodeValue=tr(n.nodeValue)}else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'){['aria-label','title'].forEach(function(a){var v=n.getAttribute(a);if(v&&HAN.test(v))n.setAttribute(a,tr(v))});for(var c=n.firstChild;c;c=c.nextSibling)walk(c)}}

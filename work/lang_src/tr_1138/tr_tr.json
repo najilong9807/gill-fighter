@@ -61,5 +61,7 @@
  "받기": "Al",
  "🎄 마을 크리스마스 축제: 함박눈이 내리고, 산타 썰매를 누르면 종소리를 모아요 · 마지막 보상은 대형 크리스마스 트리": "🎄 Kasabada Noel Festivali: kar yağıyor, çan toplamak için Noel Baba’nın kızağına dokun, son ödül Dev Noel Ağacı",
  "🌱 처음 온 분께 첫날 할 일 3개와 선물(보석 30 · 다음 날 다시 오면 보석 10)": "🌱 Yeni oyunculara ilk gün için 3 görev ve hediyeler (30 mücevher, ertesi gün dönünce 10 tane daha)",
- "🐟 싱글: 새 물고기가 처음 나올 때 화면이 멈칫하는 일을 줄였어요": "🐟 Tek oyunculu: yeni bir balık türü ilk kez çıktığında daha az takılma"
+ "🐟 싱글: 새 물고기가 처음 나올 때 화면이 멈칫하는 일을 줄였어요": "🐟 Tek oyunculu: yeni bir balık türü ilk kez çıktığında daha az takılma",
+ "🧩 퍼즐 스테이지: 화면 아래에 목표와 진행(0/2 등)이 늘 보여요": "🧩 Bulmaca aşamaları: hedeflerin ve ilerlemen (ör. 0/2) artık hep altta görünür",
+ "🧩 퍼즐 스테이지: 위 카드에 단계가 목표보다 먼저 나와요": "🧩 Bulmaca aşamaları: üstteki kart önce aşamayı, sonra hedefi gösterir"
 }

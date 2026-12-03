@@ -10389,10 +10389,11 @@ function hudPeek(now){if(now-HP.t<110)return;HP.t=now;
     if(e.classList.contains('peek')!==hit)e.classList.toggle('peek',hit)});
   HP.off=hb}
 /* 1.1.6 결과창·층 지도처럼 화면을 다 덮는 창이 열려 있으면 바다 그리기를 멈춘다(밑에서 계속 그리던 GPU·메모리 부담을 덜어 튕김 위험을 줄임). 한 번 그린 화면은 그대로 보인다 */
-var COV={t:0,v:false,ids:['over','campRes','camp','daily','rec','setp']};
+var COV={t:0,v:false,ids:['over','campRes','camp','daily','rec','setp','nickFirst']}; /* 1.1.39: nickFirst 추가(12/2 1.1.38 신규 1명이 닉네임 창에서 3번 연달아 꺼짐) */
 function coveredNow(now){if(typeof ADS!=='undefined'&&ADS.on)return true;if(now-COV.t<250)return COV.v;COV.t=now;var v=false;
   if(state==='over'||state==='home'||state==='menu')for(var i=0;i<COV.ids.length;i++){var e=document.getElementById(COV.ids[i]);if(e&&!e.hidden){v=true;break}}
   COV.v=v;return v}
+var coveredNowSZ=coveredNow;coveredNow=function(now){var v=coveredNowSZ(now),k='';try{k=cv.width+'x'+cv.height}catch(e){}if(v&&COV.sz!==k){COV.sz=k;return false}if(!v)COV.sz=k;return v}; /* 덮인 동안 화면 크기가 바뀌면(키보드 · 회전) 캔버스가 비므로 한 장은 그림 */
 function frame(now){if(now-gfxAt>15000&&(state==='home'||state==='menu')){gfxAt=now;gfxCheck()}
   var raw=now-last||0,dt=Math.min(.05,raw/1000);last=now;if(raw>0&&raw<5000){CR.f++;CR.ft+=raw;if(raw>CR.mx)CR.mx=raw}if(state==='play'&&P&&P.surv&&raw>0&&raw<2000){var pf=SV.pf||(SV.pf={n:0,s:0,w:0,wt:0,we:0,b:[0,0,0,0,0,0,0,0,0,0,0]});pf.n++;if(raw>34){pf.s++;pf.b[Math.min(10,Math.floor((SV.t||0)/60))]++}if(raw>pf.w){pf.w=raw;pf.wt=Math.round(SV.t||0);pf.we=SV.en.length}SV.ema=(SV.ema||16)*.97+Math.min(raw,120)*.03;var sk=SV.slowK||1;SV.slowK=SV.ema>27?Math.max(.72,sk-.0015):Math.min(1,sk+.0008)} /* 1.1.9(빌드 152) 심해 생존 판의 끊김(30fps 밑 프레임) 통계 — 심하게 끊긴 판만 이상 기록으로 남김 */
   if(cv.clientWidth!==cw||cv.clientHeight!==ch)resize();
@@ -10967,7 +10968,7 @@ function aliveSnap(h){try{var cm=0;try{cm=Math.round(cmOf(P.s)||0)}catch(e){}
     dc:document.getElementsByTagName('canvas').length,sl:(function(){var n=0,k;for(k in SPRITES)if(SPRITES[k]&&SPRITES[k]._live)n++;return n})(),np:(typeof NET!=='undefined'&&NET)?NET.humans|0:0,
     big:(function(){var m=0;try{if(mode==='multi'&&fish)for(var i=0;i<fish.length;i++)if(fish[i].peerEnt)m=Math.max(m,fish[i].s/P.s)}catch(e){}return Math.round(m*10)/10})(),im:typeof CVIMG!=='undefined'?Object.keys(CVIMG).length:0,ws:CR.ws|0,wo:CR.wo|0,mw:CR.mw|0,zm:(function(){try{return Math.round(zoom*1000)/1000}catch(e){return -1}})(),ps:(function(){try{return Math.round(P.s/Math.max(1,P.startS||START_S)*10)/10}catch(e){return -1}})(),fc:window.__FCN|0,su:(function(){try{return P.surv&&typeof SV!=='undefined'?[Math.round(SV.t||0),SV.en.length,SV.lv,Object.keys(SV.w).length,(SV.ex||[]).length,(SV.dn||[]).length,SV.chN,SV.inf?1:0,SV.hp]:0}catch(e){return -1}})(),sv:(function(){try{return Math.round((localStorage.getItem('fishproto.save2')||'').length/1024)}catch(e){return -1}})(),ov:(function(){var o=[];document.querySelectorAll('.overlay').forEach(function(e){if(!e.hidden&&e.id)o.push(e.id)});return o.slice(0,3).join(',')})()}));CR.f=0;CR.ft=0;CR.mx=0}catch(e){}}
 function liteAuto(){var now=Date.now(),n=(save.crashLog||[]).filter(function(c){return c&&c.at&&now-c.at<86400e3}).length;
-  if(save.lite||n<2)return false;if(save.liteOff&&now-save.liteOff<3*86400e3)return false;
+  if(save.lite||n<(((save.runs|0)<=3||(save.firstAt&&now-save.firstAt<864e5))?1:2))return false;if(save.liteOff&&now-save.liteOff<3*86400e3)return false;
   save.lite=true;save.liteAuto=now;persist();try{resize()}catch(e){}crumb('liteAuto');return true}
 function crDev(){var ua=navigator.userAgent||'',d=(/iPad/.test(ua)?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'Web')+' '+((ua.match(/(OS|Android) [\d_.]+/)||[''])[0]).replace(/_/g,'.');
   try{d+=' '+screen.width+'x'+screen.height+'@'+(window.devicePixelRatio||1)}catch(e){}return d}
@@ -11417,7 +11418,7 @@ function tutPaint(){var b=$('tutBox');if(!b)return;var S=TUT.step,L=[
   b.querySelector('b').textContent=L[0];var sm=b.querySelector('small');sm.textContent=S===1?(Math.min(3,(P.eaten|0)-TUT.e0)+' / 3'):L[1];
   var ds=b.querySelector('.tut-dots');ds.textContent='';for(var i=1;i<=4;i++){var e=document.createElement('i');if(i<=Math.max(1,S))e.className='on';ds.appendChild(e)}
   b.hidden=false;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
-function tutTick(dt){if(!TUT.on)return;if(state!=='play'&&state!=='pause'){tutEnd(false);return}if(state==='pause')return;TUT.t+=dt;var S=TUT.step,i,n;
+function tutTick(dt){if(!TUT.on)return;if(state!=='play'&&state!=='pause'){tutEnd(false);return}if(state==='pause')return;TUT.t+=dt;if(joy)TUT.mv=(TUT.mv||0)+dt;var S=TUT.step,i,n;
   if(S===0){if(TUT.t>2.6){TUT.step=1;TUT.t=0;for(i=0;i<4;i++)tutNear(.55,.3,.55);tutPaint()}return}
   if(S===1){n=(P.eaten|0)-TUT.e0;var sm=$('tutBox').querySelector('small'),txt=Math.min(3,n)+' / 3';if(sm.textContent!==txt)sm.textContent=txt;
     if(TUT.t>3.5){TUT.t=0;var near=0;for(i=0;i<fish.length;i++){var f=fish[i];if(f.s<P.s*.95&&Math.hypot(f.x-P.x,f.y-P.y)<viewR()*.6)near++}if(near<2)for(i=0;i<3;i++)tutNear(.55,.3,.55)}
@@ -11428,10 +11429,30 @@ function tutTick(dt){if(!TUT.on)return;if(state!=='play'&&state!=='pause'){tutEn
   if(S===4&&TUT.t>4.2)tutEnd(true)}
 var invulnTut=invuln;invuln=function(){return (TUT.on&&state==='play')||invulnTut()};
 var updateTut=update;update=function(dt){updateTut(dt);if(TUT.on)tutTick(dt)};
+/* ===== 1.1.39 연습 바다 도움(12/3 늑구 '2번 넣어'): 1.1.37~38 첫 판에서 한 마리도 못 먹고 26~95초 만에 나간 신규 7명.
+   ① 연습 중 4초 넘게 화면을 안 만지면 '화면을 누른 채 끌어서 헤엄쳐요'(손가락이 좌우로 끄는 모양) — 만지면 바로 사라짐
+   ② 첫 단계(3마리 먹기)에서 7초가 지나도 한 마리도 못 먹었으면 가까운 작은 물고기 한 마리가 내게 헤엄쳐 와서 먹힘(한 번만) ===== */
+abyTr(TRT,{"화면을 누른 채 끌어서 헤엄쳐요":'Hold and drag anywhere to swim'});abyTr(TRJ,{"화면을 누른 채 끌어서 헤엄쳐요":'画面を押したまま動かして泳ごう'});
+try{var TDH_TR={"es": "Mantén pulsado y arrastra para nadar", "vi": "Giữ và kéo trên màn hình để bơi", "ar": "اضغط مع الاستمرار واسحب للسباحة", "ca": "Mantén premut i arrossega per nedar", "cs": "Podrž a táhni kdekoli a plav", "da": "Hold og træk hvor som helst for at svømme", "de": "Gedrückt halten und ziehen, um zu schwimmen", "el": "Κράτα πατημένο και σύρε για να κολυμπήσεις", "fi": "Pidä painettuna ja vedä uidaksesi", "fr": "Maintiens et glisse n'importe où pour nager", "he": "לחצו, החזיקו וגררו כדי לשחות", "hi": "तैरने के लिए स्क्रीन दबाकर खींचें", "hr": "Drži i povuci bilo gdje za plivanje", "hu": "Tartsd lenyomva és húzd az úszáshoz", "id": "Tahan dan geser di layar untuk berenang", "it": "Tieni premuto e trascina per nuotare", "ms": "Tekan dan seret di skrin untuk berenang", "nl": "Houd vast en sleep om te zwemmen", "no": "Hold inne og dra for å svømme", "pl": "Przytrzymaj i przeciągnij, aby pływać", "pt": "Segure e arraste para nadar", "ro": "Ține apăsat și trage pentru a înota", "ru": "Зажмите и ведите пальцем, чтобы плыть", "sk": "Podrž a ťahaj kdekoľvek a plávaj", "sv": "Håll in och dra för att simma", "th": "แตะค้างแล้วลากเพื่อว่ายน้ำ", "tr": "Yüzmek için basılı tutup sürükle", "uk": "Затисніть і ведіть пальцем, щоб плисти", "zhs": "按住屏幕拖动来游动", "zht": "按住螢幕拖曳來游動"};if(SUBL&&TDH_TR[SUBL]){var o_={};o_["화면을 누른 채 끌어서 헤엄쳐요"]=TDH_TR[SUBL];Object.assign(TRX,o_)}}catch(e){}
+var TDH={el:null,idle:0,on:0};
+function tdhEl(){if(TDH.el)return TDH.el;var e=document.createElement('div');e.id='tutDrag';e.hidden=true;e.setAttribute('role','status');e.innerHTML='<i aria-hidden="true">👆</i><span></span>';document.body.appendChild(e);
+  var st=document.createElement('style');st.textContent='#tutDrag{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 200px);transform:translateX(-50%);z-index:26;width:min(320px,calc(100vw - 40px));box-sizing:border-box;padding:12px 16px 14px;border-radius:18px;background:rgba(14,40,64,.9);border:3px solid #fff;color:#fff;text-align:center;pointer-events:none;box-shadow:0 5px 0 rgba(0,0,0,.3)}#tutDrag[hidden]{display:none}'+
+   '#tutDrag i{display:block;font-style:normal;font-size:40px;line-height:1.1;animation:tdhDrag 1.4s ease-in-out infinite}#tutDrag span{display:block;font-family:var(--disp);font-size:19px;line-height:1.3;word-break:keep-all;margin-top:4px}'+
+   '@keyframes tdhDrag{0%{transform:translateX(-46px)}50%{transform:translateX(46px)}100%{transform:translateX(-46px)}}@media (prefers-reduced-motion:reduce){#tutDrag i{animation:none}}@media (orientation:landscape) and (max-height:560px){#tutDrag{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}}';document.head.appendChild(st);TDH.el=e;return e}
+function tdhShow(on){if(!on&&!TDH.on)return;var e=tdhEl();if(on&&!TDH.on){e.querySelector('span').textContent=T("화면을 누른 채 끌어서 헤엄쳐요");crumb('tdhShow')}e.hidden=!on;TDH.on=on?1:0}
+function tdhTick(dt){if(!TUT.on||state!=='play'){TDH.idle=0;tdhShow(false);return}
+  TDH.idle=joy?0:TDH.idle+dt;tdhShow(TDH.idle>4&&TUT.step>=1&&TUT.step<=3);
+  if(TUT.step!==1||TUT.gift)return;if((P.eaten|0)>(TUT.e0|0)){TUT.gift=1;return}TUT.s1=(TUT.s1||0)+dt;if(TUT.s1<7)return;
+  var f=TUT.gf,i;if(!f||fish.indexOf(f)<0||f.dead||!(f.s<P.s*.9)){f=null;var bd=1e9;for(i=0;i<fish.length;i++){var c=fish[i];if(c.dead||c.boss||c.bot||!(c.s<P.s*.9))continue;var d0=Math.hypot(c.x-P.x,c.y-P.y);if(d0<bd&&d0<viewR()*.9){bd=d0;f=c}}TUT.gf=f;if(!f){if(typeof tutNear==='function')TUT.gf=tutNear(.55,.3,.45);return}crumb('tutGift')}
+  var dx=P.x-f.x,dy=P.y-f.y,d=Math.hypot(dx,dy)||1,sp=viewR()*.32*dt;f.ang=f.wa=Math.atan2(dy,dx);f.stun=0;
+  if(d<=P.s*.9+f.s*.5+sp){var ix=fish.indexOf(f);if(ix>=0){consume(f,ix);TUT.gift=1;TUT.gf=null}return}
+  f.x+=dx/d*sp;f.y+=dy/d*sp}
+var updateTDH=update;update=function(dt){updateTDH(dt);try{tdhTick(dt)}catch(e){}};
+
 (function(){var b=document.createElement('div');b.id='tutBox';b.hidden=true;b.setAttribute('role','status');
   b.innerHTML='<div class="tut-top"><span class="tut-tag"></span><span class="tut-dots"></span><button type="button" class="tut-skip"></button></div><b></b><small></small>';
   b.querySelector('.tut-tag').textContent=T('연습 바다');b.querySelector('.tut-skip').textContent=T('건너뛰기');
-  b.querySelector('.tut-skip').addEventListener('click',function(e){e.stopPropagation();tutEnd(true)});document.body.appendChild(b);
+  b.querySelector('.tut-skip').addEventListener('click',function(e){e.stopPropagation();TUT.sk=1;tutEnd(true)});document.body.appendChild(b);
   var st=document.createElement('style');st.textContent=
   '#tutBox{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 118px);transform:translateX(-50%);z-index:26;width:min(330px,calc(100vw - 92px));box-sizing:border-box;padding:10px 14px 12px;border-radius:18px;background:rgba(255,248,232,.96);border:3px solid #16324A;box-shadow:0 5px 0 rgba(12,40,60,.45);color:#16324A;text-align:center;pointer-events:none}'+
   '#tutBox[hidden]{display:none}#tutBox.pop{animation:tutPop .35s ease-out}@keyframes tutPop{0%{transform:translateX(-50%) scale(.9);opacity:.3}100%{transform:translateX(-50%) scale(1);opacity:1}}'+
@@ -13403,7 +13424,7 @@ var bootNF=boot;boot=function(){var fresh=!save.firstAt&&!(save.runs>0)&&!(save.
   try{if(fresh&&!save.nfOpen){save.nfOpen=1;nfEv('open')}
     else if(!save.nfRet&&save.firstAt){var dd=Math.floor((Date.now()-save.firstAt)/864e5);if(dd>=1&&dd<=7){save.nfRet=1;nfEv('ret'+dd)}}}catch(e){}
   return r};
-var tutEndNF=tutEnd;tutEnd=function(done){var was=typeof TUT!=='undefined'&&TUT&&TUT.on,r=tutEndNF.apply(this,arguments);try{if(was&&!save.nfTut){save.nfTut=1;nfEv(done?'tut':'tutSkip')}}catch(e){}return r};
+var tutEndNF=tutEnd;tutEnd=function(done){var was=typeof TUT!=='undefined'&&TUT&&TUT.on,T0=TUT,r=tutEndNF.apply(this,arguments);try{if(was&&!save.nfTut){save.nfTut=1;nfEv(!done?'tutQuit':T0.sk?'tutSkip':'tut');var q=save.crashQ,o=q&&q[q.length-1];if(o&&o.kind==='nb'){o.st=T0.step|0;o.tt=Math.round(P&&P.time||0);o.mv=Math.round((T0.mv||0)*10)/10;o.e=Math.max(0,(P&&P.eaten|0)-(T0.e0|0));persist()}}}catch(e){}return r}; /* 1.1.39: 끝냄 tut · 건너뛰기 단추 tutSkip · 도중에 나감 tutQuit (1.1.38까지는 건너뛰기 단추도 tut, 나감이 tutSkip) */
 /* 1.1.14: 새로 온 사람에게 길 하나 — 1.1.14 이후 새로 설치한 사람(nfOpen)만, 처음 이틀(또는 탐험 별 6개 전)은
    ① 싱글 버튼을 누르면 고르기 없이 심해 탐험 지도로 바로 (탐험 별 0개 · 8판 전까지만)
    ② 오늘의 미션에서 대전 · 생존 미션을 싱글 미션으로 바꿔 줌 */
@@ -13932,7 +13953,7 @@ var resizeAQ=resize;resize=function(){var r=resizeAQ.apply(this,arguments);if(AQ
     if(AQ.lv===0&&!save.lite){if(AQ.ema>24)AQ.slowT+=d/1000;else AQ.slowT=Math.max(0,AQ.slowT-d/2000);if(AQ.slowT>2.5&&AQ.n>120)aqSet(1)}}}catch(e){}requestAnimationFrame(aqLoop)})(0);
 var drawWavyAQ=drawWavy;drawWavy=function(c,img,w,h,ph,amp,n){if(AQ.lv&&(!n||n>4))n=4;return drawWavyAQ.call(this,c,img,w,h,ph,amp,n)};
 function aqReport(){try{if(!AQ.on)return;AQ.on=false;if(AQ.n>900&&AQ.s/AQ.n>.06){save.crashQ=(save.crashQ||[]).concat([{kind:'lag',v:APP_VER,md:P&&P.surv?'surv':P&&P.camp?'camp':mode,t:Math.round(P&&P.time||0),sr:Math.round(AQ.s/AQ.n*100),n:AQ.n,w:Math.round(AQ.w),aq:AQ.lv,lt:save.lite?1:0,dpr:window.devicePixelRatio||1,fi:(typeof fish!=='undefined'&&fish)?fish.length:0,at:Date.now()}]).slice(-40);persist();setTimeout(function(){try{crashSend()}catch(e){}},3000)}}catch(e){}if(AQ.lv)aqSet(0)}
-var startRunAQ=startRun;startRun=function(){aqReset();return startRunAQ.apply(this,arguments)};
+var startRunAQ=startRun;startRun=function(){aqReset();var r=startRunAQ.apply(this,arguments);try{if(state==='play'&&(save.runs|0)<=3&&!save.lite&&(window.devicePixelRatio||1)>1.5){aqSet(1);crumb('aqNew')}}catch(e){}return r};
 var svStartAQ=svStart;svStart=function(){aqReset();return svStartAQ.apply(this,arguments)};
 var endRunAQ=endRun;endRun=function(){var st=state,r=endRunAQ.apply(this,arguments);if(st==='play'&&state!=='play')aqReport();return r};
 setInterval(function(){try{if(AQ.on&&state!=='play'&&state!=='pause')aqReport()}catch(e){}},2000); /* 생존 · 탐험처럼 따로 끝나는 판도 홈으로 오면 정리 */

@@ -98,4 +98,4 @@ try{(function(){var K=["🧥 꾸미기 새 칸 「망토」: 망토 5종 + 주�
   if(typeof lbReq==='function'){var lq0=lbReq;lbReq=function(path,body){var r=lq0.apply(this,arguments),p=String(path||''),mp=/mode=eq\.multi/.test(p)||(body&&body.p_mode==='multi'&&/gf_top/.test(p));
     if(!mp||!r||typeof r.then!=='function')return r;return r.then(function(rows){try{if(Array.isArray(rows))return rows.filter(function(x){return !(x&&x.score!=null&&+x.score<=1)})}catch(e){}return rows})}}
 }catch(e){}})();
-try{(function(){var K=["🏘 마을: 가만히 볼 때 폰이 덜 뜨거워지고 배터리를 덜 써요", "🏆 랭킹: 이름을 정하지 않은 분께 이름을 붙여 드려 서로 헷갈리지 않아요", "⚔️ 대전: 시작하자마자 먹힌 판(크기 1)은 랭킹에 올라가지 않아요"];NEWS['1.1.39']=K.map(function(k){return T(k)}).concat(NEWS['1.1.39']||[])})()}catch(e){}
+try{(function(){var K=["🎄 마을 크리스마스 축제: 함박눈이 내리고, 산타 썰매를 누르면 종소리를 모아요 · 마지막 보상은 대형 크리스마스 트리", "🌱 처음 온 분께 첫날 할 일 3개와 선물(보석 30 · 다음 날 다시 오면 보석 10)", "🐟 싱글: 새 물고기가 처음 나올 때 화면이 멈칫하는 일을 줄였어요", "🏘 마을: 가만히 볼 때 폰이 덜 뜨거워지고 배터리를 덜 써요", "🏆 랭킹: 이름을 정하지 않은 분께 이름을 붙여 드려 서로 헷갈리지 않아요", "⚔️ 대전: 시작하자마자 먹힌 판(크기 1)은 랭킹에 올라가지 않아요"];NEWS['1.1.39']=K.map(function(k){return T(k)}).concat(NEWS['1.1.39']||[])})()}catch(e){}

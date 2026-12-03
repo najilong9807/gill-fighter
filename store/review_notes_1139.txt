@@ -1,4 +1,7 @@
 What's new in 1.1.39 (no new accounts, permissions, SDKs, tracking, data collection or in-app purchase products):
+- Town Christmas festival (December rounds of the existing in-game winter event): snowfall, an occasional Santa sleigh that can be tapped for event points, and a giant Christmas tree decoration as the final free reward. Event points and rewards are in-game only; nothing is sold.
+- First day for new players: the nickname dialog no longer interrupts; a random nickname is assigned (changeable in Settings) and a small home card lists 3 first-day tasks (play 3 games, visit the aquarium, visit the town) with a free in-game gem reward, plus a small gem gift on the next day.
+- Solo: fish lighting images are prepared with a canvas filter where supported, to reduce stutter. Anonymous performance stats (frame timing, number of town buildings) are added to the existing crash/performance report; no personal data.
 - Town: the town screen redraws less often when nothing is moving, and the home screen behind it is no longer drawn while the town is open (less heat and battery use).
 - Leaderboards: players who never chose a nickname now get a randomly generated one (for example "BraveRay24"), so entries are distinguishable. It can be changed any time in Settings. Arena entries of size 1 (eaten immediately) are no longer listed.
 - Aquarium: short notices no longer cover the time/level display.

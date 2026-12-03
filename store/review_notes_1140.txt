@@ -1,6 +1,6 @@
 What's new in 1.1.40 (no new accounts, permissions, SDKs, tracking, data collection or in-app purchase products):
 - Puzzle stages: the current stage goals and progress (for example "Goal: Swallow whole 2 times (0/2)") are now always shown at the bottom of the screen, and the top card shows the stage number above the goal.
-- Small text and layout fixes.
+- Interface cleanup: simpler pause menu (settings toggles moved into Settings), at most one red notification dot on the tab bar at a time, larger shop category tabs, the aquarium glass-cleaning button moved to the side icon column, and a short gameplay tip on the results screen during a player's first 20 games.
 
 Sign-in and Game Center: there is no required account or login. Optional features: Game Center leaderboards (uses the player's existing Game Center sign-in), an optional backup code (Settings > Data; random 12-character code, the save is stored under a hash of the code) and an optional "Apple account link" in Settings > Data that uses Sign in with Apple only to back up and restore the same save file on another device. No name or email is stored.
 

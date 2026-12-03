@@ -60,3 +60,6 @@ function evArt(k,bp){var p=pal(bp),cx=GX,cy=GY,d=DEC[k],g=box(p,cx,cy,d.s===1?40
   g+='<path d="M'+(cx-60)+','+(y-80)+' Q'+cx+','+(y-50)+' '+(cx+60)+','+(y-80)+'" fill="none" stroke="'+OUT+'" stroke-width="2"/>';if(!p.bp)for(var i=0;i<7;i++){var t=i/6,xx=cx-60+120*t,yy=y-80+Math.sin(Math.PI*t)*28;g+='<path d="M'+(xx-5)+','+yy+' l5,10 l5,-10Z" fill="'+['#ff5d5d','#ffd54a','#7fd3ff','#7ed957'][i%4]+'" stroke="'+OUT+'" stroke-width="1.2"/>'}
   g+=star(p,cx,y-40,12,'#ffd54a');return {svg:g,top:y-110}}
 var _artFor5=artFor;artFor=function(id,L,bp){if(['d_xtree','d_snow','d_ice','d_bigtree','d_seal','d_jlan','d_balloon','d_stage'].indexOf(id)>=0)return evArt(id,bp);return _artFor5(id,L,bp)};
+/* 1.1.40 늑구 UI 정리: 위쪽 재료 칸(돌·벽돌·볼트)은 짓기·창고를 열었을 때만 · 평소엔 먹이·일꾼만 */
+setInterval(function(){try{var t=$('top'),on=TAB==='build';if(t.classList.contains('bld')!==on)t.classList.toggle('bld',on)}catch(e){}},300);
+(function(){var s=document.createElement('style');s.textContent='#top:not(.bld) #hS,#top:not(.bld) #hB,#top:not(.bld) #hN{display:none!important}';document.head.appendChild(s)})();

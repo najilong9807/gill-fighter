@@ -8,6 +8,8 @@ try{if(!save.g1123)save.g1123=-1}catch(e){}
 try{var k200=T('다운로드 200명 감사 선물');if(NEWS['1.1.32'])NEWS['1.1.32']=NEWS['1.1.32'].filter(function(x){return String(x).indexOf(k200)<0});if(typeof NEWS_LEAD!=='undefined'&&NEWS_LEAD['1.1.32']===T('누적 다운로드 200명을 넘었어요! 함께해 주셔서 고마워요 · 지금 함께하는 모든 분께 드려요'))delete NEWS_LEAD['1.1.32']}catch(e){}
 /* 첫날 카드가 수족관을 안내하므로, 싱글 버튼을 가리던 수족관 탭 말풍선은 첫날 카드가 보일 땐 띄우지 않음 */
 try{var ttFD=tankTabTip;tankTabTip=function(){try{var e=$('fdBar');if(e&&!e.hidden)return}catch(x){}return ttFD.apply(this,arguments)}}catch(e){}
+/* 12/3 늑구 '4등만 왜 닉네임 밑에 있지' — 나라 깃발이 없는 사람은 이름 줄(lbnmrow)이 안 만들어져 왕관 칩과 이름이 두 줄로 갈라졌음 → 깃발이 없어도 이름 줄은 늘 만듦 */
+try{ccPut=function(el,c){if(!el)return;var f=ccFlag(c),t=el.firstChild,w=document.createElement('span');w.className='lbnmrow';el.insertBefore(w,t);if(f){var s=document.createElement('i');s.className='lbflag';s.textContent=f;s.setAttribute('aria-hidden','true');w.appendChild(s)}if(t&&t.nodeType===3)w.appendChild(t)}}catch(e){}
 function FD(){if(!save.fd39||typeof save.fd39!=='object')save.fd39={};return save.fd39}
 function fdNew(){try{if(!save.nfOpen||!save.firstAt)return false;return Date.now()-save.firstAt<3*864e5}catch(e){return false}}
 function dayN(){try{return Math.floor((Date.now()-save.firstAt)/864e5)}catch(e){return 0}}

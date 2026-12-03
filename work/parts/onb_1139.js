@@ -3,6 +3,11 @@
    ② 첫날 할 일 3개(판 3번 · 수족관 구경 · 마을 가 보기) — 홈 아래 카드, 다 하면 보석 30
    ③ 내일 다시 오면 보석 10(첫날 카드에서 미리 보여 줌) — 1.1.39 이후 새로 깐 사람만(nfOpen) */
 (function(){
+/* 12/3 늑구 '다운로드 감사 선물은 이제 없애' — 200명 감사 선물(g1123, 원래 12/31까지) 창을 더는 띄우지 않음(받은 것처럼 표시만, 보상은 안 줌) */
+try{if(!save.g1123)save.g1123=-1}catch(e){}
+try{var k200=T('다운로드 200명 감사 선물');if(NEWS['1.1.32'])NEWS['1.1.32']=NEWS['1.1.32'].filter(function(x){return String(x).indexOf(k200)<0});if(typeof NEWS_LEAD!=='undefined'&&NEWS_LEAD['1.1.32']===T('누적 다운로드 200명을 넘었어요! 함께해 주셔서 고마워요 · 지금 함께하는 모든 분께 드려요'))delete NEWS_LEAD['1.1.32']}catch(e){}
+/* 첫날 카드가 수족관을 안내하므로, 싱글 버튼을 가리던 수족관 탭 말풍선은 첫날 카드가 보일 땐 띄우지 않음 */
+try{var ttFD=tankTabTip;tankTabTip=function(){try{var e=$('fdBar');if(e&&!e.hidden)return}catch(x){}return ttFD.apply(this,arguments)}}catch(e){}
 function FD(){if(!save.fd39||typeof save.fd39!=='object')save.fd39={};return save.fd39}
 function fdNew(){try{if(!save.nfOpen||!save.firstAt)return false;return Date.now()-save.firstAt<3*864e5}catch(e){return false}}
 function dayN(){try{return Math.floor((Date.now()-save.firstAt)/864e5)}catch(e){return 0}}

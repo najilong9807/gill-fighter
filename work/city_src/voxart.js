@@ -230,16 +230,33 @@ V.d_shipw=function(){var m=M(2,30);for(var x=2;x<=17;x++){var w=R(Math.sin((x-2)
 V.d_xtree=function(){var m=D1();m.box(3,3,1,6,6,2,C.wood);for(var z=3;z<=14;z++){var r=Math.max(0,(15-z)/3.4);cyl(m,4.5,4.5,z,z,r,z%3?C.roofG:C.kelpD)}m.set(4,4,15,C.gold);m.set(4,4,16,C.gold);[[3,3,6,C.sirR],[6,5,9,C.gold],[4,6,11,C.sirB],[5,3,5,C.jelly]].forEach(function(p){m.set(p[0],p[1],p[2],p[3])});return m};
 V.d_snow=function(){var m=D1();dome(m,4.5,4.5,1,3,C.snow);dome(m,4.5,4.5,6,2,C.snow);m.set(4,6,8,C.orange);m.set(3,6,9,C.dark);m.set(5,6,9,C.dark);m.box(3,4,10,6,5,11,C.fireR);return m};
 V.d_ice=function(){var m=M(2,30);m.box(2,2,1,17,17,2,C.ice);[[5,5,12],[14,5,10],[5,14,9],[14,14,13],[9,9,18]].forEach(function(p){cyl(m,p[0],p[1],3,p[2],1.6,C.ice,C.white,3);m.set(p[0],p[1],p[2]+1,C.glass)});m.box(6,6,3,13,13,7,C.ice);door(m,8,13,3,3,3,C.sky);return m};
-V.d_bigtree=function(){var m=M(2,48),cx=9.5,cy=9.5,TI=[[6,17,8.6],[14,26,7],[22,34,5.3],[30,41,3.6]],col=[C.sirR,C.gold,C.sirB,C.jelly,C.white,C.orange];
-  cyl(m,cx,cy,1,2,9.2,C.snow);cyl(m,cx,cy,3,7,1.8,C.woodD);
-  function rad(z){var r=-1;TI.forEach(function(T){if(z>=T[0]&&z<=T[1])r=Math.max(r,T[2]*(T[1]-z)/(T[1]-T[0])+.7)});return r}
-  TI.forEach(function(T){for(var z=T[0];z<=T[1];z++){var r=T[2]*(T[1]-z)/(T[1]-T[0])+.7;cylLo(m,cx,cy,z,z,r,z===T[0]?C.snow:(z%2?C.roofG:C.kelpD))}});
-  for(var z=7;z<=40;z++){var r=rad(z);if(r<1.2)continue;for(var q=0;q<2;q++){var a=z*.62+q*Math.PI;m.set(R(cx+Math.cos(a)*r),R(cy+Math.sin(a)*r),z,col[(z+q*3)%col.length])}}
-  m.box(9,9,42,10,10,45,C.gold);m.set(8,9,44,C.gold);m.set(11,9,44,C.gold);m.set(9,8,44,C.gold);m.set(10,11,44,C.gold);m.set(9,9,46,C.yel);m.set(10,10,46,C.yel);
-  m.box(1,13,3,4,16,6,C.fireR);m.box(2,13,3,2,16,7,C.gold);m.box(1,14,7,4,14,7,C.gold);
-  m.box(14,2,3,17,5,5,C.roofB);m.box(15,2,3,15,5,6,C.white);
-  m.box(14,14,3,16,16,5,C.yel);m.box(14,15,3,16,15,6,C.fireR);
-  m.box(2,3,3,4,5,4,C.jelly);m.box(3,3,3,3,5,5,C.white);return m};
+V.d_bigtree=function(){var m=M(2,48),cx=9.5,cy=9.5,rnd=vxRnd(1225),
+  TI=[[4,12,7.6,3.4],[10,18,6.4,2.8],[16,24,5.2,2.2],[22,30,4.0,1.5],[28,35,2.8,.9],[33,38,1.7,.3]],
+  WARM='#fff3b8',WARM2='#ffd36b',RED='#e23b44',GOLD='#ffc83a',GOLD2='#ffe27a',BLUE='#4aa3ff',P1='#2f8a4a',P2='#247a3f',P3='#3fa35a',SNW='#ffffff',CAN='#f6f2ea',WD='#a8683a',WD2='#7a4826';
+  /* 바닥: 눈 덮인 돌 광장 */
+  m.box(0,0,1,19,19,1,C.stone);for(var k=0;k<70;k++){var x=R(rnd()*19),y=R(rnd()*19);m.set(x,y,1,(k%4)?SNW:C.stone2)}
+  cylLo(m,cx,cy,2,2,6.9,SNW);cylLo(m,cx,cy,3,4,1.4,WD2);
+  /* 나무: 5층 · 층마다 아래로 퍼지는 가지 · 윗면에 눈 */
+  function rad(z){var r=-1;TI.forEach(function(T){if(z>=T[0]&&z<=T[1])r=Math.max(r,T[2]+(T[3]-T[2])*(z-T[0])/(T[1]-T[0]))});return r}
+  TI.forEach(function(T){for(var z=T[0];z<=T[1];z++){var r=T[2]+(T[3]-T[2])*(z-T[0])/(T[1]-T[0]);for(var y=R(cy-r-1);y<=R(cy+r+1);y++)for(var x=R(cx-r-1);x<=R(cx+r+1);x++){var d=Math.hypot(x-cx,y-cy);if(d>r+.2)continue;var c=(x*3+y*5+z)%7===0?P3:(z%2?P1:P2);if(d>r-1.1&&z===T[0]+1&&rnd()<.35)c=SNW;m.set(x,y,z,c)}}});
+  /* 전구 줄 세 가닥 + 장식 공 */
+  for(var z=5;z<=37;z++){var r=rad(z);if(r<.9)continue;for(var q=0;q<2;q++){if(z%2)continue;var a=z*.42+q*3.1416;m.set(R(cx+Math.cos(a)*(r+.25)),R(cy+Math.sin(a)*(r+.25)),z,(z+q)%2?WARM:WARM2)}}
+  for(var k=0;k<30;k++){var z=5+R(rnd()*31),r=rad(z);if(r<1.1)continue;var a=rnd()*6.283;m.set(R(cx+Math.cos(a)*(r+.4)),R(cy+Math.sin(a)*(r+.4)),z,[RED,GOLD,BLUE,RED,CAN][k%5])}
+  /* 꼭대기 큰 별(세워서, 두 장 겹쳐 두껍게) */
+  ['...X...','..XXX..','XXXXXXX','.XXXXX.','..XXX..','.XX.XX.','XX...XX'].forEach(function(row,ri){for(var ci=0;ci<7;ci++)if(row.charAt(ci)==='X'){var c=(ri>=2&&ri<=4&&ci>=2&&ci<=4)?GOLD2:GOLD;m.set(6+ci,9,45-ri,c);m.set(6+ci,10,45-ri,c);m.set(9,6+ci,45-ri,c);m.set(10,6+ci,45-ri,c)}});
+  m.set(9,9,39,GOLD);m.set(9,10,39,GOLD);m.set(9,9,38,P2);
+  /* 크리스마스 마켓 노점: 계산대 · 뒷벽 · 기둥 · 줄무늬 박공 지붕 · 눈 · 처마 전구 · 물건 */
+  function stall(x0,y0,c1,c2,dirX){var W=5;if(!dirX){m.box(x0,y0,2,x0+W-1,y0+1,7,WD);m.box(x0,y0+3,2,x0+W-1,y0+4,3,WD2);m.box(x0,y0+3,4,x0+W-1,y0+4,4,'#f3d7a8');m.box(x0,y0+4,2,x0,y0+4,8,WD2);m.box(x0+W-1,y0+4,2,x0+W-1,y0+4,8,WD2);
+      for(var k=0;k<3;k++)for(var x=x0-1;x<=x0+W;x++){m.set(x,y0+4-k,9+k,x%2?c1:c2);m.set(x,y0+k,9+k,x%2?c1:c2);m.set(x,y0+2,9+k,x%2?c1:c2)}for(var x=x0-1;x<=x0+W;x++){m.set(x,y0+2,12,SNW);m.set(x,y0+1,11,SNW);m.set(x,y0+3,11,SNW);m.set(x,y0+5,8,x%2?WARM:WARM2)}
+      m.set(x0+1,y0+4,5,RED);m.set(x0+2,y0+4,5,GOLD);m.set(x0+3,y0+4,5,'#8fd0ff');m.set(x0+1,y0+2,4,WARM)}
+    else{m.box(x0,y0,2,x0+1,y0+W-1,7,WD);m.box(x0+3,y0,2,x0+4,y0+W-1,3,WD2);m.box(x0+3,y0,4,x0+4,y0+W-1,4,'#f3d7a8');m.box(x0+4,y0,2,x0+4,y0,8,WD2);m.box(x0+4,y0+W-1,2,x0+4,y0+W-1,8,WD2);
+      for(var k=0;k<3;k++)for(var y=y0-1;y<=y0+W;y++){m.set(x0+4-k,y,9+k,y%2?c1:c2);m.set(x0+k,y,9+k,y%2?c1:c2);m.set(x0+2,y,9+k,y%2?c1:c2)}for(var y=y0-1;y<=y0+W;y++){m.set(x0+2,y,12,SNW);m.set(x0+1,y,11,SNW);m.set(x0+3,y,11,SNW);m.set(x0+5,y,8,y%2?WARM:WARM2)}
+      m.set(x0+4,y0+1,5,GOLD);m.set(x0+4,y0+2,5,RED);m.set(x0+4,y0+3,5,'#ffb3c1')}}
+  stall(1,14,RED,CAN,false);stall(14,1,'#2e8b57',CAN,true);
+  /* 앞 모퉁이: 선물 더미 · 뒤 모퉁이: 등불 기둥 */
+  m.box(15,15,2,17,17,4,RED);m.box(16,15,2,16,17,5,GOLD);m.box(15,16,5,17,16,5,GOLD);m.box(18,16,2,19,17,3,BLUE);m.box(18,17,4,19,17,4,CAN);m.box(15,18,2,16,19,3,GOLD2);m.box(16,18,4,16,19,4,RED);
+  [[1,1],[1,8],[8,1]].forEach(function(p){for(var z=2;z<=8;z++)m.set(p[0],p[1],z,'#2b2b38');m.set(p[0],p[1],9,WARM);m.set(p[0],p[1],10,'#2b2b38')});
+  return m};
 V.d_seal=function(){var m=D1();cyl(m,4.5,4.5,1,2,4,C.shell);cyl(m,4.5,4.5,2,2,3,C.water);dome(m,4.5,4.5,3,2,C.seal);m.box(4,4,5,5,5,8,C.seal);m.set(4,6,8,C.dark);m.set(4,4,9,C.sirR);m.set(4,4,10,C.white);return m};
 V.d_jlan=function(){var m=D1();m.box(3,3,1,6,6,2,C.stone);for(var z=3;z<=12;z++)m.set(4,4,z,C.greyD);[[6,C.orange],[10,C.jelly],[14,C.yel]].forEach(function(q){dome(m,4.5,4.5,q[0],2,q[1]);for(var k=0;k<3;k++)m.set(3+k,4,q[0]-1-k%2,q[1])});return m};
 V.d_balloon=function(){var m=D1();for(var z=1;z<=8;z++)m.set(4,4,z,C.white);dome(m,4.5,4.5,9,3,C.sky,C.pink,6);dome(m,2.5,6.5,6,1.5,C.jelly);dome(m,6.5,2.5,7,1.5,C.yel);return m};

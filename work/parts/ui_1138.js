@@ -18,7 +18,7 @@
   var SEL='#modePick .mcard b,#boostSheet .row .btn,.svch-tools .svtr-btn,.sveq-bb button,.lbseg button,#svCh .head .tag';
   function over(c){return c.scrollWidth>c.clientWidth+1||c.scrollHeight>c.clientHeight+2&&getComputedStyle(c).overflowY!=='visible'}
   function fit(el){if(!el.offsetParent)return;var tg=el.querySelector('span:not(.ic3d)')||el;if(!el.offsetParent)return;var big=el.matches('#modePick .mcard b'),min=big?15:10;
-    function wide(){return el.scrollWidth>el.clientWidth+1||tg!==el&&tg.scrollWidth>tg.clientWidth+1}
+    function wide(){var k=big||el.matches('.svch-tools .svtr-btn')?0:1;return el.scrollWidth>el.clientWidth+k||tg!==el&&tg.scrollWidth>tg.clientWidth+k} /* 12/4 가로 점검: 모드 카드 제목 · 생존 창 단추는 1px 넘침도 잘려 보여서(zoom .9) 봐주지 않음 */
     tg.style.fontSize='';tg.style.whiteSpace='nowrap';tg.style.lineHeight='';tg.style.overflowWrap='';tg.style.webkitHyphens=tg.style.hyphens='';var f0=parseFloat(getComputedStyle(tg).fontSize)||14,f=f0,n=0;
     /* ① 한 줄 그대로 글자만 줄이기 */while(wide()&&f>min&&n<30){f-=.5;tg.style.fontSize=f+'px';n++}if(!wide())return;
     /* ② 그래도 넘치면 두 줄까지 허용하고 다시 줄이기(낱말은 안 쪼갬) */tg.style.whiteSpace='normal';tg.style.lineHeight='1.08';f=Math.min(f0,big?22:13);tg.style.fontSize=f+'px';n=0;

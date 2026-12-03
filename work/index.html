@@ -13256,9 +13256,9 @@ TRJ['깨기']='クリア';TRJ['부활·부스터 없이']='復活なし\u200bブ
 (function(){var st=document.createElement('style');st.textContent='html[data-lang=ja] .ci-stars li span{word-break:keep-all!important;overflow-wrap:anywhere}@media (max-width:340px){html[data-lang=ja] .ci-stars li span{font-size:10.5px;letter-spacing:-.05em}}';document.head.appendChild(st)})(); /* 일본어는 아무 데서나 줄이 끊기므로 폭 없는 공백 자리에서만, 그래도 안 들어가면 그때만 글자 단위 */
 var campStarShortJA=campStarShort;campStarShort=function(f,i){var r=campStarShortJA.apply(this,arguments);if(LANG==='ja'&&i===1&&f&&f.type==='survive')r='魚'+f.eat2+'匹\u200b食べる';return r}; /* 2줄째 '魚 19匹食/べる' → '魚19匹 / 食べる' */
 /* 1.1.13 스킬 버튼 글자가 길면('群れの分身' 등) 둥근 버튼 안에서 두 줄로 깨지던 것 → 한 줄에 들어갈 때까지 글자만 줄임(최소 12px) */
-(function(){var el=$('skill');if(!el)return;var busy=false;function fit(){if(busy)return;busy=true;try{el.style.fontSize='';el.style.whiteSpace='nowrap';if(el.classList.contains('cd')||el.querySelector('.cdn')){el.style.whiteSpace='';return}
-  var f=parseFloat(getComputedStyle(el).fontSize)||19,n=0;while(el.scrollWidth>el.clientWidth-12&&f>12&&n<12){f-=1;el.style.fontSize=f+'px';n++}
-  if(el.scrollWidth>el.clientWidth){el.style.whiteSpace='';el.style.fontSize=Math.max(12,f-2)+'px'}}catch(e){}busy=false}
+(function(){var el=$('skill');if(!el)return;var busy=false;function fit(){if(busy)return;busy=true;try{el.style.removeProperty('font-size');el.style.whiteSpace='nowrap';if(el.classList.contains('cd')||el.querySelector('.cdn')){el.style.whiteSpace='';return}
+  var f=parseFloat(getComputedStyle(el).fontSize)||19,n=0;while(el.scrollWidth>el.clientWidth-12&&f>10&&n<14){f-=1;el.style.setProperty('font-size',f+'px','important');n++} /* 12/4 가로 점검: 가로 화면 #skill{font-size:16px!important} 때문에 줄인 글자가 안 먹어서 ru 'Приман/ка' 처럼 낱말 가운데가 꺾이던 것 → important 로 · 최소 10px */
+  if(el.scrollWidth>el.clientWidth){el.style.whiteSpace='';el.style.setProperty('font-size',Math.max(10,f-2)+'px','important')}}catch(e){}busy=false}
   new MutationObserver(fit).observe(el,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});window.addEventListener('resize',fit)})();
 /* 1.1.13 영어 홈 위 아이콘 글자 'Ranking' 'Settings'(58px)가 아이콘 간격(57px)보다 넓어 서로 붙던 것 → 일본어처럼 10.5px */
 if(LANG!=='ko'){(function(){var st=document.createElement('style');st.textContent=(LANG==='en'?'#recBtn::after,#misBtn::after,#setBtn::after{font-size:10.5px;letter-spacing:0}':'')+'@media (orientation:landscape) and (max-height:560px){html[data-lang] #recBtn::after,html[data-lang] #misBtn::after,html[data-lang] #setBtn::after{font-size:9.5px;letter-spacing:-.07em}}';document.head.appendChild(st)})()} /* 가로 모드는 아이콘 간격이 49px라 더 작게 */
@@ -18956,7 +18956,7 @@ var accFrontCS=accFront;accFront=function(c,q,x,y,s,ang,L,o,g){if(CS_NOW&&L&&CS_
   var SEL='#modePick .mcard b,#boostSheet .row .btn,.svch-tools .svtr-btn,.sveq-bb button,.lbseg button,#svCh .head .tag';
   function over(c){return c.scrollWidth>c.clientWidth+1||c.scrollHeight>c.clientHeight+2&&getComputedStyle(c).overflowY!=='visible'}
   function fit(el){if(!el.offsetParent)return;var tg=el.querySelector('span:not(.ic3d)')||el;if(!el.offsetParent)return;var big=el.matches('#modePick .mcard b'),min=big?15:10;
-    function wide(){return el.scrollWidth>el.clientWidth+1||tg!==el&&tg.scrollWidth>tg.clientWidth+1}
+    function wide(){var k=big||el.matches('.svch-tools .svtr-btn')?0:1;return el.scrollWidth>el.clientWidth+k||tg!==el&&tg.scrollWidth>tg.clientWidth+k} /* 12/4 가로 점검: 모드 카드 제목 · 생존 창 단추는 1px 넘침도 잘려 보여서(zoom .9) 봐주지 않음 */
     tg.style.fontSize='';tg.style.whiteSpace='nowrap';tg.style.lineHeight='';tg.style.overflowWrap='';tg.style.webkitHyphens=tg.style.hyphens='';var f0=parseFloat(getComputedStyle(tg).fontSize)||14,f=f0,n=0;
     /* ① 한 줄 그대로 글자만 줄이기 */while(wide()&&f>min&&n<30){f-=.5;tg.style.fontSize=f+'px';n++}if(!wide())return;
     /* ② 그래도 넘치면 두 줄까지 허용하고 다시 줄이기(낱말은 안 쪼갬) */tg.style.whiteSpace='normal';tg.style.lineHeight='1.08';f=Math.min(f0,big?22:13);tg.style.fontSize=f+'px';n=0;
@@ -19132,6 +19132,16 @@ var rp=aqReport;aqReport=function(){var n=(save.crashQ||[]).length,r=rp.apply(th
 window.GF_CITYLAG=function(o){try{if(!o||typeof o!=='object')return;var r={kind:'clag',v:APP_VER,at:Date.now()};['n','sr','w','t','b','z','vx','dpr'].forEach(function(k){if(typeof o[k]==='number'&&isFinite(o[k]))r[k]=o[k]});save.crashQ=(save.crashQ||[]).concat([r]).slice(-40);persist();setTimeout(function(){try{crashSend()}catch(e){}},3000)}catch(e){}};
 })();
 /* PERF1139-END */
+/* LAND1141-BEGIN */
+/* ===== 1.1.41 가로 화면 전체 점검(12/4 늑구 '가로모드 전체점검') =====
+   ① 기술 단추(#skill): 낱말 가운데에서 꺾지 않게(글자 줄이기는 기술 단추 맞춤이 important 로 함)
+   ② 화면을 돌릴 때도 글자 맞춤(fitAll)을 다시 함
+   (모드 카드 제목 · 생존 창 단추 1px 잘림은 ui_1138.js 맞춤에서, 마을 짓기 분류 빨간 숫자 겹침은 city_src/shell.html 가로 규칙에서 고침) */
+(function(){try{
+  var st=document.createElement('style');st.textContent='#skill{word-break:keep-all;overflow-wrap:normal;-webkit-hyphens:none;hyphens:none}';document.head.appendChild(st);
+  var rt=0;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){try{fitAll()}catch(e){}},250)});
+}catch(e){}})();
+/* LAND1141-END */
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();
 })();
 </script>

@@ -230,6 +230,16 @@ V.d_shipw=function(){var m=M(2,30);for(var x=2;x<=17;x++){var w=R(Math.sin((x-2)
 V.d_xtree=function(){var m=D1();m.box(3,3,1,6,6,2,C.wood);for(var z=3;z<=14;z++){var r=Math.max(0,(15-z)/3.4);cyl(m,4.5,4.5,z,z,r,z%3?C.roofG:C.kelpD)}m.set(4,4,15,C.gold);m.set(4,4,16,C.gold);[[3,3,6,C.sirR],[6,5,9,C.gold],[4,6,11,C.sirB],[5,3,5,C.jelly]].forEach(function(p){m.set(p[0],p[1],p[2],p[3])});return m};
 V.d_snow=function(){var m=D1();dome(m,4.5,4.5,1,3,C.snow);dome(m,4.5,4.5,6,2,C.snow);m.set(4,6,8,C.orange);m.set(3,6,9,C.dark);m.set(5,6,9,C.dark);m.box(3,4,10,6,5,11,C.fireR);return m};
 V.d_ice=function(){var m=M(2,30);m.box(2,2,1,17,17,2,C.ice);[[5,5,12],[14,5,10],[5,14,9],[14,14,13],[9,9,18]].forEach(function(p){cyl(m,p[0],p[1],3,p[2],1.6,C.ice,C.white,3);m.set(p[0],p[1],p[2]+1,C.glass)});m.box(6,6,3,13,13,7,C.ice);door(m,8,13,3,3,3,C.sky);return m};
+V.d_bigtree=function(){var m=M(2,48),cx=9.5,cy=9.5,TI=[[6,17,8.6],[14,26,7],[22,34,5.3],[30,41,3.6]],col=[C.sirR,C.gold,C.sirB,C.jelly,C.white,C.orange];
+  cyl(m,cx,cy,1,2,9.2,C.snow);cyl(m,cx,cy,3,7,1.8,C.woodD);
+  function rad(z){var r=-1;TI.forEach(function(T){if(z>=T[0]&&z<=T[1])r=Math.max(r,T[2]*(T[1]-z)/(T[1]-T[0])+.7)});return r}
+  TI.forEach(function(T){for(var z=T[0];z<=T[1];z++){var r=T[2]*(T[1]-z)/(T[1]-T[0])+.7;cylLo(m,cx,cy,z,z,r,z===T[0]?C.snow:(z%2?C.roofG:C.kelpD))}});
+  for(var z=7;z<=40;z++){var r=rad(z);if(r<1.2)continue;for(var q=0;q<2;q++){var a=z*.62+q*Math.PI;m.set(R(cx+Math.cos(a)*r),R(cy+Math.sin(a)*r),z,col[(z+q*3)%col.length])}}
+  m.box(9,9,42,10,10,45,C.gold);m.set(8,9,44,C.gold);m.set(11,9,44,C.gold);m.set(9,8,44,C.gold);m.set(10,11,44,C.gold);m.set(9,9,46,C.yel);m.set(10,10,46,C.yel);
+  m.box(1,13,3,4,16,6,C.fireR);m.box(2,13,3,2,16,7,C.gold);m.box(1,14,7,4,14,7,C.gold);
+  m.box(14,2,3,17,5,5,C.roofB);m.box(15,2,3,15,5,6,C.white);
+  m.box(14,14,3,16,16,5,C.yel);m.box(14,15,3,16,15,6,C.fireR);
+  m.box(2,3,3,4,5,4,C.jelly);m.box(3,3,3,3,5,5,C.white);return m};
 V.d_seal=function(){var m=D1();cyl(m,4.5,4.5,1,2,4,C.shell);cyl(m,4.5,4.5,2,2,3,C.water);dome(m,4.5,4.5,3,2,C.seal);m.box(4,4,5,5,5,8,C.seal);m.set(4,6,8,C.dark);m.set(4,4,9,C.sirR);m.set(4,4,10,C.white);return m};
 V.d_jlan=function(){var m=D1();m.box(3,3,1,6,6,2,C.stone);for(var z=3;z<=12;z++)m.set(4,4,z,C.greyD);[[6,C.orange],[10,C.jelly],[14,C.yel]].forEach(function(q){dome(m,4.5,4.5,q[0],2,q[1]);for(var k=0;k<3;k++)m.set(3+k,4,q[0]-1-k%2,q[1])});return m};
 V.d_balloon=function(){var m=D1();for(var z=1;z<=8;z++)m.set(4,4,z,C.white);dome(m,4.5,4.5,9,3,C.sky,C.pink,6);dome(m,2.5,6.5,6,1.5,C.jelly);dome(m,6.5,2.5,7,1.5,C.yel);return m};

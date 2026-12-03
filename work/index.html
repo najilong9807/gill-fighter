@@ -17974,7 +17974,7 @@ function goalsDone(){return PZ.goals&&PZ.goals.every(function(q){return gProg(q)
 /* 번역 틀: {n} · {f} · {m} 자리에 숫자/이름(언어마다 어순이 달라 통문장으로 번역) */
 function fm(k,o){var t=tr(k);for(var x in o)t=t.split('{'+x+'}').join(o[x]);return t}
 function gText(q){return q.k==='make'?fm('{f} {n}마리 만들기',{f:tr(TNAME[q.t]),n:q.n}):q.k==='eat'?fm('물고기 {n}번 먹기',{n:q.n}):q.k==='trash'?fm('쓰레기 {n}개 치우기',{n:q.n}):q.k==='whole'?fm('통째로 꿀꺽 {n}번',{n:q.n}):q.k==='whale'?fm('고래상어 {n}마리 바다로',{n:q.n}):fm('{n}점 넘기기',{n:nfs(q.n)})}
-/* 위 카드(스테이지): 목표 아이콘 + 지금/목표 · 아래 줄에 단계 · 남은 물고기 */
+/* 위 카드(스테이지): 윗줄에 단계 · 남은 물고기, 아래 줄에 목표 아이콘 + 지금/목표 (12/3 늑구 '스테이지를 퀘스트 위에') */
 function gIcon(q,x,y){if(q.k==='make')fish(x,y,q.t,10,1);else if(q.k==='whale')fish(x,y,7,10,1);else if(q.k==='trash')trash(x,y,8,0);else{g.font='15px sans-serif';g.textAlign='center';g.fillText(q.k==='eat'?'😋':q.k==='whole'?'🍽':'⭐',x,y+5)}}
 /* 12/2 UI 점검: 캔버스 글자가 칸보다 길면(독일어 · 러시아어 · 프랑스어 · 아랍어, 360px 폰) 글자 크기를 줄이고 그래도 길면 … 으로 */
 /* 12/3 '보관' 칸 이름이 여러 언어에서 '상점(Shop · Магазин · 商店…)'으로 나오던 것(낱말 표의 '보관'이 영어 'Store'를 거쳐 번역됨) → 퍼즐 '잠깐 맡겨 두기' 뜻으로 따로 */
@@ -17982,9 +17982,9 @@ var HOLD={en:'Hold',ja:'キープ',es:'Reserva',vi:'Giữ',ar:'حفظ',ca:'Reser
 function holdLb(){try{var l=(typeof SUBL!=='undefined'&&SUBL)||(typeof LANG!=='undefined'?LANG:'ko');return l==='ko'?'보관':HOLD[l]||HOLD.en}catch(e){return '보관'}}
 var FT={};function fitT(t,mw,wt,sz,mn){var fk=t+'|'+mw+'|'+wt+'|'+sz+'|'+mn,c=FT[fk];if(c){g.font=c[1];return c[0]}var r=fitT0(t,mw,wt,sz,mn);FT[fk]=[r,g.font];return r}
 function fitT0(t,mw,wt,sz,mn){var f=sz;g.font=wt+' '+f+'px Jua,sans-serif';while(f>(mn||9)&&g.measureText(t).width>mw){f-=.5;g.font=wt+' '+f+'px Jua,sans-serif'}if(g.measureText(t).width>mw){while(t.length>1&&g.measureText(t+'…').width>mw)t=t.slice(0,-1);t+='…'}return t}
-function goalCard(cx,ty){var G=PZ.goals,n=G.length,cw=n>1?66:110;G.forEach(function(q,i){var x=cx+(i-(n-1)/2)*cw,v=Math.min(gProg(q),q.n),ok=v>=q.n,txt=q.k==='score'?nfs(v):v+'/'+q.n;g.font='900 '+(q.k==='score'||n>1?16:20)+'px Jua,sans-serif';var tw=g.measureText(txt).width;
-    gIcon(q,x-tw/2-6,ty+17);g.fillStyle=ok?'#2BAA5B':'#16324A';g.textAlign='left';g.fillText((ok?'✓':'')+txt,x-tw/2+7,ty+23)});
-  var left=PZ.lim-PZ.drops;g.textAlign='center';g.fillStyle=left<=5?'#E0405A':'#E08A1E';var gt=fm('{n}단계 · 남은 물고기 {m}',{n:PZ.lv,m:left}),gf=fitT(gt,hudCW()-12,700,12,9);if(gf!==gt)gf=fitT('#'+PZ.lv+' · 🐟 '+left,hudCW()-12,700,12,9);/* 다 안 들어가면 숫자 꼴(남은 물고기 수가 잘리지 않게) */g.fillText(gf,cx,ty+41)}
+function goalCard(cx,ty){var G=PZ.goals,n=G.length,cw=n>1?66:110;G.forEach(function(q,i){var x=cx+(i-(n-1)/2)*cw,v=Math.min(gProg(q),q.n),ok=v>=q.n,txt=q.k==='score'?nfs(v):v+'/'+q.n;g.font='900 '+(q.k==='score'||n>1?15:18)+'px Jua,sans-serif';var tw=g.measureText(txt).width;
+    gIcon(q,x-tw/2-6,ty+29);g.fillStyle=ok?'#2BAA5B':'#16324A';g.textAlign='left';g.fillText((ok?'✓':'')+txt,x-tw/2+7,ty+35)});
+  var left=PZ.lim-PZ.drops;g.textAlign='center';g.fillStyle=left<=5?'#E0405A':'#E08A1E';var gt=fm('{n}단계 · 남은 물고기 {m}',{n:PZ.lv,m:left}),gf=fitT(gt,hudCW()-12,700,12,9);if(gf!==gt)gf=fitT('#'+PZ.lv+' · 🐟 '+left,hudCW()-12,700,12,9);/* 다 안 들어가면 숫자 꼴(남은 물고기 수가 잘리지 않게) */g.fillText(gf,cx,ty+9)}
 /* 단계 시작 안내 */
 function goalTip(){var b=document.createElement('div');b.className='pzTip';b.innerHTML='<div class="pzCard"><h3>'+fm('스테이지 {n}',{n:PZ.lv})+'</h3><p class="pzGoalH">'+tr('목표')+'</p><ul class="pzGoals">'+PZ.goals.map(function(q){return '<li>'+gText(q)+'</li>'}).join('')+'</ul>'+(hasTrash()?'<p class="pzTrR"><canvas class="pzTrI" width="64" height="64"></canvas><span>'+tr('쓰레기는 아무도 못 먹어요 · 옆에서 물고기가 자라면 치워져요')+'</span></p>':'')+'<p>'+tr('떨어뜨릴 수 있는 물고기')+' <b>'+PZ.lim+'</b></p><p class="pzStarR"><b>★★★</b> '+fm('남은 물고기 {n}마리 이상',{n:Math.ceil(PZ.lim*.3)})+'<br><b>★★<i>★</i></b> '+fm('남은 물고기 {n}마리 이상',{n:Math.ceil(PZ.lim*.1)})+'</p><div class="pzBtns"><button type="button" class="btn">'+tr('시작')+'</button></div></div>';
   el.appendChild(b);var ti=b.querySelector('.pzTrI');if(ti){var g0=g;try{g=ti.getContext('2d');trash(32,32,26,-.25)}catch(e){}g=g0}b.querySelector('.btn').onclick=function(){b.remove();trashHint()}}

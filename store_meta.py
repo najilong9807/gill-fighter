@@ -257,8 +257,9 @@ def step_listing(api, vid):
         t = listing_text(lt, loc)
         if not t: continue
         a = l['attributes']; attrs = {}
-        if t.get('kw') and (a.get('keywords') or '') != t['kw']: attrs['keywords'] = t['kw']
-        if t.get('promo_1113') and (a.get('promotionalText') or '') != t['promo_1113']: attrs['promotionalText'] = t['promo_1113']
+        kw = t.get('kw_1139') or t.get('kw'); pr = t.get('promo_1139') or t.get('promo_1113')  # 1.1.39: 영어권(en-*)은 크리스마스 마을 홍보 · 이름/부제목과 겹치는 낱말(fish·eat·grow·sea) 뺀 키워드
+        if kw and (a.get('keywords') or '') != kw: attrs['keywords'] = kw
+        if pr and (a.get('promotionalText') or '') != pr: attrs['promotionalText'] = pr
         if not attrs: continue
         log('LISTING', loc, sorted(attrs))
         if DRY: continue

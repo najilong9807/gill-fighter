@@ -63,5 +63,16 @@
  "🌱 처음 온 분께 첫날 할 일 3개와 선물(보석 30 · 다음 날 다시 오면 보석 10)": "🌱 Az új játékosok 3 első napi feladatot és ajándékot kapnak (30 drágakő, és még 10, ha másnap visszajössz)",
  "🐟 싱글: 새 물고기가 처음 나올 때 화면이 멈칫하는 일을 줄였어요": "🐟 Egyjátékos: kevesebb akadás, amikor egy új halfaj először megjelenik",
  "🐟 처음 하는 분: 연습 바다에서 헤엄치는 법을 알려 주고, 첫 물고기는 꼭 먹어 볼 수 있게 했어요": "🐟 Új játékosok: a gyakorló tenger megmutatja, hogyan kell úszni, és az első halat biztosan megeszed",
- "📱 처음 몇 판은 가볍게 돌아가서 끊기거나 꺼지는 일을 줄였어요": "📱 Az első néhány játék könnyebben fut, kevesebb akadással és összeomlással"
+ "📱 처음 몇 판은 가볍게 돌아가서 끊기거나 꺼지는 일을 줄였어요": "📱 Az első néhány játék könnyebben fut, kevesebb akadással és összeomlással",
+ "환영 이벤트": "Üdvözlő esemény",
+ "환영 이벤트 미션 완료!": "Üdvözlő küldetés teljesítve!",
+ "환영 선물이 와 있어요!": "Vár az üdvözlő ajándékod!",
+ "환영 이벤트 완주!": "Üdvözlő esemény teljesítve!",
+ "반가워요! 7번 출석하면 {f}를 드려요": "Üdv! Jelentkezz be 7-szer, és kapsz egy ilyet: {f}",
+ "{n}일 남았어요": "Még {n} nap",
+ "지금 시작하면 7번 출석으로 {f}와 꾸미기 선물을 받아요 🎁": "Kezdd most: 7 bejelentkezés = {f} és díszítő ajándékok 🎁",
+ "출석 {n}/7": "Bejelentkezés {n}/7",
+ "다음 판에 켜서 쓸 수 있어요": "Kapcsold be a következő játékban",
+ "상점의 꾸미기에서 입혀 보세요": "Add rá: Bolt › Díszítés",
+ "이미 가지고 있어서 진주로 드려요": "Ez már megvan, ezért gyöngyöt kapsz"
 }

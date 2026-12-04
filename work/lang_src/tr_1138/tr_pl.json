@@ -63,5 +63,16 @@
  "🌱 처음 온 분께 첫날 할 일 3개와 선물(보석 30 · 다음 날 다시 오면 보석 10)": "🌱 Nowi gracze dostają 3 zadania na pierwszy dzień i prezenty (30 klejnotów i 10 więcej, gdy wrócisz następnego dnia)",
  "🐟 싱글: 새 물고기가 처음 나올 때 화면이 멈칫하는 일을 줄였어요": "🐟 Solo: mniej przycięć, gdy nowy gatunek ryby pojawia się po raz pierwszy",
  "🐟 처음 하는 분: 연습 바다에서 헤엄치는 법을 알려 주고, 첫 물고기는 꼭 먹어 볼 수 있게 했어요": "🐟 Nowi gracze: morze treningowe pokazuje, jak pływać, a pierwszą rybę zjesz na pewno",
- "📱 처음 몇 판은 가볍게 돌아가서 끊기거나 꺼지는 일을 줄였어요": "📱 Pierwsze rozgrywki działają lżej, z mniejszą liczbą przycięć i awarii"
+ "📱 처음 몇 판은 가볍게 돌아가서 끊기거나 꺼지는 일을 줄였어요": "📱 Pierwsze rozgrywki działają lżej, z mniejszą liczbą przycięć i awarii",
+ "환영 이벤트": "Wydarzenie powitalne",
+ "환영 이벤트 미션 완료!": "Misja powitalna ukończona!",
+ "환영 선물이 와 있어요!": "Czekają na ciebie prezenty powitalne!",
+ "환영 이벤트 완주!": "Wydarzenie powitalne ukończone!",
+ "반가워요! 7번 출석하면 {f}를 드려요": "Witaj! Zamelduj się 7 razy i zdobądź: {f}",
+ "{n}일 남았어요": "Zostało dni: {n}",
+ "지금 시작하면 7번 출석으로 {f}와 꾸미기 선물을 받아요 🎁": "Zacznij teraz: 7 meldunków = {f} i prezenty do ozdabiania 🎁",
+ "출석 {n}/7": "Meldunek {n}/7",
+ "다음 판에 켜서 쓸 수 있어요": "Włącz go w następnej grze",
+ "상점의 꾸미기에서 입혀 보세요": "Załóż go w Sklep › Dekoruj",
+ "이미 가지고 있어서 진주로 드려요": "Już to masz, więc dostajesz perły"
 }

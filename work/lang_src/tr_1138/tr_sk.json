@@ -63,5 +63,16 @@
  "🌱 처음 온 분께 첫날 할 일 3개와 선물(보석 30 · 다음 날 다시 오면 보석 10)": "🌱 Noví hráči dostanú 3 úlohy na prvý deň a darčeky (30 drahokamov a ďalších 10, keď sa vrátia na druhý deň)",
  "🐟 싱글: 새 물고기가 처음 나올 때 화면이 멈칫하는 일을 줄였어요": "🐟 Sólo: menej zásekov, keď sa prvýkrát objaví nový druh ryby",
  "🐟 처음 하는 분: 연습 바다에서 헤엄치는 법을 알려 주고, 첫 물고기는 꼭 먹어 볼 수 있게 했어요": "🐟 Noví hráči: cvičné more ukáže, ako plávať, a prvú rybu zjete vždy",
- "📱 처음 몇 판은 가볍게 돌아가서 끊기거나 꺼지는 일을 줄였어요": "📱 Prvých pár hier beží ľahšie, takže je menej zasekávania a pádov"
+ "📱 처음 몇 판은 가볍게 돌아가서 끊기거나 꺼지는 일을 줄였어요": "📱 Prvých pár hier beží ľahšie, takže je menej zasekávania a pádov",
+ "환영 이벤트": "Uvítacia akcia",
+ "환영 이벤트 미션 완료!": "Uvítacia misia splnená!",
+ "환영 선물이 와 있어요!": "Čakajú ťa uvítacie darčeky!",
+ "환영 이벤트 완주!": "Uvítacia akcia dokončená!",
+ "반가워요! 7번 출석하면 {f}를 드려요": "Vitaj! Prihlás sa 7× a získaš: {f}",
+ "{n}일 남았어요": "Zostáva dní: {n}",
+ "지금 시작하면 7번 출석으로 {f}와 꾸미기 선물을 받아요 🎁": "Začni teraz: 7 prihlásení = {f} a darčeky na zdobenie 🎁",
+ "출석 {n}/7": "Prihlásenie {n}/7",
+ "다음 판에 켜서 쓸 수 있어요": "Zapni ho v ďalšej hre",
+ "상점의 꾸미기에서 입혀 보세요": "Obleč ho v Obchod › Zdobiť",
+ "이미 가지고 있어서 진주로 드려요": "Už ho máš, tak dostaneš perly"
 }

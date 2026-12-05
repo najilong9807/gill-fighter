@@ -6,7 +6,7 @@
    ③ 아이폰은 구운 그림 메모리 한도를 72MB → 48MB(지난번 꺼짐 · 낮춘 단계면 36MB)로. 아이패드는 그대로
    ④ 마을 끊김 기록(clag)에 해상도 단계 dq · 지난번 꺼짐 cr · 구운 그림 메모리 mm(MB) 더함 */
 (function(){
-var LS='gfcity.q',LIVE='gfcity.live',BIG=Math.min(screen.width||0,screen.height||0)>=700,DQ=0,CR=0,BASE=Math.min(2,devicePixelRatio||1);
+var LOCK=false,LS='gfcity.q',LIVE='gfcity.live',BIG=Math.min(screen.width||0,screen.height||0)>=700,DQ=0,CR=0,BASE=Math.min(2,devicePixelRatio||1);
 try{DQ=Math.min(2,Math.max(0,parseInt(localStorage.getItem(LS)||'0',10)||0))}catch(e){}
 try{var lv=+localStorage.getItem(LIVE)||0;if(lv&&Date.now()-lv<3*864e5){CR=1;if(!BIG)DQ=Math.max(DQ,1)}}catch(e){}
 function live(on){try{if(on)localStorage.setItem(LIVE,String(Date.now()));else localStorage.removeItem(LIVE)}catch(e){}}
@@ -15,12 +15,12 @@ function flush(){try{for(var ck in VXB)for(var k in VXB[ck]){try{VXB[ck][k].widt
 function apply(){var d=[BASE,Math.min(BASE,1.5),1][DQ];mem();if(d!==DPR){DPR=d;try{resize()}catch(e){}flush()}}
 apply();live(true);
 document.addEventListener('visibilitychange',function(){live(!document.hidden)});addEventListener('pagehide',function(){live(false)});
-var sv0=window.GF_CITY_SAVE;window.GF_CITY_SAVE=function(){live(false);try{return sv0&&sv0.apply(this,arguments)}finally{fin()}};
+/* ux.js(GF_CITY_SAVE 정의)는 이 파일보다 뒤에 읽히므로 다 읽힌 뒤에 감쌈 */setTimeout(function(){var sv0=window.GF_CITY_SAVE;window.GF_CITY_SAVE=function(){live(false);try{return sv0&&sv0.apply(this,arguments)}finally{fin()}}},0);
 /* 4초 창: 느린 화면(50ms 넘음) 비율 */
 var W={n:0,s:0,t0:0,last:0},bad=0,hold=performance.now()+8000,good=0,wins=0; /* 들어온 뒤 8초(모형 만들기 · 굽기)는 재지 않음 */
 function fin(){try{if(wins>=4&&good===wins&&DQ>0&&!CR)localStorage.setItem(LS,String(DQ-1))}catch(e){}}
 (function f(ts){try{var d=W.last?ts-W.last:0;W.last=ts;if(document.hidden||d<=0||d>=1500){W.n=W.s=0;W.t0=0}else{if(!W.t0)W.t0=ts;W.n++;if(d>50)W.s++;
-  if(ts-W.t0>=4000&&W.n>=20){var r=W.s/W.n;W.n=W.s=0;W.t0=0;if(ts<hold){}else{wins++;if(r<.05)good++;if(r>.6){if(++bad>=2&&DQ<2&&!BIG){DQ++;bad=0;hold=ts+6000;apply();try{localStorage.setItem(LS,String(DQ))}catch(e){}}}else bad=0}}}}catch(e){}requestAnimationFrame(f)})(0);
+  if(ts-W.t0>=4000&&W.n>=20){var r=W.s/W.n;W.n=W.s=0;W.t0=0;if(ts<hold){}else{wins++;if(r<.05)good++;if(r>.6){if(++bad>=2&&DQ<2&&!BIG&&!LOCK){DQ++;bad=0;hold=ts+6000;apply();try{localStorage.setItem(LS,String(DQ))}catch(e){}}}else bad=0}}}}catch(e){}requestAnimationFrame(f)})(0);
 window.__cq=function(){return {dq:DQ,cr:CR,mm:Math.round((typeof VXMEM==='number'?VXMEM:0)/1e6)}};
-window.__cityQ=function(v){if(v!=null){DQ=Math.max(0,Math.min(2,v|0));apply()}return {dq:DQ,cr:CR,dpr:DPR,max:VX_MEMMAX}};
+window.__cityQ=function(v,lock){if(lock!=null)LOCK=!!lock;if(v!=null){DQ=Math.max(0,Math.min(2,v|0));apply()}return {dq:DQ,cr:CR,dpr:DPR,max:VX_MEMMAX}};
 })();

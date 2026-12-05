@@ -3178,6 +3178,15 @@ function fin(){try{if(wins>=4&&good===wins&&DQ>0&&!CR)localStorage.setItem(LS,St
 window.__cq=function(){return {dq:DQ,cr:CR,mm:Math.round((typeof VXMEM==='number'?VXMEM:0)/1e6)}};
 window.__cityQ=function(v,lock){if(lock!=null)LOCK=!!lock;if(v!=null){DQ=Math.max(0,Math.min(2,v|0));apply()}return {dq:DQ,cr:CR,dpr:DPR,max:VX_MEMMAX}};
 })();
+/* 12/6 메뉴 재점검: 주문 배달 창의 주문자 이름이 긴 낱말(Blacksmith · Zimmermann 등)이면 한 낱말이 칸보다 넓어 '…'로 잘리던 것 →
+   낱말이 안 쪼개지고 두 줄 안에 들어갈 때까지 글자를 조금씩 줄임(최소 8.5px) */
+(function(){function fitWho(){try{document.querySelectorAll('#panel .ord .who').forEach(function(e){if(!e.clientWidth)return;e.style.fontSize='';e.style.overflowWrap='normal';e.style.wordBreak='keep-all';
+  var fs=parseFloat(getComputedStyle(e).fontSize)||11,n=0;while(n<8&&fs>8.5&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>fs*1.2*2+3)){fs-=.5;n++;e.style.fontSize=fs+'px'}
+  if(e.scrollWidth>e.clientWidth+1)e.style.overflowWrap='anywhere'})}catch(x){}}
+  setTimeout(function(){if(typeof orderPanel!=='function')return;var op=orderPanel;orderPanel=function(){var r=op.apply(this,arguments);fitWho();return r}},0)})();
+/* 12/6 메뉴 재점검: 짓기 › 도로 · 철거 단추 설명의 '10🫧' 처럼 숫자와 재료 그림 사이에서 줄이 바뀌던 것(태국어 · 힌디어 · 아랍어 등) → 둘 사이에 줄바꿈 막는 글자(U+2060) */
+(function(){var RX=/(\d)\s?([\u{1F300}-\u{1FAFF}☀-➿])/gu;function glue(){try{var t=$('tray');if(!t)return;t.querySelectorAll('.tools1 i, .tools1 b').forEach(function(e){var w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var v=n.nodeValue.replace(RX,'$1⁠$2');if(v!==n.nodeValue)n.nodeValue=v}})}catch(x){}}
+  setTimeout(function(){if(typeof showCat!=='function')return;var sc0=showCat;showCat=function(){var r=sc0.apply(this,arguments);glue();setTimeout(glue,60);return r}},0)})();
 
 /* ===== 마을 ↔ 수족관 서로 필요하게 (늑구 "1,2,3 만들어서 진행 · 수족관 비중도 작아지지 않게") =====
    ① 수족관 공방: 창고 창 아래 '🐠 수족관 공방' — 마을 재료(남아도는 산호석 · 벽돌 · 못 · 다시마 · 옷)로 내 수족관 전용 소품을 만들어 보냄(GF_AQGIFT)

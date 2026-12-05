@@ -11,8 +11,9 @@ try{DQ=Math.min(2,Math.max(0,parseInt(localStorage.getItem(LS)||'0',10)||0))}cat
 try{var lv=+localStorage.getItem(LIVE)||0;if(lv&&Date.now()-lv<3*864e5){CR=1;if(!BIG)DQ=Math.max(DQ,1)}}catch(e){}
 function live(on){try{if(on)localStorage.setItem(LIVE,String(Date.now()));else localStorage.removeItem(LIVE)}catch(e){}}
 function mem(){if(BIG){VX_MEMMAX=72e6;VX_MEMKEEP=48e6}else if(DQ||CR){VX_MEMMAX=36e6;VX_MEMKEEP=24e6}else{VX_MEMMAX=48e6;VX_MEMKEEP=32e6}}
-function flush(){try{for(var ck in VXB)for(var k in VXB[ck]){try{VXB[ck][k].width=VXB[ck][k].height=0}catch(e){}}VXB={};VXZ={};VXBN=0;VXMEM=0}catch(e){}}
-function apply(){var d=[BASE,Math.min(BASE,1.5),1][DQ];mem();if(d!==DPR){DPR=d;try{resize()}catch(e){}flush()}}
+/* 해상도를 바꿀 때 구운 그림을 통째로 지우면 새로 굽는 동안 건물이 잠깐 비어 보임(12/6 시험) → 지우지 않고 그대로 둠: 새 확대 단계 그림이 없으면 가까운 단계 그림을 늘려 쓰고(vxNearZ),
+   메모리는 낮아진 한도(mem)에 걸리면 오래 안 쓴 것부터 vxTrim 이 지움 */
+function apply(){var d=[BASE,Math.min(BASE,1.5),1][DQ];mem();if(d!==DPR){DPR=d;try{resize()}catch(e){}try{if(VXMEM>VX_MEMMAX)vxTrim()}catch(e){}}}
 apply();live(true);
 document.addEventListener('visibilitychange',function(){live(!document.hidden)});addEventListener('pagehide',function(){live(false)});
 /* ux.js(GF_CITY_SAVE 정의)는 이 파일보다 뒤에 읽히므로 다 읽힌 뒤에 감쌈 */setTimeout(function(){var sv0=window.GF_CITY_SAVE;window.GF_CITY_SAVE=function(){live(false);try{return sv0&&sv0.apply(this,arguments)}finally{fin()}}},0);

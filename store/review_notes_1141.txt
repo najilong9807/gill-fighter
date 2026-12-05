@@ -1,0 +1,5 @@
+What's new in 1.1.41 (no new accounts, permissions, SDKs, tracking, data collection or in-app purchase products):
+- Welcome event for new players: for 14 days after first launch, checking in on 7 different days gives free in-game rewards (boosters, cosmetic items, and on day 7 a "Dumbo Octopus" fish). No purchase or account is needed. It replaces the earlier "thank-you" event; players whose first launch was more than 14 days ago, or who have collected everything, no longer see the banner.
+- Town (the 5th tab): on slower phones the town now lowers its drawing resolution automatically (2x -> 1.5x -> 1x) to reduce stutter and memory use, and starts lighter if the app closed unexpectedly during the previous town visit. Nothing changes for the player's data.
+- Food Chain Puzzle: later stages that ask for two or more of the biggest fish now give more fish to drop; during the first few games a short speech bubble explains that a fish eats the one just below its size.
+- How to see it: Play > Food Chain Puzzle; the 5th tab "Town". The welcome event banner appears on the home screen for a fresh install.

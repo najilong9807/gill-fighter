@@ -43,3 +43,6 @@
   shareInvite=function(){var t=T('작은 물고기로 시작해 바다의 왕까지! 아가미 파이터 같이 해요 🐟');try{t+='\n'+nuFmt('지금 시작하면 7번 출석으로 {f}와 꾸미기 선물을 받아요 🎁')}catch(e){}return t};
   var st=document.createElement('style');st.textContent='.c1-att .hwe-m b.nu-nm{font-family:inherit;font-size:10.5px;font-weight:700;line-height:1.15;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;overflow-wrap:anywhere}.c1-att .hwe-m i canvas,.c1-att .hwe-m i img{max-width:28px;max-height:28px}.c1-att .hwe-m.big i img{max-width:40px;max-height:30px}';document.head.appendChild(st);
 }catch(e){}})();
+/* 12/6 마을 세부점검: 켜자마자 마을(또는 퍼즐)에 들어가면 약 12초 뒤 '어서 오세요' 출석 · 보상 창이 마을 위로 뜨던 것 → 마을 · 퍼즐이 열려 있는 동안은 기다렸다가(횟수 제한 없이) 나오면 띄움 */
+try{(function(){if(typeof welBusy!=='function')return;var wb0=welBusy;welBusy=function(){try{var pz=document.getElementById('pzl');if(document.body.classList.contains('cityOn')||(pz&&!pz.hidden)){if(typeof WEL!=='undefined')WEL.n=0;return true}}catch(e){}return wb0.apply(this,arguments)}})()}catch(e){}
+/* news_1141 */try{(function(){var K=["🎁 새로 온 분 환영 이벤트: 7번 출석하면 덤보문어를 드려요 · 그 사이에도 꾸미기 · 부스터 선물", "🏘 마을: 느린 폰에서는 저절로 가볍게 그려서 끊김과 꺼짐을 줄였어요", "🧩 먹이사슬 퍼즐: 어려운 스테이지는 떨어뜨릴 물고기를 더 주고, 처음 하는 분께 먹는 법을 알려 줘요"];NEWS['1.1.41']=K.map(function(k){return T(k)}).concat(NEWS['1.1.41']||[])})()}catch(e){}

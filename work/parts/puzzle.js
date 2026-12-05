@@ -114,7 +114,7 @@ var STAGES=[null,/* 떨어뜨리는 물고기는 멸치~고등어(0~3)라 '만�
   {g:[{k:'make',t:4,n:3}],lim:50},{g:[{k:'trash',n:3},{k:'make',t:4,n:1}],lim:48,trash:7},{g:[{k:'make',t:6,n:1}],lim:62},{g:[{k:'whale',n:1}],lim:80}];
 function stageDef(n){if(n<STAGES.length)return STAGES[n];var L=n-STAGES.length+1,c=(L-1)%6,u=Math.floor((L-1)/6);/* 13단계부터 여섯 가지를 돌며 조금씩 어려워짐 */
   return [{g:[{k:'make',t:5,n:1+Math.floor(u/2)}],lim:48+u*6},{g:[{k:'make',t:4,n:3+u},{k:'eat',n:40+u*5}],lim:50+u*5},{g:[{k:'trash',n:4+u},{k:'make',t:5,n:1}],lim:55+u*5,trash:7},
-    {g:[{k:'score',n:4000+u*800}],lim:40+u*4},{g:[{k:'make',t:6,n:1+Math.floor(u/3)}],lim:58+u*6},{g:[{k:'whale',n:1+Math.floor(u/4)}],lim:76+u*6}][c]}
+    {g:[{k:'score',n:4000+u*800}],lim:40+u*4},{g:[{k:'make',t:6,n:1+Math.floor(u/3)}],lim:58+u*6+Math.floor(u/3)*24},{g:[{k:'whale',n:1+Math.floor(u/4)}],lim:76+u*6+Math.floor(u/4)*36}][c]} /* 1.1.41(12/6 기록: 35단계 '6단계 물고기 2마리'를 1명이 5번 중 1번만 — 목표가 두 배로 뛰는데 물고기 수는 +6뿐) → 목표 수가 늘 때 물고기도 그만큼 더(6단계 1마리당 24 · 고래상어 1마리당 36) */
 function pzs(){if(!save.pzs)save.pzs={lv:0,st:{}};return save.pzs}
 function stageNext(){return pzs().lv+1}
 function gProg(q){return q.k==='make'?(PZ.made[q.t]||0):q.k==='eat'?PZ.eats:q.k==='trash'?PZ.trashOut:q.k==='whole'?PZ.whole:q.k==='whale'?PZ.whale:PZ.score}
@@ -248,6 +248,8 @@ function build(){if(el)return;var st=document.createElement('style');st.textCont
   addEventListener('resize',function(){if(el&&!el.hidden)lay()})}
 function help(){var b=document.createElement('div');b.className='pzTip';b.innerHTML='<div class="pzCard"><h3>'+tr('먹이사슬 퍼즐')+'</h3><ul><li>'+tr('손가락을 좌우로 움직여 자리를 고르고, 떼면 물고기가 떨어져요')+'</li><li>'+tr('한 단계 큰 물고기가 바로 아래 물고기를 꿀꺽 먹어요')+'</li><li>'+tr('3마리 먹으면 쑥 자라요 · 고래상어가 되면 바다로!')+'</li><li>'+tr('배부른 물고기를 먹으면 배부름까지 통째로 넘어와요')+'</li><li>'+tr('쓰레기는 아무도 못 먹어요 · 옆에서 물고기가 자라면 치워져요')+'</li><li>'+tr('같은 물고기끼리는 그냥 부딪혀요')+'</li><li>'+tr('보관 칸을 누르면 지금 물고기를 맡겨 두고 나중에 꺼내 써요')+'</li><li>'+tr('떨어질 자리가 미리 보여요 · 초록 표시면 먹고 먹혀요')+'</li><li>'+tr('물고기가 점선 위로 넘치면 끝')+'</li></ul><div class="pzBtns"><button type="button" class="btn">'+tr('좋아요')+'</button></div></div>';el.appendChild(b);b.querySelector('button').onclick=function(){b.remove()}}
 /* 시작: md 'c' 클래식(이어 하기가 있으면 ⚡ 없이 이어서) · 's' 스테이지 lv단계(⚡1) */
+/* 1.1.41(12/6 기록: 한 판 3307초 · 1464초) 판 시간에 앱을 내려 둔 시간까지 들어가던 것 → 화면이 꺼져 있던 동안은 빼고 셈 */
+var pzHid=0;document.addEventListener('visibilitychange',function(){try{if(document.hidden){pzHid=Date.now()}else{if(pzHid&&PZ&&!PZ.end&&PZ.t0)PZ.t0+=Date.now()-pzHid;pzHid=0}}catch(e){}});
 function fresh(md,lv){var o={md:md||'c',lv:lv||0,b:[],fx:[],score:0,shown:0,drops:0,eats:0,grows:0,whale:0,whole:0,trashIn:0,trashOut:0,trashAt:25,trGap:0,keep:-1,swapped:false,keeps:0,top:0,seen:3,chain:0,lastM:0,cool:0,danger:0,hold:false,end:false,aim:L0.W/2,t0:Date.now(),cur:pickW([1,1]),nxt:pickW(DROPW),made:[],goals:null,lim:0};
   if(o.md==='s'){var d=stageDef(o.lv);o.goals=d.g;o.lim=d.lim;if(d.trash){o.trashAt=6;o.trGap=d.trash}}return o}
 function start(md,lv){build();md=md||'c';var run=md==='c'&&save.pzRun&&save.pzRun.s?save.pzRun:null;

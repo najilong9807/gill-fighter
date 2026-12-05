@@ -62,5 +62,5 @@ function askOk(msg,yes,okTxt){try{var L=window.CITY_LANG||'ko',el=document.getEl
 /* 1.1.39 마을 끊김 기록: 한 번 들어와 있는 동안 느린 장면(50ms 넘음)이 8% 넘으면 부모 앱 기록(gf_crash kind 'clag')으로 보냄 — 마을 렉 원인 파악용 */
 (function(){var L={n:0,s:0,w:0,t0:0,last:0,sent:0};
   (function f(ts){try{var d=L.last?ts-L.last:0;L.last=ts;if(!document.hidden&&d>0&&d<1500){if(!L.t0)L.t0=ts;L.n++;if(d>50)L.s++;if(d>L.w)L.w=d}}catch(e){}requestAnimationFrame(f)})(0);
-  function send(){try{if(L.sent||L.n<300||L.last-L.t0<20000||L.s/L.n<=.08||!EMB||!window.parent.GF_CITYLAG)return;L.sent=1;window.parent.GF_CITYLAG({n:L.n,sr:Math.round(L.s/L.n*100),w:Math.round(L.w),t:Math.round((L.last-L.t0)/1000),b:G.b.length,z:Math.round(cam.z*100)/100,vx:(typeof VX_ON!=='undefined'&&VX_ON)?1:0,dpr:DPR})}catch(e){}}
+  function send(){try{if(L.sent||L.n<300||L.last-L.t0<20000||L.s/L.n<=.08||!EMB||!window.parent.GF_CITYLAG)return;L.sent=1;var o={n:L.n,sr:Math.round(L.s/L.n*100),w:Math.round(L.w),t:Math.round((L.last-L.t0)/1000),b:G.b.length,z:Math.round(cam.z*100)/100,vx:(typeof VX_ON!=='undefined'&&VX_ON)?1:0,dpr:DPR};try{var q=window.__cq&&window.__cq();if(q)for(var k in q)o[k]=q[k]}catch(e){}window.parent.GF_CITYLAG(o)}catch(e){}}
   addEventListener('pagehide',send);document.addEventListener('visibilitychange',function(){if(document.hidden)send()});window.__cityLagSend=send})();

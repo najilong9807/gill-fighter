@@ -1466,7 +1466,7 @@ var SNOW=[],SLE=null,SLT=-28000,TWK=0;function drawSnow(t){try{drawTreeLights(t)
   if(t-TWK>1400){TWK=t;G.b.forEach(function(b){if(b.k!=='d_bigtree')return;var c=centerOf(b);if(c.x<-60||c.x>VW+60||c.y<-80||c.y>VH+80)return;sparkle(c.x+(Math.random()-.5)*50*cam.z,c.y-(40+Math.random()*120)*cam.z,3)})}
   /* 산타 썰매: 가끔 지나가요 · 누르면 방울 */
   if(!SLE&&t-SLT>40000&&!document.hidden){SLT=t;var L=Math.random()<.5;SLE={x:L?-90:VW+90,y:VH*(.2+Math.random()*.15),v:(L?1:-1)*(1.6+Math.random()*.6),ph:Math.random()*6}}
-  if(SLE){SLE.x+=SLE.v;var yy=SLE.y+Math.sin(t*.003+SLE.ph)*10;ctx.save();ctx.font='34px system-ui,"Apple Color Emoji"';ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(SLE.x,yy);if(SLE.v<0)ctx.scale(-1,1);ctx.fillText('🐟',44,-4);ctx.fillText('🐟',78,-10);ctx.fillText('🛷',0,0);ctx.font='26px system-ui,"Apple Color Emoji"';ctx.fillText('🎅',-2,-18);ctx.restore();
+  if(SLE){SLE.x+=SLE.v;var yy=SLE.y+Math.sin(t*.003+SLE.ph)*10;/* 1.1.42: 블록 썰매(figs.js VXS.sled), 안 되면 예전 이모지 */if(window.VXS&&VXS.on()&&VXS.sled(SLE.x,yy,SLE.v<0?-1:1,1,t)){}else{ctx.save();ctx.font='34px system-ui,"Apple Color Emoji"';ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(SLE.x,yy);if(SLE.v<0)ctx.scale(-1,1);ctx.fillText('🐟',44,-4);ctx.fillText('🐟',78,-10);ctx.fillText('🛷',0,0);ctx.font='26px system-ui,"Apple Color Emoji"';ctx.fillText('🎅',-2,-18);ctx.restore();}
     if(Math.random()<.3)FX.push({k:'b',x:SLE.x-SLE.v*20,y:yy+6,vx:0,vy:.2,r:2+Math.random()*2,l:1,dl:.02});
     if(SLE.x<-120||SLE.x>VW+120)SLE=null}}
 cv.addEventListener('pointerdown',function(e){if(!SLE)return;var E=evtNow();if(E.off||E.th.id!=='xmas'){SLE=null;return}if(Math.abs(e.clientX-SLE.x)<70&&Math.abs(e.clientY-SLE.y)<46){e.stopImmediatePropagation();e.preventDefault();var x=SLE.x,y=SLE.y;SLE=null;evtAdd(10,x,y-20);sparkle(x,y,16);snd('coin');toast('🎅 산타 썰매를 잡았어요!');save()}},true);
@@ -2341,7 +2341,7 @@ var _drawWorldMid=drawWorld;drawWorld=function(t,now){var r=_drawWorldMid.apply(
     ctx.save();ctx.globalAlpha=a;
     var g=ctx.createRadialGradient(P.x-8,P.y-10,3,P.x,P.y,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(200,245,255,.55)');g.addColorStop(1,'rgba(120,210,255,.35)');
     ctx.fillStyle=g;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(P.x,P.y,R,0,7);ctx.fill();ctx.stroke();
-    ctx.font='22px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🎁',P.x,P.y+1);
+    if(!(window.VXS&&VXS.on()&&VXS.gift(P.x,P.y+2,1.05,t))){ctx.font='22px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🎁',P.x,P.y+1);} /* 1.1.42: 블록 선물 상자(figs.js VXS.gift) */
     ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(P.x-10,P.y-12,6,3.5,-.6,0,7);ctx.fill();
     if(Math.random()<.12)FX.push({k:'b',x:P.x+(Math.random()-.5)*R*1.6,y:P.y+R*.7,vx:(Math.random()-.5)*.4,vy:-.5,r:2+Math.random()*3,l:1,dl:.03});
     ctx.restore();tb.sx=P.x;tb.sy=P.y}
@@ -3092,6 +3092,38 @@ var VISM={};function visModel(id,im){if(id in VISM)return VISM[id];if(!im||!im.n
     for(var Y2=t0;Y2<=t1;Y2++){var o=(Y2*GW+X)*4;if(d[o+3]<=110)continue;var e=(Y2-mid)/hh,th=Math.max(.6,maxD*Math.sqrt(Math.max(0,1-e*e))),cl=col(o),Zf=GH-1-Y2;
       for(var k=-Math.round(th);k<=Math.round(th);k++){m.fine(X,Math.round(cy+k),Zf,cl,[0,k/(th||1),-e*.6+.2])}}}
   m.noHD=1;m.res=20*Q;m.done();m.vh=Hc}catch(e){window.__visErr=String(e);m=null}VISM[id]=m;return m}
+/* ===== 1.1.42 그림체 맞추기 (늑구 '마을 일할 때 아직도 옛날 코드 그림체 있나 보고 그림체 디벨롭') =====
+   블록 마을인데 남아 있던 평면 그림 · 이모지를 블록 모형으로:
+   ① 공사 비계: 가는 나무 선(2D) → 블록 기둥 · 발판 · 버팀목 · 묶은 끈. 건물 앞/뒤 반쪽을 화면 돌린 각도에 맞춰 나눠 그림(앞쪽은 건물 위에)
+   ② 산타 썰매: 🛷 · 🎅 · 🐟🐟 이모지 → 블록 썰매(빨간 몸 · 금 썰매날 · 선물 자루) + 산타 + 블록 물고기 두 마리가 고삐로 끎
+   ③ 보물 방울: 방울 속 🎁 이모지 → 천천히 도는 블록 선물 상자(빨강 · 금 리본 · 나비 매듭) */
+function vsled(fr){var m=F(19,10,18),RD='#d8343c',RDd='#a8262e',G1='#ffd166',W1='#ffffff',SK='#ffd9b8';
+  for(var x=1;x<=15;x++){m.set(x,2,0,G1);m.set(x,7,0,G1)}[2,7].forEach(function(y){m.set(16,y,1,G1);m.set(17,y,2,G1);m.set(17,y,3,G1);m.set(16,y,4,G1);[4,11].forEach(function(x){m.set(x,y,1,G1);m.set(x,y,2,G1)})});
+  rbox(m,2,1,3,14,8,6,RD);for(var y=2;y<=7;y++)for(x=3;x<=13;x++)m.set(x,y,6,RDd);
+  for(x=2;x<=14;x++){m.set(x,1,7,W1);m.set(x,8,7,W1)}for(y=1;y<=8;y++){m.set(2,y,7,W1);m.set(14,y,7,W1);m.set(15,y,8,RD);m.set(15,y,9,W1)}
+  ell(m,4.5,4.5,9.5,3,3,3.2,'#a0703f');m.set(4,4,13,G1);ell(m,4.5,4.5,13.6,1.2,1.2,.8,'#8a5a30');
+  ell(m,9.5,4.5,9.5,2.8,2.8,3,RD);for(y=2;y<=7;y++)for(x=7;x<=12;x++)if(m.get(x,y,9))m.set(x,y,9,'#2b2b38');m.set(12,4,9,G1);m.set(12,5,9,G1);
+  ell(m,10.6,4.5,13.2,2,2,1.9,SK);ell(m,12,4.5,12,1.2,2,1.8,W1);m.set(12,3,14,'#22304d');m.set(12,6,14,'#22304d');m.set(13,4,13,'#ff8f8f');
+  ell(m,10.3,4.5,14.8,2.3,2.3,.7,W1);ell(m,10,4.5,15.8,1.8,1.8,1,RD);ell(m,9.3,4.5,16.8,1.2,1.2,.9,RD);m.set(8,4,17,RD);m.set(7,4,(fr?17:16),W1);m.set(7,5,(fr?17:16),W1);
+  m.set(12,1,9,RD);m.set(12,8,9,RD);m.set(13,1,10,W1);m.set(13,8,10,W1);return m}
+function vgift(){var m=F(9,9,9),RB='#e2483f',GD='#ffd166';rbox(m,1,1,0,7,7,5,RB);for(var z=0;z<=6;z++)for(var a=0;a<=8;a++){if(m.get(a,4,z))m.set(a,4,z,GD);if(m.get(4,a,z))m.set(4,a,z,GD)}
+  for(var y=1;y<=7;y++)for(var x=1;x<=7;x++)if(m.get(x,y,5)&&x!==4&&y!==4)m.set(x,y,5,'#ff6b5e');ell(m,2.8,4,6.6,1.4,1,1.1,GD);ell(m,5.2,4,6.6,1.4,1,1.1,GD);m.set(4,4,6,'#e8ad3a');return m}
+/* 공사 비계 모형: 한 칸 20블록 · 기둥 8개(모서리 + 변 가운데) 중 mask 에 든 것만, 이웃 기둥 둘 다 들었으면 발판 · 버팀목 */
+function scafPoles(W){var a=1,b=(W-2)>>1,c=W-3;return [[a,a],[b,a],[c,a],[c,b],[c,c],[b,c],[a,c],[a,b]]}
+function vscaf(s,H,mask){var W=20*s+6,m=new VModel(W,W,H),P=scafPoles(W),PO='#c98a4a',PL='#e3a764',PL2='#d39050',BR='#b8763c',RP='#f1e0b0';m.res=20;
+  P.forEach(function(q,i){if(!(mask>>i&1))return;for(var z=0;z<H;z++)for(var a=0;a<2;a++)for(var b=0;b<2;b++)m.set(q[0]+a,q[1]+b,z,PO)});
+  function line(x0,y0,z0,x1,y1,z1,col,th){var n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0))*2+1;for(var k=0;k<=n;k++){var u=k/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,zz=z0+(z1-z0)*u;for(var t=0;t<th;t++)m.set(x,y,zz+t,col)}}
+  /* 발판은 기둥 바깥 줄(바깥 1칸 + 기둥 바깥면) 두 줄 */
+  function out(v,lo){return lo?[v-1,v]:[v+1,v+2]}
+  for(var i=0;i<8;i++){var j=(i+1)%8;if(!(mask>>i&1)||!(mask>>j&1))continue;var A=P[i],B=P[j],k=0,horiz=A[1]===B[1],lo=horiz?A[1]===1:A[0]===1,rows=out(horiz?A[1]:A[0],lo),x0=Math.min(A[0],B[0]),x1=Math.max(A[0],B[0])+1,y0=Math.min(A[1],B[1]),y1=Math.max(A[1],B[1])+1;
+    for(var lv=8;lv<H-1;lv+=14){var col=(k++%2)?PL2:PL;rows.forEach(function(r,ri){if(horiz)line(x0,r,lv,x1,r,lv,ri?col:PL2,2);else line(r,y0,lv,r,y1,lv,ri?col:PL2,2)});
+      if((i+k)%2===0&&lv+14<H){var r0=rows[0];if(horiz)line(A[0]+.5,r0,lv+2,B[0]+.5,r0,lv+13,BR,1);else line(r0,A[1]+.5,lv+2,r0,B[1]+.5,lv+13,BR,1)}
+      [A,B].forEach(function(q){if(horiz)m.set(q[0]+(q[0]<W/2?-1:2),rows[0],lv+2,RP);else m.set(rows[0],q[1]+(q[1]<W/2?-1:2),lv+2,RP)})}}
+  return m}
+var _scV=scaffold;scaffold=function(c,s,topY,front,alpha,drop){if(!VX_ON)return _scV.apply(this,arguments);try{var z=cam.z,hT=(c.y-topY)/z;if(hT<4)return;var u=VU(),H=Math.min(240,Math.ceil(hT/u/12)*12+4),W=20*s+6,P=scafPoles(W),o=sc(0,0),mask=0;
+    P.forEach(function(q,i){var p=sc((q[0]+1-W/2)/20,(q[1]+1-W/2)/20),dy=p.y-o.y;if(front?dy>=-1:dy<=1)mask|=1<<i});if(!mask)return;
+    var key='scaf'+s+'|'+H+'|'+mask,m=vxFig('fig|'+key,function(){return vscaf(s,H,mask)});if(!m)return;
+    ctx.save();ctx.globalAlpha*=alpha==null?1:alpha;ctx.beginPath();ctx.rect(0,topY,VW,VH);ctx.clip();vxDrawFig(m,'fig|'+key,c.x,c.y+(drop||0)*.25*z,0);ctx.restore()}catch(e){return _scV.apply(this,arguments)}};
 window.VXS={on:function(){return VX_ON},
   fish:function(x,y,col,dir,k,al,t,ph){var fr=Math.sin((t||0)*.012+(ph||0))>0?1:0,key='vf'+col+fr,m=fig(key,function(){return vfish(col,fr)});figAt(m,key,x,y+3.3*VU()*cam.z*k,scrEx(dir),k,al)},
   fishS:function(x,y,col,dir,k,al,t,ph){var fr=Math.sin((t||0)*.012+(ph||0))>0?1:0,key='vf'+col+fr,m=fig(key,function(){return vfish(col,fr)});if(!m)return;var zb=vxZB(1),sp=vxSprite(m,'fig|'+key,zb,scrEx(dir));if(!sp)return;var f=k*DPR/(sp.zb*sp.sc);ctx.save();if(al!=null)ctx.globalAlpha*=al;ctx.drawImage(sp,x-sp.ox*f/DPR,y+3.3*VU()*k-sp.oy*f/DPR,sp.width*f/DPR,sp.height*f/DPR);ctx.restore()},
@@ -3099,6 +3131,10 @@ window.VXS={on:function(){return VX_ON},
   manta:function(x,y,dir,k,al,t){var fr=Math.sin(t*.003)>0?1:0,key='vm'+fr,m=fig(key,function(){return vmanta(fr)});if(!m)return;var zb=vxZB(1),sp=vxSprite(m,'fig|'+key,zb,scrEx(dir)+(dir>0?-.35:.35));if(!sp)return;var f=k*DPR/(sp.zb*sp.sc);ctx.save();ctx.globalAlpha*=al;ctx.drawImage(sp,x-sp.ox*f/DPR,y+2.6*VU()*k-sp.oy*f/DPR,sp.width*f/DPR,sp.height*f/DPR);ctx.restore()},
   gate:function(p,z){var m=fig('gate',vgate);if(!m)return false;vxDrawFig(m,'fig|gate',p.x,p.y,0);return 39*VU()*z},
   deco:function(k,x,y,rot){var m=fig('dc'+k,function(){return vdeco(k)});figAt(m,'dc'+k,x,y,rot,1)},
+  sled:function(x,y,dir,k,t){var fr=Math.sin(t*.008)>0?1:0,m=fig('sled'+fr,function(){return vsled(fr)});if(!m)return false;var ex=scrEx(dir),zb=vxZB(1),sp=vxSprite(m,'fig|sled'+fr,zb,ex);if(!sp)return true;
+    [[58,-12,'#ff9f43',.9],[92,-20,'#8fe3ff',.95]].forEach(function(q,i){var fx=x+dir*q[0]*k,fy=y+q[1]*k+Math.sin(t*.006+i*1.7)*3*k;ctx.save();ctx.strokeStyle='rgba(255,209,102,.9)';ctx.lineWidth=1.6*k;ctx.beginPath();ctx.moveTo(x+dir*22*k,y-8*k);ctx.quadraticCurveTo(x+dir*(q[0]-14)*k,fy+6*k,fx-dir*8*k,fy);ctx.stroke();ctx.restore();VXS.fishS(fx,fy-6*k,q[2],dir,q[3]*k,1,t,i*2)});
+    var f=k*DPR/(sp.zb*sp.sc);ctx.drawImage(sp,x-sp.ox*f/DPR,y+6*VU()*k-sp.oy*f/DPR,sp.width*f/DPR,sp.height*f/DPR);return true},
+  gift:function(x,y,k,t){var m=fig('gift',vgift);if(!m)return false;var zb=vxZB(1),sp=vxSprite(m,'fig|gift',zb,-(cam.r||0)+t*.0011);if(!sp)return true;var f=k*DPR/(sp.zb*sp.sc);ctx.drawImage(sp,x-sp.ox*f/DPR,y+4.5*VU()*k-sp.oy*f/DPR,sp.width*f/DPR,sp.height*f/DPR);return true},
   vis:function(id,im,x,y,dir,w){var m=visModel(id,im);if(!m)return false;var z=cam.z,k=w/(14*3.4*z);figAt(m,'vis'+id,x,y+m.vh*.5*VU()*z*k,scrEx(dir),k);return true}};
 
 var _dgV=drawGate;drawGate=function(t){if(!VX_ON||!window.VXS)return _dgV.apply(this,arguments);var g=G.gate,p=sc(g.x,g.y),z=cam.z;if(p.x<-150||p.x>VW+150||p.y<-200||p.y>VH+100)return;var h=VXS.gate(p,z);if(h===false)return _dgV.apply(this,arguments);

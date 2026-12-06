@@ -32,7 +32,7 @@
     ctx.save();ctx.globalAlpha=a;
     var g=ctx.createRadialGradient(P.x-8,P.y-10,3,P.x,P.y,R);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.35,'rgba(200,245,255,.55)');g.addColorStop(1,'rgba(120,210,255,.35)');
     ctx.fillStyle=g;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(P.x,P.y,R,0,7);ctx.fill();ctx.stroke();
-    ctx.font='22px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🎁',P.x,P.y+1);
+    if(!(window.VXS&&VXS.on()&&VXS.gift(P.x,P.y+2,1.05,t))){ctx.font='22px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🎁',P.x,P.y+1);} /* 1.1.42: 블록 선물 상자(figs.js VXS.gift) */
     ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(P.x-10,P.y-12,6,3.5,-.6,0,7);ctx.fill();
     if(Math.random()<.12)FX.push({k:'b',x:P.x+(Math.random()-.5)*R*1.6,y:P.y+R*.7,vx:(Math.random()-.5)*.4,vy:-.5,r:2+Math.random()*3,l:1,dl:.03});
     ctx.restore();tb.sx=P.x;tb.sy=P.y}

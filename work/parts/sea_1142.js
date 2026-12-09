@@ -57,3 +57,35 @@ try{var st=document.createElement('style');st.textContent='#skill.juPulse{animat
   '.juBub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#FFD23F}'+
   '@media (prefers-reduced-motion:reduce){#skill.juPulse{animation:none}}';document.head.appendChild(st)}catch(e){}
 })();
+/* ===== 1.1.42 (12/9 늑구 '물고기도 먹을 맛나게 하고 수심 기본 배경도 랜덤으로') — 싱글 기록 도전 판만 =====
+   [먹는 맛] 가까운 먹을 수 있는 물고기에 은은한 빛 · 제일 가까운 한 마리는 '!' 하고 놀람 /
+            내 크기 70% 넘는 큰 한 입은 0.06초 멈칫(히트스톱) + 더 크게 눌림 + 물방울 더 + '냠!'
+   [배경] 판마다 같은 밝기끼리 순서를 섞음: 얕은 바다(석호 · 산호초, 30% 확률로 하나가 빙하 바다) · 중간(다시마 숲 · 해저 동굴) · 깊은 곳(난파선 · 고래 무덤).
+          빛나는 심해 · 열수구 화산은 맨 아래 그대로. 화면 위 수심 이름도 배경을 따라감(물고기 · 어둠 · 서식지 규칙은 그대로) ===== */
+(function(){
+function single(){return juOn()}
+/* ---------- 먹는 맛 ---------- */
+var cO=consume;consume=function(f,i){var r=0,x=f.x,y=f.y,s=f.s;try{r=f.s/P.s}catch(e){}var out=cO.apply(this,arguments);
+  try{if(single()&&r>=.7&&!P.dead){JU.hs=.06;JU.sq=.25;JU.sqA=.34;burst(x,y,s,8);rings.push({x:x,y:y,r:s*3.4,life:.35,max:.35,col:'255,255,255'});
+    texts.push({x:P.x+P.s*1.2,y:P.y-P.s*1.4,txt:T('냠!'),life:.8});if(!reduce)shake=Math.max(shake,.12);buzz([12,18])}else if(single())JU.sqA=.22}catch(e){}return out};
+var tkO=juTick;juTick=function(dt){var d=tkO(dt);try{if(JU.hs>0){JU.hs-=dt;if(single())return d*.08}}catch(e){}return d};
+var dwO=juDraw;juDraw=function(){dwO();try{if(!single()||P.dead)return;var er=eatRatio(),m=mouthOf(P.x,P.y,P.s,P.ang,P.look),lim=P.s*5+70/zoom,near=[],i,f,d;
+  for(i=0;i<fish.length;i++){f=fish[i];if(f.bot||f.boss||f.s>P.s*er)continue;d=Math.hypot(f.x-m[0],f.y-m[1]);if(d<lim)near.push([d,f])}
+  if(!near.length)return;near.sort(function(a,b){return a[0]-b[0]});var dk=1;try{dk=1-Math.min(.7,darkAt(cam.y))}catch(e){}
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation='lighter';
+  for(i=0;i<near.length&&i<4;i++){f=near[i][1];var sx=(f.x-cam.x)*zoom+cw/2,sy=(f.y-cam.y)*zoom+ch/2,gr=Math.max(10,f.s*zoom*2.1);ctx.globalAlpha=(.16+.06*Math.sin(t*5+i))*dk;ctx.drawImage(glow('255,250,210'),sx-gr,sy-gr,gr*2,gr*2)}
+  ctx.globalCompositeOperation='source-over';f=near[0][1];if(near[0][0]<P.s*3+40/zoom){var ex=(f.x-cam.x)*zoom+cw/2,ey=(f.y-cam.y)*zoom+ch/2-Math.max(f.s*zoom*1.1,9)-8+Math.sin(t*14)*2;
+    ctx.globalAlpha=.95;ctx.font='16px Jua, "Black Han Sans", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#0B2C4A';ctx.strokeText('!',ex,ey);ctx.fillStyle='#FFE45C';ctx.fillText('!',ex,ey)}
+  ctx.restore()}catch(e){}};
+/* ---------- 판마다 배경 섞기 ---------- */
+var DEF=BGSEQ.map(function(e){return e[0]}),ZN=null;
+function thName(id){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===id)return THEMES[i].name;return null}
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),q=a[i];a[i]=a[j];a[j]=q}return a}
+function bgRoll(){for(var i=0;i<BGSEQ.length;i++)BGSEQ[i][0]=DEF[i];ZN=null;
+  if(!(mode==='single'&&P&&!P.camp&&!P.surv&&save.bgMix!==false))return;
+  var a=shuf(['lagoon','reef']);if(Math.random()<.3)a[Math.floor(Math.random()*2)]='arctic';var b=shuf(['kelp','cave']),c=shuf(['deep','whalefall']);
+  var seq=[a[0],a[1],b[0],b[1],c[0],c[1],DEF[6],DEF[7]];for(i=0;i<BGSEQ.length&&i<seq.length;i++)if(BG[seq[i]])BGSEQ[i][0]=seq[i];
+  ZN=[0,1,2,3,4,6,7].map(function(k){return thName(BGSEQ[k][0])});P.bgMix=BGSEQ.map(function(e){return e[0]}).join(',')}
+var srO=startRun;startRun=function(){var r=srO.apply(this,arguments);try{if(state==='play')bgRoll();else{for(var i=0;i<BGSEQ.length;i++)BGSEQ[i][0]=DEF[i];ZN=null}}catch(e){}return r};
+zoneName=function(z){if(ZN&&ZN[z]&&mode==='single'&&P&&!P.camp&&!P.surv)return ZN[z];return ZONES[z].name};
+})();

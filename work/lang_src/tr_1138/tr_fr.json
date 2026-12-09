@@ -94,5 +94,21 @@
  "✨ 희귀 생물": "✨ Créatures rares",
  "싱글 바다에 판마다 한 마리가 숨어 있어요. 찾아서 닿으면 진주를 받아요": "Dans chaque partie Solo, une se cache. Trouve-la et touche-la pour des perles",
  "{n}번 만남": "Vue {n}×",
- "아직 못 만났어요": "Pas encore vue"
+ "아직 못 만났어요": "Pas encore vue",
+ "연속 사냥": "Chasseur en série",
+ "5콤보부터 자라는 양 +2%": "+2 % de croissance dès le combo 5",
+ "위기 감각": "Sens du danger",
+ "아슬아슬 느려지는 시간 +6%": "Ralenti « de justesse » +6 %",
+ "도망 지느러미": "Nageoires de fuite",
+ "큰 물고기가 가까우면 헤엄 속도 +1.5%": "+1,5 % de vitesse de nage près des gros poissons",
+ "기록 사냥꾼": "Chasseur de records",
+ "최고 기록을 넘은 판 진주 +4%": "+4 % de perles quand tu bats ton record",
+ "최고 기록!": "Nouveau record !",
+ "이전 {n}": "Avant {n}",
+ "아슬아슬!": "De justesse !",
+ "{n}콤보": "Combo {n}",
+ "속았다!": "Piégé !",
+ "지금 눌러요!": "Touche maintenant !",
+ "냠!": "Miam !",
+ "따돌렸다!": "Semé !"
 }

@@ -84,5 +84,21 @@
  "✨ 희귀 생물": "✨ Rare Creatures",
  "싱글 바다에 판마다 한 마리가 숨어 있어요. 찾아서 닿으면 진주를 받아요": "One hides somewhere in every Solo run. Find it and touch it for pearls",
  "{n}번 만남": "Met {n}×",
- "아직 못 만났어요": "Not met yet"
+ "아직 못 만났어요": "Not met yet",
+ "연속 사냥": "Combo Hunter",
+ "5콤보부터 자라는 양 +2%": "+2% growth from 5 combo on",
+ "위기 감각": "Danger Sense",
+ "아슬아슬 느려지는 시간 +6%": "Close-call slow-mo +6% longer",
+ "도망 지느러미": "Escape Fins",
+ "큰 물고기가 가까우면 헤엄 속도 +1.5%": "+1.5% swim speed when big fish are near",
+ "기록 사냥꾼": "Record Hunter",
+ "최고 기록을 넘은 판 진주 +4%": "+4% pearls in runs that beat your best",
+ "최고 기록!": "New best!",
+ "이전 {n}": "Prev {n}",
+ "아슬아슬!": "Close call!",
+ "{n}콤보": "{n} combo",
+ "속았다!": "Fooled!",
+ "지금 눌러요!": "Tap now!",
+ "냠!": "Nom!",
+ "따돌렸다!": "Lost them!"
 }

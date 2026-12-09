@@ -108,7 +108,7 @@ function visDraw(now){var v=S.vis;if(!v||lite())return;var e=(now-v.t0)/v.dur;if
   ctx.restore()}
 /* ---- ④ 최고 기록 알림 (알림만, 기록 규칙 그대로) ---- */
 function recTick(now){var r=S.rec;if(!r||P.dead||!((P.time||0)>4))return;var cm=cmOf(P.s);
-  if(!r.beat&&cm>r.b){r.beat=r.near=true;S.rm={t0:now,a:T('🏆 최고 기록 돌파!'),c:'#FFD54A'};try{rings.push({x:P.x,y:P.y,r:P.s*5,life:.8,max:.8,col:'255,213,74'})}catch(e){}try{snd('coin')}catch(e){}try{buzz(30)}catch(e){}try{crumb('rec42:beat')}catch(e){}return}
+  if(!r.beat&&cm>r.b){r.beat=r.near=true;if(typeof juOn==='function'&&juOn()&&JU.best>=1){try{crumb('rec42:beat')}catch(e){}return} /* 1.1.42 손맛(fx_1142)의 '최고 기록!' 띠 · 별가루가 대신 나옴 — 두 번 겹치지 않게 */S.rm={t0:now,a:T('🏆 최고 기록 돌파!'),c:'#FFD54A'};try{rings.push({x:P.x,y:P.y,r:P.s*5,life:.8,max:.8,col:'255,213,74'})}catch(e){}try{snd('coin')}catch(e){}try{buzz(30)}catch(e){}try{crumb('rec42:beat')}catch(e){}return}
   if(!r.near&&cm>=r.b*.8&&cm<r.b){r.near=true;S.rm={t0:now,a:T('최고 기록까지 {n}!').replace('{n}',fmt(Math.max(.1,r.b-cm))),c:'#FFF3B0'};try{crumb('rec42:near')}catch(e){}}}
 function recDraw(now){var m=S.rm;if(!m)return;var e=(now-m.t0)/2400;if(e>1){S.rm=null;return}var a=e<.12?e/.12:e>.75?(1-e)/.25:1;ctx.save();ctx.globalAlpha=a;
   ctx.font='400 '+Math.round(Math.min(23,cw*.055))+'px "Black Han Sans",Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='rgba(8,30,52,.75)';

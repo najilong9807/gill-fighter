@@ -94,5 +94,21 @@
  "✨ 희귀 생물": "✨ Ritka lények",
  "싱글 바다에 판마다 한 마리가 숨어 있어요. 찾아서 닿으면 진주를 받아요": "Minden Szóló játékban elbújik egy. Találd meg és érintsd meg gyöngyért",
  "{n}번 만남": "{n}× találkoztatok",
- "아직 못 만났어요": "Még nem találkoztatok"
+ "아직 못 만났어요": "Még nem találkoztatok",
+ "연속 사냥": "Kombóvadász",
+ "5콤보부터 자라는 양 +2%": "+2% növekedés 5-ös kombótól",
+ "위기 감각": "Veszélyérzék",
+ "아슬아슬 느려지는 시간 +6%": "Hajszálon múló lassítás +6%",
+ "도망 지느러미": "Menekülőuszony",
+ "큰 물고기가 가까우면 헤엄 속도 +1.5%": "+1,5% úszássebesség, ha nagy hal van a közelben",
+ "기록 사냥꾼": "Rekordvadász",
+ "최고 기록을 넘은 판 진주 +4%": "+4% gyöngy, ha megdöntöd a rekordod",
+ "최고 기록!": "Új rekord!",
+ "이전 {n}": "Előző {n}",
+ "아슬아슬!": "Hajszál híján!",
+ "{n}콤보": "{n} kombó",
+ "속았다!": "Becsapva!",
+ "지금 눌러요!": "Koppints most!",
+ "냠!": "Hamm!",
+ "따돌렸다!": "Lerázva!"
 }

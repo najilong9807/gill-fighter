@@ -94,5 +94,21 @@
  "✨ 희귀 생물": "✨ Harvinaiset olennot",
  "싱글 바다에 판마다 한 마리가 숨어 있어요. 찾아서 닿으면 진주를 받아요": "Joka Soolo-pelissä yksi piileskelee. Löydä ja kosketa sitä saadaksesi helmiä",
  "{n}번 만남": "Tavattu {n}×",
- "아직 못 만났어요": "Ei vielä tavattu"
+ "아직 못 만났어요": "Ei vielä tavattu",
+ "연속 사냥": "Komboja",
+ "5콤보부터 자라는 양 +2%": "+2 % kasvua kombosta 5 alkaen",
+ "위기 감각": "Vaaran vaisto",
+ "아슬아슬 느려지는 시간 +6%": "Hidastus täpärässä tilanteessa +6 %",
+ "도망 지느러미": "Pakoevät",
+ "큰 물고기가 가까우면 헤엄 속도 +1.5%": "+1,5 % uintinopeus, kun iso kala on lähellä",
+ "기록 사냥꾼": "Ennätysmetsästäjä",
+ "최고 기록을 넘은 판 진주 +4%": "+4 % helmiä kierroksella, jolla ennätys rikkoutuu",
+ "최고 기록!": "Uusi ennätys!",
+ "이전 {n}": "Ennen {n}",
+ "아슬아슬!": "Täpärästi!",
+ "{n}콤보": "Kombo {n}",
+ "속았다!": "Huijattu!",
+ "지금 눌러요!": "Napauta nyt!",
+ "냠!": "Nam!",
+ "따돌렸다!": "Karistettu!"
 }

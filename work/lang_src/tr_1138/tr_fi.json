@@ -77,5 +77,19 @@
  "이미 가지고 있어서 진주로 드려요": "Sinulla on jo tämä, joten saat helmiä",
  "🎁 새로 온 분 환영 이벤트: 7번 출석하면 덤보문어를 드려요 · 그 사이에도 꾸미기 · 부스터 선물": "🎁 Tervetulotapahtuma uusille: 7 kirjautumista = Dumbo-mustekala · ja matkan varrella koriste- ja tehostelahjoja",
  "🏘 마을: 느린 폰에서는 저절로 가볍게 그려서 끊김과 꺼짐을 줄였어요": "🏘 Kaupunki: pyörii hitailla puhelimilla automaattisesti kevyemmin, joten nykimistä ja kaatumisia on vähemmän",
- "🧩 먹이사슬 퍼즐: 어려운 스테이지는 떨어뜨릴 물고기를 더 주고, 처음 하는 분께 먹는 법을 알려 줘요": "🧩 Ravintoketjupalapeli: vaikeissa tasoissa saat enemmän pudotettavia kaloja, ja uudet pelaajat saavat vinkkejä syömiseen"
+ "🧩 먹이사슬 퍼즐: 어려운 스테이지는 떨어뜨릴 물고기를 더 주고, 처음 하는 분께 먹는 법을 알려 줘요": "🧩 Ravintoketjupalapeli: vaikeissa tasoissa saat enemmän pudotettavia kaloja, ja uudet pelaajat saavat vinkkejä syömiseen",
+ "연속 사냥": "Komboja",
+ "5콤보부터 자라는 양 +2%": "+2 % kasvua kombosta 5 alkaen",
+ "위기 감각": "Vaaran vaisto",
+ "아슬아슬 느려지는 시간 +6%": "Hidastus täpärässä tilanteessa +6 %",
+ "도망 지느러미": "Pakoevät",
+ "큰 물고기가 가까우면 헤엄 속도 +1.5%": "+1,5 % uintinopeus, kun iso kala on lähellä",
+ "기록 사냥꾼": "Ennätysmetsästäjä",
+ "최고 기록을 넘은 판 진주 +4%": "+4 % helmiä kierroksella, jolla ennätys rikkoutuu",
+ "최고 기록!": "Uusi ennätys!",
+ "이전 {n}": "Ennen {n}",
+ "아슬아슬!": "Täpärästi!",
+ "{n}콤보": "Kombo {n}",
+ "속았다!": "Huijattu!",
+ "지금 눌러요!": "Napauta nyt!"
 }

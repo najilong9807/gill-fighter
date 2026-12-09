@@ -67,5 +67,19 @@
  "이미 가지고 있어서 진주로 드려요": "You already have it, so here are pearls",
  "🎁 새로 온 분 환영 이벤트: 7번 출석하면 덤보문어를 드려요 · 그 사이에도 꾸미기 · 부스터 선물": "🎁 Welcome event for new players: check in 7 times to get a Dumbo Octopus · plus outfit and booster gifts along the way",
  "🏘 마을: 느린 폰에서는 저절로 가볍게 그려서 끊김과 꺼짐을 줄였어요": "🏘 Town: runs lighter automatically on slower phones, with less stutter and fewer crashes",
- "🧩 먹이사슬 퍼즐: 어려운 스테이지는 떨어뜨릴 물고기를 더 주고, 처음 하는 분께 먹는 법을 알려 줘요": "🧩 Food Chain Puzzle: harder stages give you more fish to drop, and first-timers get tips on how eating works"
+ "🧩 먹이사슬 퍼즐: 어려운 스테이지는 떨어뜨릴 물고기를 더 주고, 처음 하는 분께 먹는 법을 알려 줘요": "🧩 Food Chain Puzzle: harder stages give you more fish to drop, and first-timers get tips on how eating works",
+ "연속 사냥": "Combo Hunter",
+ "5콤보부터 자라는 양 +2%": "+2% growth from 5 combo on",
+ "위기 감각": "Danger Sense",
+ "아슬아슬 느려지는 시간 +6%": "Close-call slow-mo +6% longer",
+ "도망 지느러미": "Escape Fins",
+ "큰 물고기가 가까우면 헤엄 속도 +1.5%": "+1.5% swim speed when big fish are near",
+ "기록 사냥꾼": "Record Hunter",
+ "최고 기록을 넘은 판 진주 +4%": "+4% pearls in runs that beat your best",
+ "최고 기록!": "New best!",
+ "이전 {n}": "Prev {n}",
+ "아슬아슬!": "Close call!",
+ "{n}콤보": "{n} combo",
+ "속았다!": "Fooled!",
+ "지금 눌러요!": "Tap now!"
 }

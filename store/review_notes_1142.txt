@@ -1,0 +1,6 @@
+What's new in 1.1.42 (no new accounts, permissions, SDKs, tracking, data collection or in-app purchase products):
+- Single-player "Score Challenge" feel: eat combos, a short slow-motion when a big fish narrowly misses you, a banner when you pass your best size, small visual effects when a fish skill is used, and a short on-screen hint on the skill button during a player's first 10 games.
+- Each Score Challenge run now has a random mood (dawn, sunset, rain, snow, aurora, etc.) and a shuffled order of depth backgrounds; 14 rare creatures can be found and are listed in Dex > Rare Creatures. Difficulty, fish spawning and scoring rules are unchanged.
+- 4 new Sea Research upgrades bought with in-game pearls (Shop > Research). No real-money items were added or changed.
+- Town (5th tab): sharper rendering on slower phones and some art redrawn in block style.
+- How to see it: Play > Score Challenge.

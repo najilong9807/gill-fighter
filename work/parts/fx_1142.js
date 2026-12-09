@@ -92,3 +92,4 @@ function bgRoll(){for(var i=0;i<BGSEQ.length;i++)BGSEQ[i][0]=DEF[i];ZN=null;
 var srO=startRun;startRun=function(){var r=srO.apply(this,arguments);try{if(state==='play')bgRoll();else{for(var i=0;i<BGSEQ.length;i++)BGSEQ[i][0]=DEF[i];ZN=null}}catch(e){}return r};
 zoneName=function(z){if(ZN&&ZN[z]&&mode==='single'&&P&&!P.camp&&!P.surv)return ZN[z];return ZONES[z].name};
 })();
+/* news_1142 */try{(function(){var K=["🐟 손맛 업: 콤보 · 아슬아슬 슬로모션 · 최고 기록 연출 · 큰 한 입 · 기술 이펙트", "🌅 판마다 다른 바다: 분위기 8가지 · 수심 배경 섞기 · 숨은 희귀 생물 14종 도감", "🔬 새 바다 연구: 연속 사냥 · 위기 감각 · 도망 지느러미 · 기록 사냥꾼", "🏘 마을: 느린 폰에서도 더 또렷하게, 공사 발판 · 산타 썰매를 블록 그림으로"];NEWS['1.1.42']=K.map(function(k){return T(k)}).concat(NEWS['1.1.42']||[])})()}catch(e){}

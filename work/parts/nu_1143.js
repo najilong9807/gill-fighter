@@ -47,14 +47,65 @@ var srQ=startRun;startRun=function(){try{if(HQ.on){HQ.on=false;dpr=Math.min(wind
 setInterval(apply,700);setTimeout(apply,300);
 window.__nu43={pick:pick,show:show,hq:HQ,want:want};
 })();
-/* ===== 1.1.43 선명도 2: 내 물고기 고화질 그림 — 본문 물고기 그림은 폭 200px(홈 큰 물고기는 3배 폰에서 720px로 늘려 그려 흐림)
-   → svart/hd_<id>.webp(실제 그림을 AI 4배 키운 뒤 2배 크기로 줄임, 빌드 때 svart 로 같이 들어감)를 '지금 고른 물고기' 하나만 불러 바꿔 끼움.
-   다른 물고기는 그대로(메모리 그대로). 가벼운 모드 · 그림이 없으면 아무것도 안 함 ===== */
-(function(){var HD={},cur=null;
-function hdLoad(id){var o=SPRITES[id];if(!o||!o.ok||HD[id]||save.lite)return;HD[id]=1;var t=new Image();
-  t.onload=function(){try{if(!(t.width>=o.img.width*1.5))return;var go=function(){if(state==='play'&&id!==sel){HD[id]=0;return}try{if(o._trim)o._trim()}catch(e){}o.img.src=t.src;o.hd=1;try{crumb('hd:'+id)}catch(e){}};
-    if(t.decode)t.decode().then(go,go);else go()}catch(e){}};
-  t.onerror=function(){HD[id]=2};t.src='svart/hd_'+id+'.webp'}
-setInterval(function(){try{if(typeof sel==='string'&&sel!==cur){cur=sel;hdLoad(sel)}}catch(e){}},800);
-window.__hd={load:hdLoad,st:HD};
+/* ===== 1.1.43 선명도 — 게임 전체(12/9 늑구 '게임 전체에 적용해줘 선명도 작업은 그리고 자연스러운거 잘 챙기고')
+   본문 그림이 작음: 물고기 105종 폭 ~200px · 바다 배경 9장 384×576 → 3배 폰(1170px)에서 크게 늘어나 흐림.
+   svart/hd_<물고기>.webp(2배) · svart/hdbg_<배경>.webp(2배) = 원본을 AI(Real-ESRGAN)로 4배 → 2배로 줄이고 원본(살짝 샤픈)과 6:4로 섞음(결 · 색 유지)
+   [자연스럽게] ① 크게 그려지는 것만 바꿈: 화면에서 원본 픽셀보다 1.1배 넘게 늘어날 때만(작게 보이는 물고기는 원본 그대로 — 차이도 없고 메모리만 씀)
+   ② 미리 내려받아 그림을 다 풀어 둔 뒤 한 장면 사이에 바꿔 끼움(깜빡임 없음), 크기 · 위치 · 빛 테두리 두께(2배 그림엔 테두리 여백도 2배) 그대로
+   ③ 메모리 상한: 고화질 물고기 동시에 12종(작은 폰 8종) · 배경 3장. 넘으면 오래 안 쓴 것부터 원본으로 되돌림(원본 그림은 계속 들고 있어 되돌릴 때도 바로)
+   ④ 메뉴 · 도감 · 수족관 · 상점의 물고기 <img> 도 화면에서 늘어나 보이면 고화질로(미리 받아 둔 뒤 바꿈)
+   ⑤ 판 중 화면 해상도: 3배 폰에서 그리기 시간이 넉넉하면(2배일 때 장면당 평균 6ms 밑 · 4초) 3배로 올리고, 3배에서 11ms 넘으면(1.5초) 2배로 되돌림.
+      느려지면 원래대로 1.5배까지 자동(기존). 한 판에 올리기는 두 번까지(오르내림 반복 막기)
+   가벼운 모드 · 파일이 없으면 아무것도 안 함. crumb hd:<id> · hdbg:<id> · hq3play:<up|down> ===== */
+(function(){
+if(typeof SPRITES==='undefined'||typeof spriteDims!=='function')return;
+var DEV=window.devicePixelRatio||1,CAP=SMALLMEM?8:12,BGCAP=3,ON=function(){return !save.lite&&DEV>=1.9};
+/* ---------- 물고기 그림 ---------- */
+var Q=[],HD={},ids=new Map();for(var k in SPRITES)ids.set(SPRITES[k],k);
+function lazyHD(o,img){var L={};
+  function lazy(key,mk){Object.defineProperty(o,key,{configurable:true,enumerable:true,get:function(){var c=L[key];if(c&&c.width>0){o._t=performance.now();return c}
+      if(L['f_'+key]&&Date.now()-L['f_'+key]<2000)return img;try{c=mk();if(!c||!c.width)throw 0;L[key]=c;o._live=1;o._t=performance.now();sprCap();return c}catch(e){L['f_'+key]=Date.now();return img}},set:function(v){L[key]=v}})}
+  lazy('lit',function(){return litCanvas(img)});lazy('shadow',function(){return tintCanvas(img,20,'#08344E',0)});
+  lazy('white',function(){return glowCanvas(img,88,'#E8FDFF')});lazy('red',function(){return glowCanvas(img,88,'#FF2424')});
+  o._reset=function(){for(var q in L)L[q]=null};o._trim=function(){for(var q in L){var c=L[q];if(c&&c.width){try{c.width=c.height=0}catch(e){}}L[q]=null}o._live=0}}
+function toHD(id,o,t){if(!o.img0){o.img0=o.img;o.reset0=o._reset;o.trim0=o._trim;o.desc0={};['lit','shadow','white','red'].forEach(function(q){o.desc0[q]=Object.getOwnPropertyDescriptor(o,q)})}
+  try{o._trim()}catch(e){}o.img=t;lazyHD(o,t);o.hd=1;HD[id]={t:performance.now()};try{crumb('hd:'+id)}catch(e){}}
+function toLow(id,o){if(!o.img0)return;try{o._trim()}catch(e){}o.img=o.img0;for(var q in o.desc0)if(o.desc0[q])Object.defineProperty(o,q,o.desc0[q]);o._reset=o.reset0;o._trim=o.trim0;try{o._reset()}catch(e){}o.hd=0;delete HD[id]}
+function want(o,px){if(!ON()||o.hd||o.hdBusy||o.hdNo)return;if(!(px>o.img.width*1.1))return;var id=ids.get(o);if(!id)return;o.hdBusy=1;Q.push([id,o])}
+function pump(){var n=0;while(Q.length&&n<2){var j=Q.shift(),id=j[0],o=j[1];n++;(function(id,o){var t=new Image();t.onload=function(){var fin=function(){o.hdBusy=0;if(!(t.width>=o.img.width*1.5)){o.hdNo=1;return}
+        var live=Object.keys(HD);if(live.length>=CAP){live.sort(function(a,b){return HD[a].t-HD[b].t});var old=live[0];if(performance.now()-HD[old].t<4000){o.hdBusy=0;return}toLow(old,SPRITES[old])}
+        requestAnimationFrame(function(){toHD(id,o,t)})};if(t.decode)t.decode().then(fin,fin);else fin()};
+      t.onerror=function(){o.hdBusy=0;o.hdNo=1};t.src='svart/hd_'+id+'.webp'})(id,o)}}
+setInterval(function(){try{pump();var now=performance.now();for(var id in HD){var o=SPRITES[id];if(o&&o._t&&o._t>HD[id].t)HD[id].t=o._t}}catch(e){}},300);
+/* 그릴 때 화면 크기 재기: spriteDims(그림 · 크기) 가 부를 때 지금 그림판 배율로 실제 픽셀 폭을 어림 */
+var sdO=spriteDims;spriteDims=function(spr,s){var r=sdO.apply(this,arguments);try{if(spr&&spr.ok&&!spr.hd&&ON()){var m=ctx.getTransform(),sc=Math.hypot(m.a,m.b);want(spr,r[0]*sc)}if(spr&&spr.hd){var h=HD[ids.get(spr)];if(h)h.t=performance.now()}}catch(e){}return r};
+/* ---------- 메뉴 · 도감 · 수족관 · 상점의 물고기 <img> ---------- */
+var srcId=new Map();try{for(var k2 in SPRITE_SRC)srcId.set(SPRITE_SRC[k2],k2)}catch(e){}
+var IMGQ=new Set(),HDOK={};
+function upImg(im){try{if(!ON()||im.__hd)return;var id=srcId.get(im.getAttribute('src'));if(!id)return;var w=im.getBoundingClientRect().width;if(!w)return;if(!(w*DEV>(im.naturalWidth||200)*1.1))return;im.__hd=1;
+  var go=function(){if(HDOK[id]===2)return;im.src='svart/hd_'+id+'.webp'};if(HDOK[id]===1){go();return}var t=new Image();t.onload=function(){var f=function(){HDOK[id]=1;go()};if(t.decode)t.decode().then(f,f);else f()};t.onerror=function(){HDOK[id]=2};t.src='svart/hd_'+id+'.webp'}catch(e){}}
+function scan(){if(!ON())return;var a=document.querySelectorAll('img[src^="data:image/webp"]');for(var i=0;i<a.length&&i<400;i++)if(!a[i].__hd&&a[i].offsetParent)upImg(a[i])}
+try{new MutationObserver(function(){clearTimeout(scan.t);scan.t=setTimeout(scan,250)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(scan,1500);
+/* ---------- 바다 배경 ---------- */
+var BG0={},BGHD={},BGB={};
+function bgWant(id){if(!ON()||BGHD[id]||BGB[id]||!BG[id])return;BGB[id]=1;var t=new Image();t.onload=function(){var f=function(){
+    var live=Object.keys(BGHD);if(live.length>=BGCAP){live.sort(function(a,b){return BGHD[a]-BGHD[b]});var old=live[0];BG[old]=BG0[old];delete BGHD[old]}
+    requestAnimationFrame(function(){if(!BG0[id])BG0[id]=BG[id];BG[id]=t;BGHD[id]=performance.now();try{for(var q in blurBG)if(q.indexOf(id)>=0)delete blurBG[q]}catch(e){}try{crumb('hdbg:'+id)}catch(e){}})};
+  if(t.decode)t.decode().then(f,f);else f()};t.onerror=function(){};t.src='svart/hdbg_'+id+'.webp'}
+setInterval(function(){try{if(!ON())return;var ks=[];if(state==='home'||state==='menu'){ks.push(save.theme||'reef')}
+  else if(state==='play'&&typeof BGSEQ!=='undefined'){var zf=Math.max(0,Math.min(.9999,cam.y/H))*ZONES.length,bi=0;while(bi<BGSEQ.length-1&&zf>=BGSEQ[bi][2])bi++;ks.push(BGSEQ[bi][0]);if(bi<BGSEQ.length-1&&zf>BGSEQ[bi][2]-.4)ks.push(BGSEQ[bi+1][0])}
+  ks.forEach(function(id){if(BGHD[id])BGHD[id]=performance.now();else bgWant(id)})}catch(e){}},600);
+/* ---------- 판 중 3배 해상도 ---------- */
+var PQ={n:0,s:0,ups:0,at3:false,run:0};
+function cap2(){return Math.min(DEV,save&&save.lite?1.5:2,(typeof DPRC!=='undefined'&&DPRC)||9)}
+function setD(d){dpr=d;cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}
+var dO=draw;draw=function(){if(state!=='play'){return dO.apply(this,arguments)}var t0=performance.now();var r=dO.apply(this,arguments);try{var d=performance.now()-t0;
+  if(ON()&&DEV>=2.5&&!SMALLMEM&&!(typeof LRES!=='undefined'&&LRES)&&!(AQ&&AQ.lv)){PQ.n++;PQ.s+=d;
+    if(!PQ.at3&&PQ.n>=240){if(PQ.s/PQ.n<6&&PQ.ups<2&&Math.abs(dpr-2)<.01){PQ.at3=true;PQ.ups++;setD(Math.min(DEV,3));try{crumb('hq3play:up')}catch(e){}}PQ.n=0;PQ.s=0}
+    else if(PQ.at3&&PQ.n>=90){if(PQ.s/PQ.n>11){PQ.at3=false;setD(cap2());try{crumb('hq3play:down')}catch(e){}}PQ.n=0;PQ.s=0}}
+  else if(PQ.at3&&AQ&&AQ.lv){PQ.at3=false}}catch(e){}return r};
+var srP=startRun;startRun=function(){PQ.n=0;PQ.s=0;PQ.ups=0;if(PQ.at3){PQ.at3=false;try{setD(cap2())}catch(e){}}return srP.apply(this,arguments)};
+var thP=toHome;toHome=function(){if(PQ.at3){PQ.at3=false}return thP.apply(this,arguments)};
+window.__hd={st:HD,bg:BGHD,pq:PQ,want:want,toLow:toLow,scan:scan,bgWant:bgWant};
 })();

@@ -19267,7 +19267,7 @@ var SKC={decoy:'200,240,255',camo:'140,220,170',ink:'120,100,200',dash:'255,236,
 var skO=useSkill;useSkill=function(){var cd0=P&&P.cd,dc0=decoy;skO.apply(this,arguments);try{
   if(!single()||!(P.cd>0)||cd0>0)return; /* 실제로 나간 때만 */
   var L=P.look,col=SKC[L.sk]||'255,255,255';JU.skN=(JU.skN|0)+1;JU.coach=0;skBtn(false);
-  JU.skPop={txt:(L.skill||'')+'!',col:col,t:.9};
+  JU.skPop={txt:(L.skill||'')+(LANG==='ja'?'！':'!'),col:col,t:.9};
   rings.push({x:P.x,y:P.y,r:P.s*3.4,life:.4,max:.4,col:col});
   if(L.sk==='decoy'&&decoy&&decoy!==dc0){P.fx.dash=Math.max(P.fx.dash||0,.35);if(!reduce)for(var k=0;k<6;k++)fxs.push({x:P.x+rnd(-1,1)*P.s,y:P.y+rnd(-1,1)*P.s*.6,vy:-P.s*.6,r:P.s*.12,life:.4,col:'#FFFFFF'})}
 }catch(e){}};

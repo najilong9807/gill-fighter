@@ -33,6 +33,8 @@ var skO=useSkill;useSkill=function(){var cd0=P&&P.cd,dc0=decoy;skO.apply(this,ar
   var L=P.look,col=SKC[L.sk]||'255,255,255';JU.skN=(JU.skN|0)+1;JU.coach=0;skBtn(false);
   JU.skPop={txt:(L.skill||'')+(LANG==='ja'?'！':'!'),col:col,t:.9};
   rings.push({x:P.x,y:P.y,r:P.s*3.4,life:.4,max:.4,col:col});
+  if(L.sk==='camo'||L.sk==='ink'){var lost=0,lr=P.s*6+Math.min(cw,ch)/zoom*.35;for(var q=0;q<fish.length;q++){var g=fish[q];if(g.bot||g.s<P.s*1.1||Math.hypot(g.x-P.x,g.y-P.y)>lr+g.s)continue;g.stun=Math.max(g.stun||0,.9);g.vx*=.3;g.vy*=.3;lost++}
+    if(lost)texts.push({x:P.x,y:P.y-P.s*2.2,txt:T('따돌렸다!'),life:1})} /* 숨기(11종) · 먹물: 쓰는 순간 가까이 쫓던 큰 물고기가 0.9초 놓침 — 실제 기록에서 숨기는 64% 판이 안 누름, 봇 시험 효과 0% */
   if(L.sk==='decoy'&&decoy&&decoy!==dc0){P.fx.dash=Math.max(P.fx.dash||0,.35);if(!reduce)for(var k=0;k<6;k++)fxs.push({x:P.x+rnd(-1,1)*P.s,y:P.y+rnd(-1,1)*P.s*.6,vy:-P.s*.6,r:P.s*.12,life:.4,col:'#FFFFFF'})}
 }catch(e){}};
 /* 큰 물고기가 분신을 물면 '속았다!' 멍해짐 — 원래 코드(분신만 사라짐)보다 먼저 확인 */

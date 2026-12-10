@@ -1,0 +1,83 @@
+# 아가미파이터 Android 빌드 (구글 플레이 준비). iOS 빌드(ios-release.yml)와 같은 순서로 app.zip + patch.json 을 풀고,
+# 안드로이드 전용 보정(android_port/gf_android.js)을 넣은 뒤 Capacitor 안드로이드 프로젝트를 만들어 빌드한다.
+# 스토어에 올리지 않는다(올리기는 사람이 Play 콘솔에서). 결과물: 시험용 debug APK + release AAB(서명 키가 있으면 서명됨).
+# 서명용 Secrets(없어도 빌드는 됨 — AAB 가 서명 안 된 채로 나옴):
+#   ANDROID_KEYSTORE_B64(업로드 키 .jks 를 base64 로), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# 선택 Variables: ADMOB_ANDROID_APP_ID (없으면 구글 시험용 앱 ID — 출시 전에 반드시 실제 ID 로)
+name: Android build
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-play]
+    paths: ['android_port/**', 'ci/android_prep.py', '.github/workflows/android-build.yml']
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ADMOB_APP_ID: ${{ vars.ADMOB_ANDROID_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: 프로젝트 풀기 (app.zip)
+        run: unzip -q -o app.zip
+      - name: 수정 사항 적용 (patch.json)
+        run: python3 apply_patch.py
+      - name: 실사풍 그림 넣기 (svart)
+        run: if [ -d svart ]; then mkdir -p www/svart && cp svart/*.webp www/svart/ && ls www/svart | wc -l; fi
+      - name: 안드로이드 전용 보정 넣기
+        run: |
+          python3 ci/android_prep.py
+          cat android_ver.env >> $GITHUB_ENV
+      - name: npm 설치
+        run: npm install
+      - name: 안드로이드 프로젝트 만들기
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: 아이콘 (iOS 아이콘으로 임시 생성 — 실패해도 계속)
+        run: |
+          mkdir -p resources && cp icon/AppIcon-512@2x.png resources/logo.png
+          npx capacitor-assets generate --android --assetPath resources --iconBackgroundColor '#F3E7C9' --iconBackgroundColorDark '#F3E7C9' --splashBackgroundColor '#F3E7C9' --splashBackgroundColorDark '#F3E7C9' || echo "::warning title=icon::아이콘 자동 생성 실패 — 기본 아이콘으로 빌드"
+      - name: 버전 · AdMob 앱 ID
+        run: |
+          set -e
+          G=android/app/build.gradle; M=android/app/src/main/AndroidManifest.xml
+          CODE=$((1000 + GITHUB_RUN_NUMBER))
+          sed -i -E "s/versionCode [0-9]+/versionCode $CODE/; s/versionName \"[^\"]*\"/versionName \"$APP_VER\"/" $G
+          grep -q 'com.google.android.gms.ads.APPLICATION_ID' $M || sed -i "s#</application>#    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/>\n    </application>#" $M
+          grep -E "versionCode|versionName" $G
+          SDK=$(grep -E "targetSdkVersion|compileSdkVersion|minSdkVersion" android/variables.gradle | tr -s ' ' | tr '\n' ' ')
+          TEST=""; case "$ADMOB_APP_ID" in *3940256099942544*) TEST=" · AdMob 시험용 ID";; esac
+          echo "::notice title=ANDROID VERSION::$APP_VER code $CODE · $SDK$TEST"
+          echo "::notice title=ANDROID PERMS::$(grep -o 'uses-permission[^/]*' $M | sed 's/.*name=//' | tr '\n' ' ')"
+      - name: 빌드 (debug APK + release AAB)
+        run: |
+          set -o pipefail
+          cd android && chmod +x gradlew
+          SIGN=""
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > $RUNNER_TEMP/upload.jks
+            SIGN="-Pandroid.injected.signing.store.file=$RUNNER_TEMP/upload.jks -Pandroid.injected.signing.store.password=$KS_PASS -Pandroid.injected.signing.key.alias=$KEY_ALIAS -Pandroid.injected.signing.key.password=$KEY_PASS"
+          fi
+          ./gradlew --no-daemon assembleDebug bundleRelease $SIGN 2>&1 | tee ../gradle.log | tail -40 || {
+            echo "::error title=gradle::$(grep -E 'What went wrong|error:|FAILED|Could not|Exception' -A2 ../gradle.log | head -24 | tr '\n' ' ' | cut -c1-1500)"; exit 1; }
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1); AAB=$(ls app/build/outputs/bundle/release/*.aab | head -1)
+          echo "::notice title=ANDROID BUILD::APK $(du -h $APK | cut -f1) · AAB $(du -h $AAB | cut -f1) · 서명 $([ -n "$KS_B64" ] && echo 됨 || echo '안 됨(키 Secrets 없음)')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gulpdeep-android-${{ env.APP_VER }}-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          retention-days: 14

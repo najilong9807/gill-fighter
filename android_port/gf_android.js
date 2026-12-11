@@ -1,5 +1,5 @@
 /* 아가미파이터 안드로이드 전용 보정 (빌드 때 ci/android_prep.py 가 게임 본문 스크립트 맨 끝, 같은 범위 안에 넣는다. iOS 빌드에는 들어가지 않음)
-   ① 뒤로가기 버튼  ② 보석 결제 '소비' 처리(다시 살 수 있게)  ③ 스토어 주소를 구글 플레이로 */
+   ① 뒤로가기 버튼  ② 결제(소비 · 확인 · 대기 거래)  ③ 스토어 주소를 구글 플레이로  ④ 문구  ⑤ 애플 전용 단추  ⑥ 새 버전 안내  ⑦ 광고 단위 ID */
 (function(){
   var C=window.Capacitor;
   try{if(!(C&&C.getPlatform&&C.getPlatform()==='android'))return}catch(e){return}
@@ -23,14 +23,33 @@
   window.GF_ANDROID_BACK=onBack; /* 시험용 */
   window.GF_ANDROID_DBG=function(tab){try{if(tab&&typeof showTab==='function')showTab(tab)}catch(e){}return {page:typeof page!=='undefined'?page:null,state:typeof state!=='undefined'?state:null,store:typeof storeUrl==='function'?storeUrl():null,url:typeof STORE_URL!=='undefined'?STORE_URL:null,pause:typeof pauseRun,resume:typeof resumeRun,bc:(typeof CR!=='undefined'&&CR.bc||[]).slice(-6)}};
 
-  /* ② 결제: 게임은 '보석 지급 → acknowledgePurchase' 순서. 안드로이드에서 보석은 소비형이라
-        확인(acknowledge)만 하면 같은 상품을 다시 못 산다 → 지급 뒤 consumePurchase 로 바꿔 부른다.
+  /* ② 결제(구글 플레이). 게임은 '지급 → acknowledgePurchase' 순서이고 상품을 가리지 않는다. 안드로이드에서는
+        - 소모성(보석 묶음 · 첫 선물 팩 · 저금통 · 바다 패스 · 이번 주 묶음)은 지급 뒤 '소비'해야 다시 살 수 있다 → consumePurchase
+        - 비소모성(광고 없이 보상)은 소비하면 구매 기록이 사라져 복원이 안 된다 → 확인(acknowledge)만
+        - 결제가 아직 '대기'(편의점 · 현금 결제 등, purchaseState 가 1 이 아님)인 거래는 지급하지 않는다(결제가 끝나면 다시 온다)
+        - 소비가 실패한 거래(통신 끊김 등)는 앱으로 돌아올 때 다시 조회해 마저 소비한다(안 그러면 같은 상품을 다시 못 산다)
+        - 어떤 상품인지 모르는 거래는 소비하지 않고 확인만 한다(비소모성을 잘못 소비하지 않게)
         (안드로이드에서 transactionId 는 purchaseToken 과 같은 값) */
   try{var N=C.Plugins&&C.Plugins.NativePurchases;
     if(N&&N.consumePurchase&&!N.__gfAnd){N.__gfAnd=1;
+      var CONS={},tp={};['gems100','gems350','gems800','gems1800','starter','piggy','pass30','weekbundle'].forEach(function(k){CONS['com.gillfighter.game.'+k]=1});
+      var paid=function(tx){return !tx||tx.purchaseState==null||String(tx.purchaseState)==='1'};
+      var note=function(tx){try{if(tx&&tx.productIdentifier){if(tx.purchaseToken)tp[String(tx.purchaseToken)]=tx.productIdentifier;if(tx.transactionId)tp[String(tx.transactionId)]=tx.productIdentifier}}catch(e){}return tx};
+      var pp=N.purchaseProduct&&N.purchaseProduct.bind(N);
+      var swT=0,sweep=function(){try{var now=Date.now();if(now-swT<30000||!N.getPurchases||typeof iapGrant!=='function'||typeof iapPack!=='function')return;swT=now;
+        N.getPurchases({}).then(function(r){(r&&r.purchases||[]).forEach(function(tx){try{if(iapPack(tx.productIdentifier))iapGrant(tx)}catch(e){}})}).catch(function(){})}catch(e){}};
+      if(pp)N.purchaseProduct=function(o){return pp(o).then(function(tx){if(!paid(tx)){cr('aiap:pend');throw new Error('Purchase is pending')}return note(tx)},function(e){if(!/cancel/i.test(String(e&&e.message||e||'')))setTimeout(sweep,800);throw e})};
+      document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(sweep,1500)});
+      var gp=N.getPurchases&&N.getPurchases.bind(N);
+      if(gp)N.getPurchases=function(o){return gp(o).then(function(r){if(r&&r.purchases&&r.purchases.filter){r.purchases=r.purchases.filter(paid);r.purchases.forEach(note)}return r})};
+      var al=N.addListener&&N.addListener.bind(N);
+      if(al)N.addListener=function(ev,fn){if(ev!=='transactionUpdated'||typeof fn!=='function')return al.apply(null,arguments);
+        return al(ev,function(tx){if(!paid(tx)){cr('aiap:pend');return}note(tx);return fn(tx)})};
       var ack=N.acknowledgePurchase&&N.acknowledgePurchase.bind(N);
-      N.acknowledgePurchase=function(o){cr('aiap:consume');
-        return N.consumePurchase({purchaseToken:o&&o.purchaseToken}).catch(function(e){cr('aiap:cFail');if(ack)return ack(o);throw e})};
+      N.acknowledgePurchase=function(o){var t=o&&o.purchaseToken;
+        if(CONS[tp[String(t)]]!==1){cr('aiap:ack');return ack?ack(o):Promise.resolve()}
+        cr('aiap:consume');
+        return N.consumePurchase({purchaseToken:t}).catch(function(e){cr('aiap:cFail');if(ack)return ack(o);throw e})};
     }}catch(e){}
 
   /* ③ 스토어 주소: App Store 주소가 열리려 하면 구글 플레이 주소로 */
@@ -62,4 +81,9 @@
   /* ⑥ 새 버전 안내: 게임은 App Store 버전을 조회해 '새 버전' 띠를 띄운다. 안드로이드에서는 조회하지 않는다
         (구글 플레이에 올라간 버전과 다를 수 있음. 플레이용 안내는 따로 만들 때까지 끔). */
   try{if(typeof updCheck==='function')updCheck=function(){}}catch(e){}
+
+  /* ⑦ 광고: 보상형 광고 단위 ID 는 빌드 때 넣는다(ci/android_prep.py 가 아래 자리표시를 저장소 변수 ADMOB_ANDROID_REWARD_ID 로 바꾼다).
+        값이 없으면 게임에 든 구글 시험용 ID 그대로(광고 수익 없음 → 출시용 검사에서 막힘). 모양이 틀린 값은 빌드가 실패한다. */
+  try{var RW='__GF_ADMOB_REWARD__';if(/^ca-app-pub-\d{16}\/\d{6,}$/.test(RW)&&typeof ADS!=='undefined'&&ADS.android)ADS.android.reward=RW}catch(e){}
+  window.GF_ANDROID_AD=function(){try{return ADS.android.reward}catch(e){return null}}; /* 시험용 */
 })();

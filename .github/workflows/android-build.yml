@@ -3,10 +3,18 @@
 # 스토어에 올리지 않는다(올리기는 사람이 Play 콘솔에서). 결과물: 시험용 debug APK + release AAB(서명 키가 있으면 서명됨).
 # 서명용 Secrets(없어도 빌드는 됨 — AAB 가 서명 안 된 채로 나옴):
 #   ANDROID_KEYSTORE_B64(업로드 키 .jks 를 base64 로), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-# 선택 Variables: ADMOB_ANDROID_APP_ID (없으면 구글 시험용 앱 ID — 출시 전에 반드시 실제 ID 로)
+# 광고 Variables(비밀값 아님 · 저장소 Settings › Variables): ADMOB_ANDROID_APP_ID(ca-app-pub-…~…), ADMOB_ANDROID_REWARD_ID(ca-app-pub-…/…)
+#   없으면 구글 시험용 ID 로 빌드된다(광고 수익 없음 — 출시 불가).
+# 출시용 검사: 서명 키 · 실제 광고 ID 가 다 있으면 'ANDROID RELEASE' 알림, 하나라도 없으면 '시험용 빌드(출시 불가)' 경고.
+#   Actions 에서 직접 돌릴 때 '출시용 검사'를 켜면, 빠진 것이 있을 때 빌드가 실패한다(잘못된 AAB 를 올리는 사고 방지).
 name: Android build
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: '출시용 검사 — 서명 키 · 실제 광고 ID 가 없으면 실패'
+        type: boolean
+        default: false
   push:
     branches: [android-play]
     paths: ['android_port/**', 'ci/android_prep.py', '.github/workflows/android-build.yml']
@@ -19,10 +27,8 @@ jobs:
     timeout-minutes: 30
     env:
       ADMOB_APP_ID: ${{ vars.ADMOB_ANDROID_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
-      KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ADMOB_REWARD_ID: ${{ vars.ADMOB_ANDROID_REWARD_ID }}
+      RELEASE_CHECK: ${{ inputs.release }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,9 +41,28 @@ jobs:
         run: python3 apply_patch.py
       - name: 실사풍 그림 넣기 (svart)
         run: if [ -d svart ]; then mkdir -p www/svart && cp svart/*.webp www/svart/ && ls www/svart | wc -l; fi
+      - name: 출시 준비 상태 (광고 ID · 서명 키)
+        env:   # 서명 Secrets 는 필요한 단계에만 준다(npm 설치 등 남의 코드가 도는 단계에는 주지 않음)
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # 앱 ID 모양이 틀리면 앱이 켜지자마자 꺼진다 → 항상 막는다
+          echo "$ADMOB_APP_ID" | grep -Eq '^ca-app-pub-[0-9]{16}~[0-9]{6,}$' || { echo "::error title=AdMob::ADMOB_ANDROID_APP_ID 모양이 맞지 않음 (ca-app-pub-숫자16자리~숫자)"; exit 1; }
+          if [ -n "$ADMOB_REWARD_ID" ]; then echo "$ADMOB_REWARD_ID" | grep -Eq '^ca-app-pub-[0-9]{16}/[0-9]{6,}$' || { echo "::error title=AdMob::ADMOB_ANDROID_REWARD_ID 모양이 맞지 않음 (ca-app-pub-숫자16자리/숫자)"; exit 1; }; fi
+          MISS=""
+          case "$ADMOB_APP_ID" in *3940256099942544*) MISS="$MISS · AdMob 앱 ID(변수 ADMOB_ANDROID_APP_ID)";; esac
+          case "${ADMOB_REWARD_ID:-none}" in none|*3940256099942544*) MISS="$MISS · 보상형 광고 단위 ID(변수 ADMOB_ANDROID_REWARD_ID)";; esac
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then MISS="$MISS · 서명 키(Secrets 4개)"; fi
+          if [ -z "$MISS" ]; then echo "::notice title=ANDROID RELEASE::출시용 조건 충족 — 서명 키 · 실제 광고 ID"
+          elif [ "$RELEASE_CHECK" = "true" ]; then echo "::error title=출시 불가::빠진 것$MISS"; exit 1
+          else echo "::warning title=시험용 빌드(출시 불가)::빠진 것$MISS"; fi
       - name: 안드로이드 전용 보정 넣기
         run: |
           python3 ci/android_prep.py
+          # 실제 광고 단위 ID 를 줬으면 게임 본문에 정말 들어갔는지 확인
+          if [ -n "$ADMOB_REWARD_ID" ]; then grep -qF "RW='$ADMOB_REWARD_ID'" www/index.html || { echo "::error title=AdMob::보상형 광고 단위 ID 가 게임에 들어가지 않음"; exit 1; }; fi
           cat android_ver.env >> $GITHUB_ENV
       - name: npm 설치
         run: npm install
@@ -45,7 +70,7 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-      - name: 아이콘 (iOS 아이콘으로 임시 생성 — 실패해도 계속)
+      - name: 아이콘 (icon/AppIcon-512@2x.png 로 생성 · 적응형 아이콘은 그림 전체가 보이는 영역에 들어감 — 실패해도 계속)
         run: |
           mkdir -p resources && cp icon/AppIcon-512@2x.png resources/logo.png
           npx capacitor-assets generate --android --assetPath resources --iconBackgroundColor '#F3E7C9' --iconBackgroundColorDark '#F3E7C9' --splashBackgroundColor '#F3E7C9' --splashBackgroundColorDark '#F3E7C9' || echo "::warning title=icon::아이콘 자동 생성 실패 — 기본 아이콘으로 빌드"
@@ -60,20 +85,34 @@ jobs:
           SDK=$(grep -E "targetSdkVersion|compileSdkVersion|minSdkVersion" android/variables.gradle | tr -s ' ' | tr '\n' ' ')
           TEST=""; case "$ADMOB_APP_ID" in *3940256099942544*) TEST=" · AdMob 시험용 ID";; esac
           echo "::notice title=ANDROID VERSION::$APP_VER code $CODE · $SDK$TEST"
-          echo "::notice title=ANDROID PERMS::$(grep -o 'uses-permission[^/]*' $M | sed 's/.*name=//' | tr '\n' ' ')"
       - name: 빌드 (debug APK + release AAB)
+        env:   # 서명 Secrets 는 필요한 단계에만 준다(npm 설치 등 남의 코드가 도는 단계에는 주지 않음)
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -o pipefail
           cd android && chmod +x gradlew
-          SIGN=""
-          if [ -n "$KS_B64" ]; then
+          SIGN=()
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
             echo "$KS_B64" | base64 -d > $RUNNER_TEMP/upload.jks
-            SIGN="-Pandroid.injected.signing.store.file=$RUNNER_TEMP/upload.jks -Pandroid.injected.signing.store.password=$KS_PASS -Pandroid.injected.signing.key.alias=$KEY_ALIAS -Pandroid.injected.signing.key.password=$KEY_PASS"
+            SIGN=("-Pandroid.injected.signing.store.file=$RUNNER_TEMP/upload.jks" "-Pandroid.injected.signing.store.password=$KS_PASS" "-Pandroid.injected.signing.key.alias=$KEY_ALIAS" "-Pandroid.injected.signing.key.password=$KEY_PASS")
           fi
-          ./gradlew --no-daemon assembleDebug bundleRelease $SIGN 2>&1 | tee ../gradle.log | tail -40 || {
+          ./gradlew --no-daemon assembleDebug bundleRelease "${SIGN[@]}" 2>&1 | tee ../gradle.log | tail -40 || {
             echo "::error title=gradle::$(grep -E 'What went wrong|error:|FAILED|Could not|Exception' -A2 ../gradle.log | head -24 | tr '\n' ' ' | cut -c1-1500)"; exit 1; }
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1); AAB=$(ls app/build/outputs/bundle/release/*.aab | head -1)
-          echo "::notice title=ANDROID BUILD::APK $(du -h $APK | cut -f1) · AAB $(du -h $AAB | cut -f1) · 서명 $([ -n "$KS_B64" ] && echo 됨 || echo '안 됨(키 Secrets 없음)')"
+          rm -f $RUNNER_TEMP/upload.jks
+          # 서명 확인: 키를 넣었는데 AAB 가 서명 안 된 채로 나오면 실패
+          SIGNED="안 됨(키 Secrets 없음)"
+          if [ ${#SIGN[@]} -gt 0 ]; then
+            JS=$(jarsigner -verify "$AAB" 2>&1 || true)
+            case "$JS" in *"jar verified"*) SIGNED="됨";; *) echo "::error title=sign::AAB 서명 확인 실패"; exit 1;; esac
+          fi
+          echo "::notice title=ANDROID BUILD::APK $(du -h $APK | cut -f1) · AAB $(du -h $AAB | cut -f1) · 서명 $SIGNED"
+          # 최종 권한(플러그인 것까지 합쳐진 목록) — Play 콘솔 '데이터 보안' · 권한 신고에 쓴다
+          MM=$( (find app/build/intermediates -path '*elease*' -name AndroidManifest.xml 2>/dev/null | xargs -r grep -l 'uses-permission' | head -1) || true)
+          if [ -n "$MM" ]; then echo "::notice title=ANDROID PERMS::$(grep -o 'uses-permission[^>]*android:name="[^"]*"' "$MM" | sed 's/.*name="//; s/"$//; s/android.permission.//' | sort -u | tr '\n' ' ')"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: gulpdeep-android-${{ env.APP_VER }}-${{ github.run_number }}

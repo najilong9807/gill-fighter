@@ -35,5 +35,31 @@
 
   /* ③ 스토어 주소: App Store 주소가 열리려 하면 구글 플레이 주소로 */
   try{if(typeof STORE_URL!=='undefined')STORE_URL=PLAY;if(typeof storeUrl==='function')storeUrl=function(){return PLAY}}catch(e){}
-  try{var wo=window.open;window.open=function(u){var a=Array.prototype.slice.call(arguments);if(typeof u==='string'&&u.indexOf('apps.apple.com')>=0)a[0]=PLAY;return wo.apply(window,a)}}catch(e){}
+  try{var wo=window.open;window.open=function(u){var a=Array.prototype.slice.call(arguments);var ap=typeof u==='string'&&u.indexOf('apps.apple.com')>=0;if(ap)a[0]=PLAY;var w=wo.apply(window,a);
+    if(ap&&!w){try{location.href=PLAY}catch(e){}return {}} /* 창이 안 열려도 부른 쪽이 애플 주소로 넘어가지 않게 */
+    return w}}catch(e){}
+
+  /* ④ 문구: 안드로이드에서 맞지 않는 '앱스토어 · 아이폰' 글자 3곳(평가 안내 · 알림 설정 안내 · 자랑 카드).
+        번역표는 그대로 두고, 이 세 문구만 T() 결과에서 스토어 이름 · 기기 이름을 바꾼다(언어 32개 공통). */
+  try{
+    var STO=[[/(u|na) App Storeu/,'na Google Playu'],[/(^| )i App Store/,'$1på Google Play'],['on the App Store','on Google Play'],['en la App Store','en Google Play'],['na App Store','no Google Play'],
+      ["sull'App Store",'su Google Play'],["l'App Store",'Google Play'],['in de App Store','in Google Play'],['im App Store','bei Google Play'],
+      ['v App Storu','na Google Play'],['App Storeen','Google Playhin'],['App Storesta','Google Playsta'],['az App Store-ban','a Google Playen'],
+      ["App Store'da","Google Play'de"],['App Store','Google Play'],['앱스토어','구글 플레이']];
+    var fSto=function(v){for(var i=0;i<STO.length;i++)v=v.replace(STO[i][0],STO[i][1]);return v};
+    var fSet=function(v){return v.replace('아이폰 설정','휴대폰 설정').replace(/ (de l'|del |do |di )iPhone/,'').replace(' של האייפון','')
+      .replace(/ iPhon(e’a|u|e)(?= ›)/,'').replace(/iPhone-(.)/,function(m,c){return c.toUpperCase()}).replace(/iPhone(n|の)? ?/,'').replace('من إعدادات ›','من الإعدادات ›')};
+    var AK={'재미있었다면 앱스토어에 별점을 남겨 주세요':fSto,'App Store에서 「아가미 파이터」 · 같이 해요!':fSto,'아이폰 설정 › 아가미 파이터 › 알림에서 켤 수 있어요':fSet};
+    if(typeof T==='function'){var T0=T;T=function(s){var v=T0(s),f=AK.hasOwnProperty(s)&&AK[s];return f&&typeof v==='string'?f(v):v};window.GF_ANDROID_T=function(s){return T(s)}} /* 시험용 */
+  }catch(e){}
+
+  /* ⑤ 애플 전용 단추: 'Apple 계정 연동 · Apple로 불러오기'(설정 › 저장)와 Game Center 순위표 단추는
+        플러그인이 있을 때만 생긴다. 안드로이드에서는 플러그인이 잡히더라도 없는 것으로 본다. */
+  try{if(typeof applePlug==='function')applePlug=function(){return null}}catch(e){}
+  try{if(typeof gcPlug==='function')gcPlug=function(){return null}}catch(e){}
+  try{var gb=document.getElementById('gcBtn');if(gb&&gb.parentNode)gb.parentNode.removeChild(gb)}catch(e){}
+
+  /* ⑥ 새 버전 안내: 게임은 App Store 버전을 조회해 '새 버전' 띠를 띄운다. 안드로이드에서는 조회하지 않는다
+        (구글 플레이에 올라간 버전과 다를 수 있음. 플레이용 안내는 따로 만들 때까지 끔). */
+  try{if(typeof updCheck==='function')updCheck=function(){}}catch(e){}
 })();

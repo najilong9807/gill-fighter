@@ -10398,7 +10398,7 @@ function draw(){
 var last=0;
 /* 1.1.5 아이폰이 그림판 내용을 잃으면(그래픽 처리 재시작 등) 물고기·배경이 안 보이게 된다.
    그럴 때 미리 만들어 둔 그림을 모두 버리고 새로 만든다. 15초마다 지금 물고기 그림 가운데 점을 확인해 비어 있으면 같은 처리 */
-function gfxReset(why){GFX.n++;crumb('gfxReset:'+why);
+function gfxReset(why){GFX.n++;crumb('gfxReset:'+why);window.__fgAt=Date.now();
   try{Object.keys(SPRITES).forEach(function(k){var o=SPRITES[k];if(o&&o._reset)o._reset()})}catch(e){}
   try{Object.keys(PROPS).forEach(function(k){var o=PROPS[k];if(!o||!o.ok)return;if(k.indexOf('@')>=0){delete PROPS[k];return}propBuild(o)})}catch(e){}
   try{glowCache={};SVX={};blurBG={};wbC=null;wbK='';bgCv=null;bgX=null;causPat=null;causPatS=null;mottPat=null;hexPat=null}catch(e){}
@@ -11698,7 +11698,7 @@ function awayShow(n){var el=$('abyAway');if(!el){el=document.createElement('div'
       else{houseCollect();if(ADS.fail)banner(T('광고를 불러오지 못했어요'),T('그냥 받았어요'))}})})}
   el.querySelector('h1').textContent=T('다녀오셨어요!');el.querySelector('.lead').textContent=T('자리를 비운 사이 진주 샘에 진주가 모였어요');el.querySelector('.aw-n b').textContent=T('진주 ')+nf(n);
   $('awGet').textContent=T('받기');$('awAd').textContent='▶ '+T('광고 보고 2배');el.hidden=false;crumb('away:'+n)}
-document.addEventListener('visibilitychange',function(){if(document.hidden)awayMark();else setTimeout(awayCheck,900)});setTimeout(awayCheck,3200);
+document.addEventListener('visibilitychange',function(){if(document.hidden)awayMark();else{window.__fgAt=Date.now();setTimeout(awayCheck,900)}}); /* 1.1.43 돌아온 시각(마을 진입 늦추기 · 기록용) · 앱을 막 켰을 때도 같게(12/10 1.1.42 꺼짐: 켜고 2초 만에 마을) */window.__fgAt=Date.now();setTimeout(awayCheck,3200);
 window.addEventListener('pagehide',awayMark);
 (function(){var st=document.createElement('style');st.textContent='#abyBook,#abyAway{z-index:45}.gb-panel{max-width:420px;max-height:86vh;display:flex;flex-direction:column;gap:8px}.gb-panel .lead{margin:0;word-break:keep-all}.gb-list{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:7px;min-height:0}'+
   '.gb-it{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:rgba(11,44,74,.06);text-align:left;position:relative}.gb-it.met{background:rgba(255,214,90,.22)}'+
@@ -17708,7 +17708,8 @@ try{(function(){var st=document.createElement('style');st.textContent='#welP .we
   var openAt=0;
   function shut(){if(!ov)return;setTimeout(function(){try{cityAqRead()}catch(e){}},50);try{var sec=Math.round((Date.now()-openAt)/1000);if(openAt&&sec>0&&sec<6*3600)cms('citySec',sec);openAt=0;var cg=JSON.parse(localStorage.getItem(CK)||'null'),hl=0;if(cg&&cg.b)cg.b.forEach(function(b){if(b.k==='hall')hl=b.lv|0});if(hl&&typeof msS==='function'){var o=msS();if((o.c.cityHall|0)<hl){o.c.cityHall=hl;persist()}}}catch(e){}try{if(fr&&fr.contentWindow&&fr.contentWindow.GF_CITY_SAVE)fr.contentWindow.GF_CITY_SAVE()}catch(e){}ov.remove();ov=null;fr=null;document.body.classList.remove('cityOn');if(tb)tb.removeAttribute('aria-current');removeEventListener('resize',fit);setTimeout(dot,300)}
   function open(){
-    if(ov)return;try{crumb('tab:city')}catch(e){}
+    if(ov)return;var since=Date.now()-(window.__fgAt||0),wait=since<3000?3000-since:0;if(since<30000)try{crumb('cityFg:'+(Math.round(since/100)/10))}catch(e){} /* 아침 점검이 'tab:city 가 마지막' 으로 세므로 tab:city 보다 먼저 남김 */
+    try{crumb('tab:city')}catch(e){}
     /* 다른 화면과 같은 정리(판 · 꾸미기 · 창 닫기) 뒤, 홈은 감추고 마을만 */
     try{if(typeof deco!=='undefined'&&deco.on)decoEnd()}catch(e){}
     try{pgImgsFree('')}catch(e){}
@@ -17723,9 +17724,14 @@ try{(function(){var st=document.createElement('style');st.textContent='#welP .we
     ov.innerHTML='<div class="cwait" aria-hidden="true"><b></b><i><s></s><s></s><s></s></i></div>';ov.querySelector('b').textContent=NM[l];
     fr=document.createElement('iframe');fr.title=NM[l];
     fr.src='city.html?lang='+l+'&tab=1&sat='+sa[0]+'&sal='+sa[1];
+    /* 1.1.43 (12/10 점검: 1.1.37 뒤 마을 꺼짐 7건 중 5건이 '앱을 내렸다 돌아옴 → 보상 창 · 그림 다시 만들기 → 1~2초 안에 마을' 순서)
+       돌아온 지 3초 안이면 '불러오는 중'만 먼저 보이고 마을(iframe)은 3초가 찰 때까지 미룸 + 마을은 한동안 낮은 화질로 시작(rs=1, 10초 뒤 원래대로).
+       기록: 돌아온 뒤 30초 안에 들어오면 tab:city 바로 앞에 cityFg:초 를 남김(다음 점검에서 효과 세기) */
+    if(wait)fr.src+='&rs=1';
     var shown=false,show=function(){if(shown||!ov)return;shown=true;ov.classList.add('on')};
-    fr.addEventListener('load',function(){setTimeout(show,180)});setTimeout(show,2500);
-    ov.appendChild(fr);document.body.appendChild(ov);document.body.classList.add('cityOn');fit();addEventListener('resize',fit);
+    fr.addEventListener('load',function(){setTimeout(show,180)});
+    var ov0=ov,fr0=fr,go=function(){if(ov!==ov0)return;ov0.appendChild(fr0);setTimeout(show,2500)};
+    document.body.appendChild(ov);if(wait)setTimeout(go,wait);else go();document.body.classList.add('cityOn');fit();addEventListener('resize',fit);
     try{localStorage.removeItem('gfcity.hint')}catch(e){}dot()}
   /* 마을이 열려 있는 동안엔 본게임 바다 그리기를 멈춤(덮는 창 목록 COV 에 넣음 · 두 화면을 동시에 그리던 부담) */
   try{if(typeof COV!=='undefined'&&COV.ids.indexOf('cityOv')<0)COV.ids.push('cityOv')}catch(e){}

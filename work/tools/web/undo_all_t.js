@@ -5,7 +5,7 @@ const city=fs.readFileSync(__dirname+'/bigtown.json','utf8');
 const {b,p,errs}=await open({w:393,h:852,init:`window.__GF_TEST=1;if(!sessionStorage.s){localStorage.setItem('fishproto.save2',${JSON.stringify(JSON.stringify(seed))});localStorage.setItem('gfcity.v1',${JSON.stringify(city)});sessionStorage.s=1}`});
 await p.goto('http://app.local/index.html');await p.waitForTimeout(2500);
 await p.evaluate(()=>{document.querySelectorAll('.overlay').forEach(o=>{o.hidden=true});document.body.classList.remove('ovOpen')});
-await p.click('#tab-city');await p.waitForTimeout(3500);
+await p.click('#tab-city');await p.waitForTimeout(4000); /* 1.1.43: 켠 지 3초 안 마을 진입은 iframe 을 3초째까지 미룸 → 0.5초 더 기다림 */
 const f=p.frames().find(x=>x.url().includes('city.html'));const ev=s=>f.evaluate(src=>window.__cv(src),s);
 await ev(`(function(){var x=document.getElementById('proSkip');if(x)x.click();try{closePanel()}catch(e){}window.askOk=function(m,y){y()};return 1})()`);
 const SNAP=`(function(){var g=JSON.parse(JSON.stringify(G));delete g.res;delete g.tb;var b=g.b.map(function(x){return [x.id,x.k,x.lv,x.x,x.y,x.job?x.job.L+':'+(x.job.end>NOW()):''].join('|')}).sort().join(';');return {p:WAL.get('pearl'),g:WAL.get('gem'),st:Math.round(G.res.stone||0),b:b,rt:JSON.stringify(G.rt||{}),rail:Object.keys(G.rail||{}).length,rd:Object.keys(G.road).length,tr:JSON.stringify(G.tr||{}),pt:JSON.stringify(G.pt||{}),inc:G.b.filter(function(x){return x.inc}).length}})()`;

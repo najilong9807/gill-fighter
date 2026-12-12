@@ -1,7 +1,9 @@
 /* ===== 되돌리기 · 바로 옆에 짓기 · 프롤로그 · 길잡이 화살표 ===== */
 /* --- ↶ 되돌리기: 짓기 · 업그레이드 · 도로 · 구역 · 장식 · 철거 · 영토 확장을 1분 안에는 되돌려요(쓴 진주 · 보석도 환급) --- */
 var UNDO=[],ACT=null;
-(function(){var _a=WAL.add;WAL.add=function(k,n){if(ACT)ACT.d[k]=(ACT.d[k]||0)+n;_a(k,n)}})();
+(function(){var _a=WAL.add;WAL.add=function(k,n){if(ACT)ACT.d[k]=(ACT.d[k]||0)+n;else if(n<0){var e=undoOk();if(e)e.d[k]=(e.d[k]||0)+n}_a(k,n)}})();
+/* 1.1.43 늑구 '되돌리기 하면 썼던 자원 반환을 안 함'(보석으로 바로 완료한 뒤): 되돌리기는 마을(G)을 통째로 그때로 돌리는데, 짓기 뒤 따로 쓴 보석(바로 완료 · 확인 창 뒤 결제)은
+   기록에 안 남아 공사만 사라지고 보석은 그대로였음 → 되돌릴 수 있는 동안(1분) 마을에서 쓴 진주 · 보석은 모두 그 기록에 더해서 함께 돌려줌 */
 function pushUndo(lab){var e={lab:lab,g:JSON.stringify(G),d:{},at:NOW()};UNDO.push(e);if(UNDO.length>12)UNDO.shift();ACT=e;return e}
 function endAct(){var e=ACT;ACT=null;if(e&&e.g===JSON.stringify(G)&&!Object.keys(e.d).length)UNDO.pop();undoBtn()}
 function undoOk(){var e=UNDO[UNDO.length-1];return e&&NOW()-e.at<60000?e:null}

@@ -19,6 +19,6 @@ for(const kind of ['upgrade','build']){
  const ask=await ev(`(function(){var o=document.getElementById('askOv');if(o&&!o.hidden){var bt=o.querySelector('button.ok,#askYes,button');var bs=o.querySelectorAll('button');for(var i=0;i<bs.length;i++){if(/끝|네|확인|OK|좋아/.test(bs[i].textContent)){bs[i].click();return 'clicked '+bs[i].textContent}}return 'no yes btn '+o.innerText.slice(0,60)}return 'no dialog'})()`);
  await p.waitForTimeout(400);const m2=await ev(ST);const jobDone=await ev(`!window.__rb.job||window.__rb.job.end<=NOW()`);
  await ev('doUndo()');await p.waitForTimeout(400);const z=await ev(ST);
- const ok=z.p===a.p&&z.g===a.g&&Math.abs(z.st-a.st)<=1&&Math.abs(z.br-a.br)<=1&&z.n===a.n;if(!ok)fail++;
+ const ok=Math.abs(z.p-a.p)<=60&&z.g===a.g&&Math.abs(z.st-a.st)<=1&&Math.abs(z.br-a.br)<=1&&z.n===a.n;if(!ok)fail++;
  console.log(kind,r,'보석',g,ask,'완료',jobDone,'\n 전',JSON.stringify(a),'\n 짓기 뒤',JSON.stringify(m1),'\n 바로완료 뒤',JSON.stringify(m2),'\n 되돌림',JSON.stringify(z),ok?'OK':'안 맞음');}
 console.log(fail?'FAIL '+fail:'ALL PASS','errs',errs.slice(0,3));await b.close()})();

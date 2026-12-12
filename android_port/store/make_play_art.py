@@ -1,6 +1,6 @@
 # 구글 플레이 스토어용 그림 만들기 (저장소에 이미 있는 App Store 그림에서).
 # 사용: python3 android_port/store/make_play_art.py   (저장소 맨 위에서 · Pillow, numpy 필요)
-# 결과: android_port/store/out/  — play_icon_512.png · play_feature_1024x500.png · shots/phone_{ko,en,ja}_1~7.jpg
+# 결과: android_port/store/out/  — play_icon_512.png · play_feature_1024x500.png · shots/ · shots_9x16/ 의 phone_{ko,en,ja}_1~7.jpg
 import glob, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -37,12 +37,18 @@ fg.save(OUT + '/play_feature_1024x500.png')
 
 # 휴대전화 스크린샷: App Store 6.5형(1284x2778, 비율 2.16)은 플레이 한도(긴 변 ≤ 짧은 변 × 2)를 넘는다
 # → 좌우를 가장자리 색으로 넓혀 정확히 1:2 로 만든다(그림 내용은 그대로)
-n = 0
-for f in sorted(glob.glob(SHOTS + '/65_*_*.jpg')):
-    im = Image.open(f).convert('RGB'); w, h = im.size
-    Wd = max(w, (h + 1) // 2); l = (Wd - w) // 2; r = Wd - w - l
+def widen(im, Wd):
+    w, h = im.size; l = (Wd - w) // 2; r = Wd - w - l
     c = Image.new('RGB', (Wd, h)); c.paste(im, (l, 0))
     if l: c.paste(im.crop((0, 0, 2, h)).resize((l, h), Image.BILINEAR), (0, 0))
     if r: c.paste(im.crop((w - 2, 0, w, h)).resize((r, h), Image.BILINEAR), (l + w, 0))
-    c.save(OUT + '/shots/' + os.path.basename(f).replace('65_', 'phone_'), quality=92, subsampling=0); n += 1
+    return c
+# shots/ = 1:2 (원본 크기 유지) · shots_9x16/ = 1080x1920 (플레이가 게임 추천 영역에 권하는 비율)
+os.makedirs(OUT + '/shots_9x16', exist_ok=True)
+n = 0
+for f in sorted(glob.glob(SHOTS + '/65_*_*.jpg')):
+    im = Image.open(f).convert('RGB'); w, h = im.size
+    name = os.path.basename(f).replace('65_', 'phone_')
+    widen(im, max(w, (h + 1) // 2)).save(OUT + '/shots/' + name, quality=92, subsampling=0)
+    widen(im, max(w, round(h * 9 / 16))).resize((1080, 1920), Image.LANCZOS).save(OUT + '/shots_9x16/' + name, quality=92, subsampling=0); n += 1
 print('icon, feature, shots:', n, 'from', SHOTS)

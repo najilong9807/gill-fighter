@@ -199,7 +199,7 @@ App Store 의 '앱이 수집하는 개인정보' 답과 맞춰야 한다(**확�
 ## 5. 출시 전 순서
 
 1. Play 콘솔에서 앱 만들기 (`com.gillfighter.game`, 게임, 무료)
-2. 업로드 키(12/12 에 만들어 PC 에만 보관) → 저장소 Secrets 4개 (`ANDROID_KEYSTORE_B64` · `ANDROID_KEYSTORE_PASSWORD` · `ANDROID_KEY_ALIAS` · `ANDROID_KEY_PASSWORD`). 키 파일과 비밀번호는 저장소 · 대화에 올리지 않는다
+2. (끝남 12/12) 업로드 키(PC 에만 보관) → 저장소 Secrets 4개 (`ANDROID_KEYSTORE_B64` · `ANDROID_KEYSTORE_PASSWORD` · `ANDROID_KEY_ALIAS` · `ANDROID_KEY_PASSWORD`). 키 파일과 비밀번호는 저장소 · 대화에 올리지 않는다
 3. AdMob 에 안드로이드 앱 추가 → 저장소 Variables 2개 (`ADMOB_ANDROID_APP_ID` · `ADMOB_ANDROID_REWARD_ID`). AdMob 에서 앱을 Play 스토어 등록정보와 연결하는 것은 출시 뒤에 가능
 4. Actions › Android build 를 '출시용 검사'를 켜고 실행 → 'ANDROID RELEASE' 알림과 '서명 됨'이 나온 AAB 만 쓴다
 5. 내부 테스트 트랙에 AAB 올리기 → 인앱 상품 만들기(상품은 AAB 를 한 번 올린 뒤에 만들 수 있다) → 결제 · 광고 시험

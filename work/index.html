@@ -3937,23 +3937,24 @@ function runGain(win){var L=P.look,grown=Math.max(0,P.grownW||0);win=win||P.full
 
 /* ===== v0.37 싱글 에너지: 한 판에 1개, 20분마다 1개 충전(최대 5개). 멀티는 제한 없음. 시간은 기기 시계 기준 =====
    출시 때는 서버 시간으로 바꿔야 한다(기기 시계를 돌리면 충전됨). */
-var ENERGY={regen:5*60*1000,refill:{cur:'gems',price:10}};Object.defineProperty(ENERGY,'max',{get:function(){return 10+clamp(save.enPlus||0,0,3)}}); /* v1.0 무료 10판, 5분마다 1판 충전. 다 쓰면 보석 10개로 가득 채운다. 보석 상품으로 최대 13칸 */
+var ENERGY={regen:5*60*1000,refill:{cur:'gems',price:5}};Object.defineProperty(ENERGY,'max',{get:function(){return 5+clamp(save.enPlus||0,0,3)}}); /* 1.1.43: 최대 10 → 5, 가득 채우기 보석 10 → 5. 이미 더 가진 사람은 쓸 때까지 그대로(충전만 멈춤). v1.0 무료 10판, 5분마다 1판 충전. 다 쓰면 보석 10개로 가득 채운다. 보석 상품으로 최대 13칸 */
 function EN(){
-  if(!save.en10){save.en10=1;if(save.en&&typeof save.en.n==='number'){save.en.n=Math.max(save.en.n,10+clamp(save.enPlus||0,0,3));save.en.t=Date.now()}}
+  if(!save.en10){save.en10=1;if(save.en&&typeof save.en.n==='number'){save.en.n=Math.max(save.en.n,ENERGY.max);save.en.t=Date.now()}}
   var now=Date.now(),e=save.en;if(!e||typeof e.n!=='number'){e=save.en={n:ENERGY.max,t:now}}
   if(e.t>now)e.t=now;
-  if(e.n>=ENERGY.max){e.n=ENERGY.max;e.t=now;return e}
+  if(e.n>=ENERGY.max){e.t=now;return e} /* 1.1.43: 최대보다 많으면 깎지 않음 */
   var g=Math.floor((now-e.t)/ENERGY.regen);if(g>0){e.n=Math.min(ENERGY.max,e.n+g);e.t=e.n>=ENERGY.max?now:e.t+g*ENERGY.regen}
   return e;
 }
 function enLeft(){var e=EN();return e.n>=ENERGY.max?0:Math.max(0,e.t+ENERGY.regen-Date.now())}
 function enFreeDay(){return !!save.firstAt&&Date.now()-save.firstAt<864e5&&Date.now()>=save.firstAt} /* 1.2.0(빌드 151) 설치 첫날(24시간)은 싱글 에너지를 쓰지 않음 */
 function useEnergy(){var e=EN();if(enFreeDay())return true;if(e.n<=0)return false;if(e.n>=ENERGY.max)e.t=Date.now();e.n--;persist();return true}
+window.__en43={EN:EN,use:useEnergy,E:ENERGY,save:function(){return save}}; /* 1.1.43 시험 훅 */
 var NE_RETRY=null,NE_RT=null; /* 1.1.8(빌드 139) 에너지 채우기 뒤에는 원래 누른 판(심해 생존 · 탐험 층)을 그대로 다시 시작 */
 function noEnergy(){
   var s=Math.ceil(enLeft()/1000);
   openSheet(T('에너지가 없어요'),T('싱글은 한 판에 에너지 1개가 들어요. 에너지는 5분마다 1개씩, 최대 ')+ENERGY.max+T('개까지 차요. 다음 충전까지 ')+fmtTime(s)+(LANG==='en'?'.':T(' 남았어요.')),[
-    {id:'en-refill',name:T('에너지 가득 채우기'),desc:T('에너지를 ')+ENERGY.max+T('개로 채우고 바로 시작해요'),tag:T('보석 ')+ENERGY.refill.price+T('개'),go:function(){if(!pay(ENERGY.refill)){short(ENERGY.refill);return}var e=EN();e.n=ENERGY.max;e.t=Date.now();persist();energyUI();var rf=NE_RT;NE_RT=null;if(rf)rf();else startRun('single')}},
+    {id:'en-refill',name:T('에너지 가득 채우기'),desc:T('에너지를 ')+ENERGY.max+T('개로 채우고 바로 시작해요'),tag:T('보석 ')+ENERGY.refill.price+T('개'),go:function(){if(!pay(ENERGY.refill)){short(ENERGY.refill);return}var e=EN();e.n=Math.max(e.n,ENERGY.max);e.t=Date.now();persist();energyUI();var rf=NE_RT;NE_RT=null;if(rf)rf();else startRun('single')}},
     {id:'en-multi',name:T('대전 하러 가기'),desc:T('대전은 에너지 없이 언제든 들어갈 수 있어요'),tag:T('무료'),go:function(){NE_RT=null;['over','svRes','svCh','campRes','modePick','camp'].forEach(function(id){var o=$(id);if(o)o.hidden=true});curSrv=SERVERS[0];NET.room='';startRun('multi')}}
   ]);
 }
@@ -4067,7 +4068,7 @@ function campEnd(win,quit,by){
   state='over';P.dead=true;joy=null;shake=reduce?0:.45;if(!win)buzz(70);bannerOff();if(!win&&!quit)MUS.lose();else if(win&&!quit)MUS.win();
   var f=P.camp,c=campSave(),st=win?Math.max(1,P.campStars||1):0,old=c.s[f.n]||0,first=win&&!old,gain=runGain(false),rp=0,rg=0;
   if(win&&st>old)c.s[f.n]=st;
-  if(first){rp=campFirstP(f.n);if(f.type==='boss')rg+=5;var e=EN();e.n=Math.min(ENERGY.max,e.n+1);if(e.n>=ENERGY.max)e.t=Date.now()}
+  if(first){rp=campFirstP(f.n);if(f.type==='boss')rg+=5;var e=EN();e.n=Math.max(e.n,Math.min(ENERGY.max,e.n+1));if(e.n>=ENERGY.max)e.t=Date.now()}
   var ch=Math.floor(campTotal()/10)-(c.ch||0);if(ch>0){c.ch=(c.ch||0)+ch;rg+=3*ch}
   save.pearls+=gain+rp;save.gems=(save.gems||0)+rg;P.lastGain=gain+rp;
   if((P.time||0)>=20)dmAdd('solo',1);if(win)dmAdd('camp',1);dmAdd('eat',P.eaten||0);dmAdd('pearl',gain+rp);dmAdd('time',Math.round(P.time||0));persist();
@@ -4752,7 +4753,7 @@ function svRkLv(x){var k=0;while(k<SV_RK_MAX&&x>=svRkNeed(k+1)){x-=svRkNeed(k+1)
 function svRkTitle(k){var t=SV_RKT[0];for(var m in SV_RKT)if(k>=+m)t=SV_RKT[m];return t}
 function svRkRw(k){if(k%10===0)return {g:15,eq:2,t:SV_RKT[k]};if(k%5===0)return {g:8,eq:1,t:SV_RKT[k]};if(k%5===1)return {p:rwP(150+15*k)};if(k%5===2)return {en:2,p:rwP(60+5*k)};if(k%5===3)return {p:rwP(200+20*k),g:2};return {eq:1}}
 function svRkTx(r){var a=[];if(r.p)a.push(T('진주 ')+nf(r.p));if(r.g)a.push(T('보석 ')+r.g);if(r.en)a.push('⚡ '+r.en);if(r.eq)a.push(T('장비 ')+r.eq);if(r.t)a.push(T('칭호 「')+r.t+T('」'));return a.join(' · ')}
-function svRkGive(r,k){if(r.p)save.pearls+=r.p;if(r.g)save.gems=(save.gems||0)+r.g;if(r.en){var e=EN();e.n=Math.min(ENERGY.max,e.n+r.en);if(e.n>=ENERGY.max)e.t=Date.now()}var it=[];for(var i=0;i<(r.eq||0);i++)it.push(svEqRoll(Math.min(6,1+Math.floor(k/5))));if(it.length)svEqAdd(it)}
+function svRkGive(r,k){if(r.p)save.pearls+=r.p;if(r.g)save.gems=(save.gems||0)+r.g;if(r.en){var e=EN();e.n=Math.max(e.n,Math.min(ENERGY.max,e.n+r.en));if(e.n>=ENERGY.max)e.t=Date.now()}var it=[];for(var i=0;i<(r.eq||0);i++)it.push(svEqRoll(Math.min(6,1+Math.floor(k/5))));if(it.length)svEqAdd(it)}
 function svRkReady(){var o=svRkS(),L=svRkLv(o.x),n=Math.max(0,L.k-o.got);if(L.k>=SV_RK_MAX)n+=Math.max(0,Math.floor(L.x/SV_RK_BX)-o.bx);return n}
 function svRkXp(win,quit,tm){if(tm<10)return 0;return Math.floor((tm*420/SV_LR/6+SV.kills/25+(win?40:0)+(SV.br?SV.br.k*10:0))*(SV.hard?1.5:1)*(quit?.5:1))}
 function svRkAdd(win,quit,tm){var o=svRkS(),k0=svRkLv(o.x).k,g=svRkXp(win,quit,tm);o.x+=g;SV.rkG=g;var k1=svRkLv(o.x).k;SV.rkUp=k1>k0?k1:0;return g}
@@ -4926,7 +4927,7 @@ function svBoxOk(n,i){var o=svChS(n);return i<2?o.best>=SV_BOX[i]:o.clear>0}
 function svReadyN(){var c=0;for(var n=1;n<SV_CH.length;n++)for(var i=0;i<3;i++)if(svBoxOk(n,i)&&!svChS(n).got[i])c++;return c}
 function svBoxClaim(n,i){var o=svChS(n),r=svBoxRw(n,i);if(o.got[i])return;
   if(!svBoxOk(n,i)){banner(i<2?fmtTime(SV_BOX[i])+T(' 버티면 열려요'):T('클리어하면 열려요'),svBoxTx(r));return}
-  o.got[i]=1;save.pearls+=r.p||0;save.gems=(save.gems||0)+(r.g||0);if(r.en){var e=EN();e.n=Math.min(ENERGY.max,e.n+1);if(e.n>=ENERGY.max)e.t=Date.now()}
+  o.got[i]=1;save.pearls+=r.p||0;save.gems=(save.gems||0)+(r.g||0);if(r.en){var e=EN();e.n=Math.max(e.n,Math.min(ENERGY.max,e.n+1));if(e.n>=ENERGY.max)e.t=Date.now()}
   persist();buzz([20,30,40]);banner(T('상자를 열었어요!'),svBoxTx(r));try{refreshHome()}catch(x){}try{energyUI()}catch(x){}svChRender()}
 var SVG_BOX='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28v18H6z" fill="#E09A3A" stroke="#4A2A00" stroke-width="2.6" stroke-linejoin="round"/><path d="M6 16c0-6 4-9 14-9s14 3 14 9z" fill="#F2B54A" stroke="#4A2A00" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 14h6v8h-6z" fill="#FFE45C" stroke="#4A2A00" stroke-width="2.2"/></svg>';
 function svChShow(){$('modePick').hidden=true;$('svRes').hidden=true;svChTab='sea';svChRender();$('svCh').hidden=false;$('svCh').scrollTop=0;setTimeout(svChFocus,30);var S9=svSave();if(!S9.guide){S9.gpTip=1;setTimeout(function(){svGuideShow(3)},250)}else if(!S9.gpTip&&(S9.plays||0)>0){S9.gpTip=1;persist();setTimeout(function(){banHold();SV.gd=3;SV.gdN=SV_GD.length;svGuideRender();banHold();$('svGuide').hidden=false},250)}}
@@ -8133,7 +8134,7 @@ function buyGemGood(G){
   if(G.id==='enplus'&&(save.enPlus||0)>=3)return;
   if(!pay(G.c)){short(G.c);return}
   if(G.n)ITEMS.forEach(function(it){save.items[it.id]=(save.items[it.id]||0)+G.n});bundleNote();
-  if(G.id==='enplus'){save.enPlus=(save.enPlus||0)+1;var e=EN();e.n=Math.min(ENERGY.max,e.n+1)}
+  if(G.id==='enplus'){save.enPlus=(save.enPlus||0)+1;var e=EN();e.n=Math.max(e.n,Math.min(ENERGY.max,e.n+1))}
   if(G.id==='x2day'){save.x2Until=Math.max(Date.now(),save.x2Until||0)+24*3600*1000}
   persist();renderSea();banner(G.name,T('받았어요!'));if(typeof energyUI==='function')energyUI();
 }

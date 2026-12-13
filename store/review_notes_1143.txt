@@ -1,0 +1,8 @@
+What's new in 1.1.43 (no new accounts, permissions, SDKs, tracking, data collection or in-app purchase products):
+- Sharper graphics: higher-resolution fish and sea background images are used where the screen shows them enlarged, and menus render at the device's full resolution.
+- Leaderboard: fish now swim in place and show the cosmetic items (hat, glasses, effect, pet, cape) the player's fish wore when the record was set. Only item IDs are stored with the existing anonymous leaderboard entry; no personal data.
+- Gentler first games for new players; the Arena unlocks after the first game, and the result screen may suggest another mode.
+- Single-player energy cap is now 5 (a full refill costs 5 in-game gems). Players who already hold more keep it until used. Gems are an existing in-game currency; no in-app purchase products were added or changed.
+- Town: fewer slowdowns/crashes when entering right after returning to the app; Undo also refunds gems spent to finish construction instantly.
+- Food Chain Puzzle: the top score bar now stays below the camera notch / Dynamic Island.
+- How to see it: Home > trophy (Ranking) button; Play > Score Challenge.

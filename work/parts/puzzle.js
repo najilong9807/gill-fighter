@@ -36,7 +36,7 @@ function hpLand(a,v){if(a.ld)return;a.ld=1;var t=Math.max(0,a.t),w=v/600+t/4;hp(
 /* 물고기 그림(크기마다 한 번) */
 function pic(t,sz){var k=t+':'+sz;if(pics[k])return pics[k];var L=(typeof byId==='function')&&byId(TIERS[t]);if(!L)return null;var spm=typeof SPRITES!=='undefined'&&SPRITES[L.id];
   if(!spm||!spm.ok){try{var pc=document.createElement('canvas');pc.width=pc.height=1;drawFish(pc.getContext('2d'),0,0,1,0,L,{px:1})}catch(e){}return null}
-  try{var c=document.createElement('canvas'),q=2;c.width=c.height=sz*q;var cg=c.getContext('2d');cg.setTransform(q,0,0,q,0,0);var d1=spriteDims(spm,1),s=Math.min(sz*.84/d1[0],sz*.74/d1[1]);
+  try{var c=document.createElement('canvas'),q=Math.max(2,Math.min(3,Math.ceil(DPR||2)));/* 1.1.43 선명도: 화면 배율(2.5배)보다 낮은 2배로 구워 물고기가 살짝 흐리던 것 → 3배 */c.width=c.height=sz*q;var cg=c.getContext('2d');cg.setTransform(q,0,0,q,0,0);var d1=spriteDims(spm,1),s=Math.min(sz*.84/d1[0],sz*.74/d1[1]);
     drawFish(cg,sz/2,sz/2,s,0,L,{phase:.8,px:s,minLw:1,noShadow:true});pics[k]=c;return c}catch(e){return null}}
 /* 화면 배치: 위 점수 · 다음 / 가운데 어항 / 어항 위가 떨어뜨리는 자리 */
 /* 1.1.43: 화면 위 안전 영역(노치 · 다이내믹 아일랜드). 점수 카드 · 바꾸기 · 다음 원이 카메라에 가려지던 것 → 안전 영역 아래로, X · ? 단추와 같은 줄 */

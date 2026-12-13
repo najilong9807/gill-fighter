@@ -19692,6 +19692,19 @@ window.__lb43={snap:snap,upload:upload,deco:deco,sw:function(){return SW.map(fun
 })();
 /* news_1143 */try{(function(){var K=["✨ 더 선명하게: 물고기 · 바다 배경 고화질, 고해상도 폰에서 또렷하게", "🏆 랭킹 물고기가 제자리에서 헤엄치고, 기록을 세울 때의 꾸미기가 보여요", "🐠 처음 몇 판이 덜 어렵게 · 대전이 더 일찍 열리고 다른 모드도 추천해요", "🏘 마을 끊김 · 꺼짐 줄임, 되돌리기 때 보석도 돌려받기 · 퍼즐 점수가 카메라에 안 가려져요"];NEWS['1.1.43']=K.map(function(k){return T(k)}).concat(NEWS['1.1.43']||[])})()}catch(e){}
 /* LB1143-END */
+/* POL1144-BEGIN */
+/* ===== 1.1.44 화면 다듬기 (12/13 늑구 '조잡해보이는 부분 수정' → '계속 진행')
+   ① 상점 카드 이름이 단어 중간에서 줄바꿈('진주조 / 개 저금통', '광고 없 / 이 보상') → 한국어는 단어 단위로 줄바꿈
+   ② 수족관 첫 안내('소품 · 산호를 꾹 누르면…')가 다른 탭(도감 등)으로 가도 남아 목록을 가리던 것 → 수족관을 떠나면 그 안내만 바로 닫음 ===== */
+(function(){
+try{var st=document.createElement('style');st.textContent='body[data-lang=ko] .good>b,body[data-lang=ko] .good>span{word-break:keep-all!important}';document.head.appendChild(st)}catch(e){}
+var TIPS=['소품 · 산호를 꾹 누르면 옮기고 회수할 수 있어요'];
+function tipTexts(){var o=[];TIPS.forEach(function(k){try{o.push(T(k))}catch(e){}o.push(k)});return o}
+var stO=showTab;showTab=function(p){var r=stO.apply(this,arguments);
+  try{if(p!=='tank'){var bn=$('banner');if(bn&&!bn.hidden){var tx=bn.textContent||'';if(tipTexts().some(function(t){return t&&tx.indexOf(t)>=0}))bn.hidden=true}}}catch(e){}
+  return r};
+})();
+/* POL1144-END */
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot();
 })();
 </script>

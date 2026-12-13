@@ -9,7 +9,7 @@ await p.goto('http://app.local/index.html');await p.waitForTimeout(4000);await h
 await p.click('#playBtn');await p.waitForTimeout(1200);await p.getByText('기록 도전').first().click().catch(()=>{});await p.waitForTimeout(4500);
 await p.mouse.move(200,420);await p.mouse.down();await p.mouse.move(250,400,{steps:12});await p.waitForTimeout(2500);await shot('02_play');await p.mouse.up();
 await p.evaluate(()=>{try{window.__sea42&&0}catch(e){}});
-for(const [t,n] of [['#tab-tank','03_tank'],['#tab-dex','04_dex'],['#tab-sea','05_shop']]){await hide();await p.click(t).catch(e=>console.log(t,e.message.slice(0,50)));await p.waitForTimeout(2500);await shot(n)}
+for(const [t,n] of [['#tab-tank','03_tank'],['#tab-dex','04_dex'],['#tab-sea','05_shop'],['#setBtn','08_set']]){await hide();await p.evaluate(id=>{const e=document.querySelector(id);e&&e.click()},t);await p.waitForTimeout(2500);await shot(n)}
 await hide();await p.click('#tab-home').catch(()=>{});await p.waitForTimeout(1500);await p.click('#recBtn').catch(()=>{});await p.waitForTimeout(2000);await shot('06_rec');
-await hide();await p.evaluate(()=>{const e=document.getElementById('tab-city');e&&e.click()});await p.waitForTimeout(9000);await shot('07_city');
+await hide();await p.evaluate(()=>{const e=document.getElementById('tab-home');e&&e.click()});await p.waitForTimeout(1200);await hide();await p.evaluate(()=>document.getElementById('playBtn').click());await p.waitForTimeout(1500);await shot('09_modepick');await hide();await p.evaluate(()=>{const e=document.getElementById('tab-city');e&&e.click()});await p.waitForTimeout(9000);await shot('07_city');
 console.log('errs',errs.slice(0,5));await b.close()})();

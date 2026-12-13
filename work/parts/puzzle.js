@@ -41,8 +41,10 @@ function pic(t,sz){var k=t+':'+sz;if(pics[k])return pics[k];var L=(typeof byId==
 /* 화면 배치: 위 점수 · 다음 / 가운데 어항 / 어항 위가 떨어뜨리는 자리 */
 /* 1.1.43: 화면 위 안전 영역(노치 · 다이내믹 아일랜드). 점수 카드 · 바꾸기 · 다음 원이 카메라에 가려지던 것 → 안전 영역 아래로, X · ? 단추와 같은 줄 */
 var SATD=null;function satPx(){try{if(window.__pzSatT!=null)return window.__pzSatT;/* 시험 훅 */if(!SATD){SATD=document.createElement('div');SATD.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(SATD)}return parseFloat(getComputedStyle(SATD).paddingTop)||0}catch(e){return 0}}
-function lay(){var W=innerWidth,H=innerHeight,SAT=satPx();var top=Math.max(84,Math.round(H*.1),Math.round(SAT+66));/* 12/2 늑구 '퍼즐 크지 않음? 좀 더 보기 좋게' → 양옆 여백 36→28 · 최대 460→480(세로가 짧은 폰은 예전 크기 그대로)(비율 1.3 그대로라 판 크기 · 규칙은 같음) */var aw=Math.min(W-28,(H-top-206)/1.3,480);var ah=aw*1.3;
-  L0={W:W,H:H,aw:aw,ah:ah,ax:Math.round((W-aw)/2),ay:Math.round(top+112),line:0,sat:SAT};L0.line=L0.ay+ah*.12;L0.dropY=L0.ay-RK[3]*aw-8;
+function lay(){var W=innerWidth,H=innerHeight,SAT=satPx();var top=Math.max(84,Math.round(H*.1),Math.round(SAT+66));/* 12/2 늑구 '퍼즐 크지 않음? 좀 더 보기 좋게' → 양옆 여백 36→28 · 최대 460→480(세로가 짧은 폰은 예전 크기 그대로)(비율 1.3 그대로라 판 크기 · 규칙은 같음) */var aw=Math.min(W-28,(H-top-206)/1.3,480);var ah=aw*1.3,ay=Math.round(top+112),land=false;
+  /* 1.1.44 가로 화면: 아래 먹이사슬 줄을 어항 오른쪽으로 옮기고 어항을 세로 높이에 맞춤(전엔 393px 높이에서 어항 폭 79px) */
+  if(W>H*1.15){var aw2=Math.min((H-108)/1.63,W*.42,480);if(aw2>aw){land=true;aw=aw2;ah=aw*1.3;ay=Math.round(96+.33*aw)}}
+  L0={W:W,H:H,aw:aw,ah:ah,ax:Math.round((W-aw)/2),ay:ay,line:0,sat:SAT,land:land};L0.line=L0.ay+ah*.12;L0.dropY=L0.ay-RK[3]*aw-8;
   DPR=Math.min(2.5,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px'}
 function R(t){return RK[t]*L0.aw}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -223,13 +225,16 @@ function draw(now){var W=L0.W,H=L0.H,i;g.setTransform(DPR,0,0,DPR,0,0);
     else if(f.k==='ring'){g.globalAlpha=1-k;g.strokeStyle=f.col||'#FFE07A';g.lineWidth=5*(1-k)+1;g.beginPath();g.arc(f.x,f.y,f.r*(.6+k*.7),0,7);g.stroke()}
     else if(f.k==='bub'){g.globalAlpha=(1-k)*.9;var bi=art('bub'),yy=f.y-f.vy*k,ss=f.s*(1+k*.5);if(bi)g.drawImage(bi,f.x-ss,yy-ss,ss*2,ss*2);else{g.beginPath();g.arc(f.x,yy,ss,0,7);g.strokeStyle='#fff';g.stroke()}}
     else if(f.k==='burst'){var bu=art('burst');g.globalAlpha=1-k;g.globalCompositeOperation='lighter';var rs=f.r*(.6+k*.8);if(bu)g.drawImage(bu,f.x-rs,f.y-rs,rs*2,rs*2)}g.restore();return true});
-  /* 아래: 먹이사슬 줄 — 누가 누구를 먹는지 *//* 12/2 먹이사슬 줄 크게: 물고기 아이콘 30→최대 42 · 지금까지 키운 가장 큰 단계에 금빛 테 · 아직 못 키운 단계는 흐리게 */var gap=8,fs=Math.max(22,Math.min(42,(W-40)/TIERS.length-gap,H-(ay+ah)-62)),pw=TIERS.length*(fs+gap)+20,ph=fs+44,fy=ay+ah+12+30+fs/2;
-  g.save();rr(W/2-pw/2,fy-fs/2-30,pw,ph,18);g.fillStyle='rgba(6,34,70,.62)';g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(255,255,255,.22)';g.stroke();g.restore();
-  g.fillStyle='#fff';g.textAlign='center';g.fillText(fitT(tr('한 단계 큰 물고기가 바로 아래 물고기를 먹어요'),pw-24,700,13,9),W/2,fy-fs/2-11);
-  for(i=0;i<TIERS.length;i++){var fx0=W/2+(i-(TIERS.length-1)/2)*(fs+gap),got=i<=PZ.top;
+  /* 아래: 먹이사슬 줄 — 누가 누구를 먹는지 *//* 12/2 먹이사슬 줄 크게: 물고기 아이콘 30→최대 42 · 지금까지 키운 가장 큰 단계에 금빛 테 · 아직 못 키운 단계는 흐리게 *//* 1.1.44 가로 화면: 어항 오른쪽에 4개씩 두 줄 */
+  var land=L0.land,gap=8,per=land?4:TIERS.length,fs,pw,ph,cx,top0;
+  if(land){fs=Math.max(22,Math.min(42,(W-(ax+aw)-52)/per-gap));pw=per*(fs+gap)+20;ph=2*(fs+14)+40;cx=Math.min(W-16-pw/2,(ax+aw+W)/2);top0=Math.round(ay+ah/2-ph/2)}
+  else{fs=Math.max(22,Math.min(42,(W-40)/TIERS.length-gap,H-(ay+ah)-62));pw=TIERS.length*(fs+gap)+20;ph=fs+44;cx=W/2;top0=ay+ah+12}
+  g.save();rr(cx-pw/2,top0,pw,ph,18);g.fillStyle='rgba(6,34,70,.62)';g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(255,255,255,.22)';g.stroke();g.restore();
+  g.fillStyle='#fff';g.textAlign='center';g.fillText(fitT(tr('한 단계 큰 물고기가 바로 아래 물고기를 먹어요'),pw-24,700,13,9),cx,top0+19);
+  for(i=0;i<TIERS.length;i++){var cI=i%per,rI=Math.floor(i/per),fx0=cx+(cI-(per-1)/2)*(fs+gap),fy=top0+30+fs/2+rI*(fs+14),got=i<=PZ.top;
     if(i===PZ.top){g.save();g.beginPath();g.arc(fx0,fy+2,fs/2+4,0,7);g.fillStyle='rgba(255,224,122,.28)';g.fill();g.lineWidth=2.5;g.strokeStyle='#FFE07A';g.stroke();g.restore()}
     fish(fx0,fy+2,i,fs/2,1,got?1:.32);
-    if(i<TIERS.length-1){g.fillStyle=got&&i<PZ.top?'rgba(255,255,255,.9)':'rgba(255,255,255,.45)';g.font='900 13px sans-serif';g.fillText('›',fx0+fs/2+gap/2,fy+7)}}
+    if(i<TIERS.length-1&&cI<per-1){g.fillStyle=got&&i<PZ.top?'rgba(255,255,255,.9)':'rgba(255,255,255,.45)';g.font='900 13px sans-serif';g.fillText('›',fx0+fs/2+gap/2,fy+7)}}
   if(PZ.shown<PZ.score)PZ.shown=Math.min(PZ.score,PZ.shown+Math.max(1,(PZ.score-PZ.shown)*.18))}
 /* 손가락: 어디든 누르고 좌우로 움직여 겨누기 · 떼면 떨어뜨림 */
 function pt(e){var t=e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0]||e;return {x:t.clientX,y:t.clientY}}

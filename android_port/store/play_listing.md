@@ -135,7 +135,7 @@ Contact: Settings > Contact us, inside the app
 
 - 앱 카테고리: 게임 › 캐주얼 (App Store 도 게임 › 캐주얼, 12+)
 - 태그: 캐주얼, 아케이드, .io 계열에서 고르기
-- 개인정보처리방침 주소: `https://claude.ai/artifact/7oXnov6raa5o2DL9wfGzsW` (App Store 에 넣은 것과 같은 주소. 로그인 없이 열리는 것 확인). 지금 글은 결제를 'Apple 앱 내 구입'으로만 적고 안드로이드 권한에 알림 · 결제가 빠져 있어, 플레이 출시 전에 구글 플레이 결제 · 권한 문장을 더해야 한다.
+- 개인정보처리방침 주소: `https://claude.ai/artifact/7oXnov6raa5o2DL9wfGzsW` (App Store 에 넣은 것과 같은 주소. 로그인 없이 열리는 것 확인). 12/12 에 구글 플레이 결제 · 안드로이드 알림/결제 권한 문장을 더했다(시행일 2026-12-12).
 - 연락처 이메일: **확인** — App Store 에 넣은 것과 같은 주소.
 - 스크린샷: `out/shots/`(1:2) 와 `out/shots_9x16/`(1080x1920) 두 벌. 플레이에는 9:16 쪽을 올린다.
 
@@ -198,12 +198,12 @@ App Store 의 '앱이 수집하는 개인정보' 답과 맞춰야 한다(**확�
 
 ## 5. 출시 전 순서
 
-1. Play 콘솔에서 앱 만들기 (`com.gillfighter.game`, 게임, 무료)
+1. Play 콘솔에서 앱 만들기 (`com.gillfighter.game`, 게임, 무료). 12/14 현재 개발자 계정(개인 계정)의 '판매자 상태 선언' · 신원 확인 · 연락처 전화번호 인증이 끝나지 않아 '앱 만들기' 단추가 꺼져 있다 — 계정 주인이 먼저 끝내야 한다
 2. (끝남 12/12) 업로드 키(PC 에만 보관) → 저장소 Secrets 4개 (`ANDROID_KEYSTORE_B64` · `ANDROID_KEYSTORE_PASSWORD` · `ANDROID_KEY_ALIAS` · `ANDROID_KEY_PASSWORD`). 키 파일과 비밀번호는 저장소 · 대화에 올리지 않는다
-3. AdMob 에 안드로이드 앱 추가 → 저장소 Variables 2개 (`ADMOB_ANDROID_APP_ID` · `ADMOB_ANDROID_REWARD_ID`). AdMob 에서 앱을 Play 스토어 등록정보와 연결하는 것은 출시 뒤에 가능
+3. (끝남 12/14) AdMob 에 안드로이드 앱 · 보상형 광고 단위(reward_android) 추가 → 저장소 Variables 2개 (`ADMOB_ANDROID_APP_ID` · `ADMOB_ANDROID_REWARD_ID`). AdMob 에서 앱을 Play 스토어 등록정보와 연결하는 것은 출시 뒤에 가능
 4. Actions › Android build 를 '출시용 검사'를 켜고 실행 → 'ANDROID RELEASE' 알림과 '서명 됨'이 나온 AAB 만 쓴다
 5. 내부 테스트 트랙에 AAB 올리기 → 인앱 상품 만들기(상품은 AAB 를 한 번 올린 뒤에 만들 수 있다) → 결제 · 광고 시험
-6. 개인정보처리방침에 구글 플레이 결제 · 안드로이드 알림 권한 문장 더하기(1번 끝 참고)
+6. (끝남 12/12) 개인정보처리방침에 구글 플레이 결제 · 안드로이드 알림 권한 문장 더하기
 7. 1~3번 자료 넣기 → 프로덕션 출시 검토 요청 (**늑구 확인 뒤에만**)
 
-법인 계정은 '테스터 12명 · 14일 비공개 테스트' 조건이 없다(개인 계정에만 해당).
+지금 개발자 계정은 개인 계정이다. 2023년 11월 13일 뒤에 만든 개인 계정은 프로덕션 출시 전에 '테스터 12명 이상 · 14일 연속 비공개 테스트'를 거쳐야 한다(법인 계정에는 없는 조건). 콘솔에서 앱을 만든 뒤 대시보드에 이 조건이 뜨는지 확인한다.

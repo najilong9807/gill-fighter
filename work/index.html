@@ -9274,6 +9274,8 @@ function burst(x,y,s,n){
 }
 /* 1.1.42 손맛 이펙트(늑구 '게임이 좀 지루해진 것 같어' → 시안 5종): 싱글 기록 도전 판에서만. 설정에서 효과 끄면(save.fx=false) 안 나옴, 움직임 줄이기면 흔들림 없음 */
 var JU={sl:0,slCd:0,cb:0,cbN:0,cbT:-9,cbShow:0,ban:null,stars:[],glow:0,vig:0,nm:0,sq:0,best:0,bestHit:false};
+/* 1.1.44 첫 판 보이는 느낌(FL144): 처음 3판(연습 포함) · 싱글만. 4판째부터는 예전 그대로 */
+function newbRun(){try{return mode==='single'&&!!P&&!P.surv&&!P.camp&&((typeof TUT!=='undefined'&&TUT.on)||(save.runs|0)<=3)}catch(e){return false}}
 function juOn(){return state==='play'&&mode==='single'&&!!P&&!P.surv&&!P.camp&&save.fx!==false}
 function juSpdK(){return 1}function zoneName(z){return ZONES[z].name} /* 판마다 배경 섞기(sea_1142)가 바꿔 끼움 */ /* 바다 연구 '도망 지느러미'가 바꿔 끼움 */
 function juReset(){JU.sl=0;JU.slCd=3;JU.cb=0;JU.cbN=0;JU.cbT=-9;JU.cbShow=0;JU.ban=null;JU.stars.length=0;JU.glow=0;JU.vig=0;JU.nm=0;JU.sq=0;JU.best=(P&&P.look&&save.best&&save.best[P.look.id])||0;JU.bestHit=false}
@@ -10160,7 +10162,7 @@ function draw(){
 
   var dcx=(cam.x-lastCX)*zoom,dcy=(cam.y-lastCY)*zoom;lastCX=cam.x;lastCY=cam.y;dcx0=Math.abs(dcx)<300?dcx:0;dcy0=Math.abs(dcy)<300?dcy:0;
   if(Math.abs(dcx)<300&&Math.abs(dcy)<300){parX+=dcx;parY+=dcy}
-  var ra=clamp(1-cam.y/H*1.6,0,1);
+  var ra=clamp(1-cam.y/H*1.6,0,1)*(newbRun()?.45:1); /* FL144 ② 처음 3판은 햇살 줄기를 줄여 뿌연 느낌을 덜기 */
   for(i=0;i<5;i++){
     var span=cw*1.4,rbx=(((i*.24+.03)*span+Math.sin(t*.25+i*1.9)*30-parX*.05)%span+span)%span-cw*.2,rwd=cw*(.09+.05*((i*7)%3)),rg=ctx.createLinearGradient(0,0,0,ch*.95);
     rg.addColorStop(0,'rgba(255,255,255,'+(.16*ra).toFixed(3)+')');rg.addColorStop(1,'rgba(255,255,255,0)');
@@ -10292,10 +10294,12 @@ function draw(){
     if(P.chomp>0)drawChomp(P.x,P.y,P.s,P.ang,P.look,P.chomp);
     if(P.camp&&playing)campMarks();
     var jq=JU.sq>0&&juOn()?Math.sin(JU.sq/.25*Math.PI)*(JU.sqA||.22):0;if(jq){ctx.save();ctx.translate(P.x,P.y);ctx.rotate(P.ang);ctx.scale(1+jq,1-jq);ctx.rotate(-P.ang);ctx.translate(-P.x,-P.y)}
+    var nbMe=playing&&!P.dead&&save.fx!==false&&newbRun();if(nbMe){var nbR=P.s*2.8;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.42+.1*Math.sin(t*3);ctx.drawImage(glow('235,250,255'),P.x-nbR,P.y-nbR,nbR*2,nbR*2);ctx.restore()} /* FL144 ① 내 물고기 둘레 흰빛 */
     drawFishDeco(ctx,trail,P.x,P.y,P.s,P.ang,P.look,{swp:swimPh(P,Math.hypot(P.vx||0,P.vy||0),P.s),sws:P._swS,swr:P._swR,q:P.camp&&P.trial||null,chomp:P.chomp||0,px:P.s*zoom,me:1,line:'#FFFFFF',pop:P.pop||0,puff:fxOn('puff'),lift:fxOn('leap'),lure:fxOn('lure'),alpha:fxOn('camo')?.4:fxOn('ghost')?.65:null,minLw:minLw*1.3});
+    if(nbMe){ctx.save();ctx.globalCompositeOperation='lighter';try{drawFish(ctx,P.x,P.y,P.s,P.ang,P.look,{alpha:.28,swp:swimPh(P,Math.hypot(P.vx||0,P.vy||0),P.s),sws:P._swS,swr:P._swR,minLw:minLw})}catch(e){}ctx.restore()} /* FL144 ① 몸을 한 단계 밝게 */
     if(jq)ctx.restore();
     if((save.showNick||save.showSize)&&!P.surv){
-      var my=P.y-Math.max(P.s*P.look.ratio,P.s*.4)*1.9-6/zoom,mfs=15/zoom,ml=[];
+      var my=P.y-Math.max(P.s*P.look.ratio,P.s*.4)*1.9-6/zoom,mfs=(newbRun()?19:15)/zoom,ml=[]; /* FL144 ① 이름표 크게 */
       var nm1=save.showNick?(mode==='multi'&&mpLeader==='@me'?'♛ ':'')+myName():'',sz1=save.showSize?fmtShort(cmOf(P.s)):'';
       ml.push([nm1&&sz1?nm1+' · '+sz1:(nm1||sz1),nm1?'#FFE45C':'#FFFFFF']);
       ctx.save();ctx.globalAlpha=fxOn('camo')?.55:1;ctx.font=mfs+'px "Black Han Sans", Jua, sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=4.5/zoom;ctx.strokeStyle='#0B2C4A';
@@ -10326,7 +10330,7 @@ function draw(){
   if(state==='play'&&!P.surv&&(save.showNick||save.showSize)){var nly=P.y-Math.max(P.s*P.look.ratio,P.s*.4)*1.9-6/zoom,nlp=w2s(P.x,nly);tRc.push([nlp[0]-70,nlp[1]-17,nlp[0]+70,nlp[1]+5])}
   var tOrd=TX_O;tOrd.length=0;for(i=0;i<texts.length;i++)if(texts[i].big)tOrd.push(i);for(i=0;i<texts.length;i++)if(!texts[i].big)tOrd.push(i);
   for(var oi=0;oi<tOrd.length;oi++){i=tOrd[oi];
-    var tx=texts[i],sc=(1+clamp(tx.life-.7,0,.2)*2)*(tx.big?1.3:1),ty=tx.y,fsS=22*sc,al=clamp(tx.life*2,0,1);
+    var tx=texts[i],sc=(1+clamp(tx.life-.7,0,.2)*2)*(tx.big?1.3:1)*(tx.nb?1.45:1),ty=tx.y,fsS=22*sc,al=clamp(tx.life*2,0,1);
     ctx.font=(fsS/zoom)+'px "Black Han Sans", Jua, sans-serif';
     if(texts.length<=30){var hw=ctx.measureText(tx.txt).width*zoom/2+4,sp=w2s(tx.x,ty),rc=[sp[0]-hw,sp[1]-fsS*.85,sp[0]+hw,sp[1]+fsS*.2];
       for(var it=0;it<6;it++){var hit=null;for(var tj=0;tj<tRc.length;tj++){var o=tRc[tj];if(rc[0]<o[2]&&o[0]<rc[2]&&rc[1]<o[3]&&o[1]<rc[3]){hit=o;break}}if(!hit)break;var dy=rc[3]-hit[1]+2;rc[1]-=dy;rc[3]-=dy}
@@ -19281,7 +19285,7 @@ function lite(){return save.fx===false}
 function sameSp(id){var L=byId(id);return L&&L.id===id?L:null}
 function pickMood(){var last=save.mood42,tot=0,L=MOODS.filter(function(m){return m.k!==last});L.forEach(function(m){tot+=m.w});var r=Math.random()*tot;for(var i=0;i<L.length;i++){r-=L[i].w;if(r<=0)return L[i]}return L[0]}
 function pickRare(){var R=save.rare||{},ok=RARE.filter(sameSp),nw=ok.filter(function(id){return !R[id]});var pool=nw.length&&Math.random()<.7?nw:ok;return pool[Math.floor(Math.random()*pool.length)]||null}
-function setup(){if(!single()){S.on=false;return}S.on=true;S.m=S.force?MOODS.filter(function(m){return m.k===S.force})[0]||pickMood():pickMood();save.mood42=S.m.k;S.t0=performance.now();S.pt=[];S.cx=cam.x;S.cy=cam.y;S.rs=0;S.far=0;S.vis=null;S.vn=performance.now()+rnd(20000,35000);S.rm=null;
+function setup(){if(!single()){S.on=false;return}S.on=true;S.m=S.force?MOODS.filter(function(m){return m.k===S.force})[0]||pickMood():pickMood();S.quiet=!S.force&&newbRun();if(S.quiet)S.m=MOODS[1];save.mood42=S.m.k;S.t0=performance.now();S.pt=[];S.cx=cam.x;S.cy=cam.y;S.rs=0;S.far=0;S.vis=null;S.vn=S.quiet?Infinity:performance.now()+rnd(20000,35000);S.rm=null;
   try{var LL=P.look,bb=LL&&save.best?save.best[LL.id]||0:0;S.rec=LL&&bb>=2&&bb<LL.cap*.999?{b:bb,near:false,beat:false}:null}catch(e){S.rec=null}
   var id=pickRare();S.cr=id?{id:id,L:sameSp(id),st:'wait',at:performance.now()+8000,x:0,y:0,ph:Math.random()*6,ang:0,found:false}:null;try{crumb('sea42:'+S.m.k+':'+(id||'-'))}catch(e){}}
 function surf(){return clamp(1-cam.y/H*1.6,0,1)}
@@ -19336,7 +19340,7 @@ function moodFront(now,dt){var m=S.m;if(!m||lite())return;var k=m.fx,n=NP[k]||0;
   ctx.restore();
   /* 비: 수면에 빗방울 동그라미 */
   if(k==='rain'&&sf>.05){var sy=ch/2+(0-cam.y)*zoom;if(sy>-10&&sy<ch*.6){ctx.save();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;for(var j=0;j<6;j++){var e=((now*.0012+j*.37)%1),rx=((j*173.3+Math.floor(now*.0012+j*.37)*97)%1)*cw;ctx.globalAlpha=(1-e)*.7;ctx.beginPath();ctx.ellipse(rx,sy+4,4+e*16,1.5+e*4,0,0,7);ctx.stroke()}ctx.restore()}}}
-function moodName(now){var e=(now-S.t0-600)/2600;if(e<0||e>1)return;var a=e<.15?e/.15:e>.75?(1-e)/.25:1;ctx.save();ctx.globalAlpha=a*.95;ctx.font='400 '+Math.round(Math.min(26,cw*.06))+'px "Black Han Sans",Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='rgba(8,30,52,.7)';var y=ch*.24-(1-a)*8,tx=T(S.m.n);ctx.strokeText(tx,cw/2,y);ctx.fillStyle='#FFFFFF';ctx.fillText(tx,cw/2,y);ctx.restore()}
+function moodName(now){if(S.quiet)return;var e=(now-S.t0-600)/2600;if(e<0||e>1)return;var a=e<.15?e/.15:e>.75?(1-e)/.25:1;ctx.save();ctx.globalAlpha=a*.95;ctx.font='400 '+Math.round(Math.min(26,cw*.06))+'px "Black Han Sans",Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='rgba(8,30,52,.7)';var y=ch*.24-(1-a)*8,tx=T(S.m.n);ctx.strokeText(tx,cw/2,y);ctx.fillStyle='#FFFFFF';ctx.fillText(tx,cw/2,y);ctx.restore()}
 /* ---- ③ 멀리 지나가는 볼거리 (그림만) ---- */
 var VIS=['whale','turtle','sub','school'];
 function visTick(now){if(lite())return;if(!S.vis){if(now<S.vn)return;var last=S.vk,L=VIS.filter(function(k){return k!==last});var k=L[Math.floor(Math.random()*L.length)];S.vk=k;
@@ -19409,6 +19413,17 @@ window.__sea42={vis:function(k){S.vk=null;S.vis=null;S.vn=0;VIS=k?[k]:['whale','
   near:function(){var c=S.cr;if(!c)return 0;if(c.st==='wait')c.at=0;rareTick(.016,performance.now());c.bx=P.x+P.s*4;c.by=P.y;return 1},touch:function(){var c=S.cr;if(!c)return 0;if(c.st==='wait'){c.at=0;rareTick(.016,performance.now())}c.bx=P.x;c.by=P.y;c.ph=0;return 1}};
 })();
 /* SEA1142-END */
+/* FL144 — 1.1.44 첫 판 보이는 느낌(작업지시 claude/아가미파이터_첫판_보이는느낌_작업지시_1215.md). 처음 3판만:
+   ② 겨울 장식(떠다니는 눈송이 · 물고기 모자) 끔 + 바다 그림 위 · 바위 · 물고기 아래에 어두운 층 → 물고기가 배경에서 떨어져 보이게
+   ③ 먹을 때 흰 링 + 크기 글자 1.45배 */
+(function(){
+var _df=drawFar;drawFar=function(dx,dy){var nb=(state==='play'||state==='pause'||state==='over')&&newbRun(),w=WN;if(nb)WN=false;try{_df(dx,dy)}finally{WN=w}
+  if(nb){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(4,20,42,.3)';ctx.fillRect(0,0,cw,ch);ctx.restore()}};
+var DECO=[].concat(typeof XM_HEAD!=='undefined'?XM_HEAD:[],typeof XM_FACE!=='undefined'?XM_FACE:[],typeof HW_HEAD!=='undefined'?HW_HEAD:[],typeof HW_FACE!=='undefined'?HW_FACE:[]);
+var _sf=spawnFish;spawnFish=function(){var n0=fish.length,r=_sf.apply(this,arguments);try{if(newbRun())for(var i=n0;i<fish.length;i++){var f=fish[i],q=f&&f.q;if(q&&!f.bot&&!f.peerEnt&&(DECO.indexOf(q.head)>=0||DECO.indexOf(q.face)>=0))f.q=null}}catch(e){}return r};
+var _gr=grow;grow=function(preyS,x,y){var r=_gr.apply(this,arguments);try{if(state==='play'&&save.fx!==false&&newbRun()){rings.push({x:P.x,y:P.y,r:P.s*2.6,life:.4,max:.4,col:'255,255,255'});var lt=texts[texts.length-1];if(lt&&lt.amt)lt.nb=1}}catch(e){}return r};
+window.__fl144={on:function(){return newbRun()}};
+})();
 /* FX1142-BEGIN */
 // ===== 1.1.42 손맛 2차(fx-juice): 싱글 연구 4종 · 기술 이펙트/알림 · 먹는 맛 · 배경 섞기 — 원래 브랜치에선 sea_1142.js 이름이었음 =====
 /* ===== 1.1.42 싱글 바다 연구 4종 + 기술 이펙트 · 리밸런싱 — 12/9 늑구 '싱글 바다연구 내용 좀 더 추가하고 기술 이펙트나 기술 리밸런싱'

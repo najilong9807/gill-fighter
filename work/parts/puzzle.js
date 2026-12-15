@@ -97,7 +97,7 @@ function step(dt){var B=PZ.b,i,j,a,b,ax=L0.ax,aw=L0.aw,floor=L0.ay+L0.ah;
         var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<-120){if(!a.ld&&a.age>.05)hpLand(a,-rv);else if(!b.ld&&b.age>.05)hpLand(b,-rv)}if(rv<0){var imp=-(1.15)*rv/(1/ma+1/mb);a.vx-=imp*nx/ma;a.vy-=imp*ny/ma;b.vx+=imp*nx/mb;b.vy+=imp*ny/mb;var tx=-ny,ty=nx,rt=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty;a.vx+=tx*rt*.05;a.vy+=ty*rt*.05;b.vx-=tx*rt*.05;b.vy-=ty*rt*.05}}}}
   var nw=performance.now();B.forEach(function(o){if(o.leave&&nw>o.leave){o.vy=-900;o.m=true;if(o.y<L0.ay-o.r*2)o.dead=true}});PZ.b=B.filter(function(o){return !o.dead})}
 /* 먹기: 큰 쪽(pr)이 작은 쪽(py)을 꿀꺽 → 배부름 +1, 먹힌 물고기가 먹어 둔 것(배부름)도 통째로 넘어옴 · 3칸 찰 때마다 자람 · 고래상어는 바다로 */
-function eat(pr,py){py.dead=true;py.m=true;PZ.chain=(performance.now()-PZ.lastM<900)?PZ.chain+1:1;PZ.lastM=performance.now();var cm=Math.min(5,PZ.chain);var full=py.belly||0;
+function eat(pr,py){py.dead=true;py.m=true;PZ.chain=(performance.now()-PZ.lastM<1300)?PZ.chain+1:1;PZ.lastM=performance.now();var cm=Math.min(5,PZ.chain);var full=py.belly||0;
   var ge=EATP[py.t]*(1+full)*cm;PZ.score+=ge;PZ.eats++;if(full)PZ.whole++;pr.belly=(pr.belly||0)+1+full;pr.gulp=performance.now();pr.vx+=(py.x-pr.x)*.6;pr.vy+=(py.y-pr.y)*.6;
   for(var q=0;q<6+full*4;q++)fx({k:'bub',x:py.x+(Math.random()-.5)*py.r,y:py.y+(Math.random()-.5)*py.r,s:3+Math.random()*5,vy:40+Math.random()*60,d:700+Math.random()*300});pr.face=py.x>pr.x?1:-1;
   fxTxt((cm>1?tr('연쇄')+' ×'+cm+'  ':'')+(full?tr('통째로 꿀꺽!'):tr('냠!'))+' +'+nfs(ge),pr.x,pr.y-pr.r-6,full||cm>1?22:18,full?'#FFB27A':'#fff');snd(full?'gem':'drop');hp(cm>=3?'chain3':cm===2?'chain2':full?'full':'eat');
@@ -118,7 +118,7 @@ var STAGES=[null,/* 떨어뜨리는 물고기는 멸치~고등어(0~3)라 '만�
   {g:[{k:'make',t:4,n:3}],lim:50},{g:[{k:'trash',n:3},{k:'make',t:4,n:1}],lim:48,trash:7},{g:[{k:'make',t:6,n:1}],lim:62},{g:[{k:'whale',n:1}],lim:80}];
 function stageDef(n){if(n<STAGES.length)return STAGES[n];var L=n-STAGES.length+1,c=(L-1)%6,u=Math.floor((L-1)/6);/* 13단계부터 여섯 가지를 돌며 조금씩 어려워짐 */
   return [{g:[{k:'make',t:5,n:1+Math.floor(u/2)}],lim:48+u*6},{g:[{k:'make',t:4,n:3+u},{k:'eat',n:40+u*5}],lim:50+u*5},{g:[{k:'trash',n:4+u},{k:'make',t:5,n:1}],lim:55+u*5,trash:7},
-    {g:[{k:'score',n:4000+u*800}],lim:40+u*4},{g:[{k:'make',t:6,n:1+Math.floor(u/3)}],lim:58+u*6+Math.floor(u/3)*24},{g:[{k:'whale',n:1+Math.floor(u/4)}],lim:76+u*6+Math.floor(u/4)*36}][c]} /* 1.1.41(12/6 기록: 35단계 '6단계 물고기 2마리'를 1명이 5번 중 1번만 — 목표가 두 배로 뛰는데 물고기 수는 +6뿐) → 목표 수가 늘 때 물고기도 그만큼 더(6단계 1마리당 24 · 고래상어 1마리당 36) */
+    {g:[{k:'score',n:4000+u*800}],lim:40+u*4},{g:[{k:'make',t:6,n:1+Math.floor(u/3)}],lim:58+u*6+Math.floor(u/3)*24},{g:[{k:'whale',n:1}],lim:76+u*6}][c]} /* 1.1.44(12/16 기록: 42단계 '고래상어 2마리'에서 1명이 17번 연속 어항 넘침 — 물고기 수를 늘려도 어항이 먼저 참) → 고래상어 목표는 늘 1마리 */ /* 1.1.41(12/6 기록: 35단계 '6단계 물고기 2마리'를 1명이 5번 중 1번만 — 목표가 두 배로 뛰는데 물고기 수는 +6뿐) → 목표 수가 늘 때 물고기도 그만큼 더(6단계 1마리당 24 · 고래상어 1마리당 36) */
 function pzs(){if(!save.pzs)save.pzs={lv:0,st:{}};return save.pzs}
 function stageNext(){return pzs().lv+1}
 function gProg(q){return q.k==='make'?(PZ.made[q.t]||0):q.k==='eat'?PZ.eats:q.k==='trash'?PZ.trashOut:q.k==='whole'?PZ.whole:q.k==='whale'?PZ.whale:PZ.score}
@@ -265,7 +265,8 @@ var pzHid=0;document.addEventListener('visibilitychange',function(){try{if(docum
 function fresh(md,lv){var o={md:md||'c',lv:lv||0,b:[],fx:[],score:0,shown:0,drops:0,eats:0,grows:0,whale:0,whole:0,trashIn:0,trashOut:0,trashAt:25,trGap:0,keep:-1,swapped:false,keeps:0,top:0,seen:3,chain:0,lastM:0,cool:0,danger:0,hold:false,end:false,aim:L0.W/2,t0:Date.now(),cur:pickW([1,1]),nxt:pickW(DROPW),made:[],goals:null,lim:0};
   if(o.md==='s'){var d=stageDef(o.lv);o.goals=d.g;o.lim=d.lim;if(d.trash){o.trashAt=6;o.trGap=d.trash}}return o}
 function start(md,lv){build();md=md||'c';var run=md==='c'&&save.pzRun&&save.pzRun.s?save.pzRun:null;
-  if(!run&&typeof useEnergy==='function'&&!useEnergy()){try{noEnergy()}catch(e){}return}
+  if(!run&&pzFree()){save.pzFreeD=pzDay();try{persist()}catch(e){}try{crumb('pzFree')}catch(e){}} /* 1.1.44 하루 첫 판은 ⚡ 없이 */
+  else if(!run&&typeof useEnergy==='function'&&!useEnergy()){try{noEnergy()}catch(e){}return}
   try{var mp=$('modePick');if(mp)mp.hidden=true}catch(e){}menuClose();el.hidden=false;lay();
   PZ=fresh(md,md==='s'?(lv||stageNext()):0);if(run)restore(run);
   cancelAnimationFrame(raf);lastT=0;raf=requestAnimationFrame(frame);
@@ -281,7 +282,9 @@ function card(){var mp=document.getElementById('modePick');if(!mp||document.getE
   var b=document.createElement('button');b.className='mcard puz';b.id='mpPuz';b.type='button';
   b.innerHTML='<i class="mc-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="34" rx="7" fill="#DFF3FF" stroke="#16324A" stroke-width="3"/><circle cx="16" cy="34" r="5" fill="#9ADCF7" stroke="#16324A" stroke-width="2.5"/><circle cx="27" cy="31" r="8" fill="#FFB27A" stroke="#16324A" stroke-width="2.5"/><circle cx="20" cy="18" r="4" fill="#9ADCF7" stroke="#16324A" stroke-width="2.5"/><path d="M20 24v3" stroke="#16324A" stroke-width="2.5" stroke-linecap="round"/></svg></i><span class="mc-tx"><b>'+tr('먹이사슬 퍼즐')+'</b><span class="mc-sub">'+tr('작은 물고기를 먹여 고래상어까지 키워요')+'</span></span><i class="mc-go" aria-hidden="true">›</i><span class="mc-foot"><em class="mc-meta" id="mpPuzMeta"></em><em class="mc-cost">⚡1</em></span><em class="mcbeta">'+tr('새 모드')+'</em>';
   row.parentNode.insertBefore(b,row);b.addEventListener('click',menu);meta()}
-function meta(){var m=document.getElementById('mpPuzMeta');if(m){var s=sv(),lv=pzs().lv;m.textContent=save.pzRun&&save.pzRun.s?tr('이어 하기')+' · '+nfs(save.pzRun.s.score):s.best>0||lv?(s.best>0?tr('최고 기록')+' '+nfs(s.best):'')+(s.best>0&&lv?' · ':'')+(lv?fm('스테이지 {n}',{n:lv}):''):tr('처음 도전해 보세요')}}
+function pzDay(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function pzFree(){return save.pzFreeD!==pzDay()}
+function meta(){try{var cc=document.querySelector('#mpPuz .mc-cost');if(cc)cc.textContent=pzFree()?'⚡0':'⚡1'}catch(e){}var m=document.getElementById('mpPuzMeta');if(m){var s=sv(),lv=pzs().lv;m.textContent=save.pzRun&&save.pzRun.s?tr('이어 하기')+' · '+nfs(save.pzRun.s.score):s.best>0||lv?(s.best>0?tr('최고 기록')+' '+nfs(s.best):'')+(s.best>0&&lv?' · ':'')+(lv?fm('스테이지 {n}',{n:lv}):''):tr('처음 도전해 보세요')}}
 function hook(){card();var mp=document.getElementById('modePick');if(mp&&!mp.__pz){mp.__pz=1;new MutationObserver(function(){if(!mp.hidden){card();meta()}}).observe(mp,{attributes:true,attributeFilter:['hidden']})}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else setTimeout(hook,0);
 /* ===== 랭킹 보드 다섯째 탭 '퍼즐'(mode 'puz') =====

@@ -29,7 +29,7 @@ function lite(){return save.fx===false}
 function sameSp(id){var L=byId(id);return L&&L.id===id?L:null}
 function pickMood(){var last=save.mood42,tot=0,L=MOODS.filter(function(m){return m.k!==last});L.forEach(function(m){tot+=m.w});var r=Math.random()*tot;for(var i=0;i<L.length;i++){r-=L[i].w;if(r<=0)return L[i]}return L[0]}
 function pickRare(){var R=save.rare||{},ok=RARE.filter(sameSp),nw=ok.filter(function(id){return !R[id]});var pool=nw.length&&Math.random()<.7?nw:ok;return pool[Math.floor(Math.random()*pool.length)]||null}
-function setup(){if(!single()){S.on=false;return}S.on=true;S.m=S.force?MOODS.filter(function(m){return m.k===S.force})[0]||pickMood():pickMood();save.mood42=S.m.k;S.t0=performance.now();S.pt=[];S.cx=cam.x;S.cy=cam.y;S.rs=0;S.far=0;S.vis=null;S.vn=performance.now()+rnd(20000,35000);S.rm=null;
+function setup(){if(!single()){S.on=false;return}S.on=true;S.m=S.force?MOODS.filter(function(m){return m.k===S.force})[0]||pickMood():pickMood();S.quiet=!S.force&&newbRun();if(S.quiet)S.m=MOODS[1];save.mood42=S.m.k;S.t0=performance.now();S.pt=[];S.cx=cam.x;S.cy=cam.y;S.rs=0;S.far=0;S.vis=null;S.vn=S.quiet?Infinity:performance.now()+rnd(20000,35000);S.rm=null;
   try{var LL=P.look,bb=LL&&save.best?save.best[LL.id]||0:0;S.rec=LL&&bb>=2&&bb<LL.cap*.999?{b:bb,near:false,beat:false}:null}catch(e){S.rec=null}
   var id=pickRare();S.cr=id?{id:id,L:sameSp(id),st:'wait',at:performance.now()+8000,x:0,y:0,ph:Math.random()*6,ang:0,found:false}:null;try{crumb('sea42:'+S.m.k+':'+(id||'-'))}catch(e){}}
 function surf(){return clamp(1-cam.y/H*1.6,0,1)}
@@ -84,7 +84,7 @@ function moodFront(now,dt){var m=S.m;if(!m||lite())return;var k=m.fx,n=NP[k]||0;
   ctx.restore();
   /* 비: 수면에 빗방울 동그라미 */
   if(k==='rain'&&sf>.05){var sy=ch/2+(0-cam.y)*zoom;if(sy>-10&&sy<ch*.6){ctx.save();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;for(var j=0;j<6;j++){var e=((now*.0012+j*.37)%1),rx=((j*173.3+Math.floor(now*.0012+j*.37)*97)%1)*cw;ctx.globalAlpha=(1-e)*.7;ctx.beginPath();ctx.ellipse(rx,sy+4,4+e*16,1.5+e*4,0,0,7);ctx.stroke()}ctx.restore()}}}
-function moodName(now){var e=(now-S.t0-600)/2600;if(e<0||e>1)return;var a=e<.15?e/.15:e>.75?(1-e)/.25:1;ctx.save();ctx.globalAlpha=a*.95;ctx.font='400 '+Math.round(Math.min(26,cw*.06))+'px "Black Han Sans",Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='rgba(8,30,52,.7)';var y=ch*.24-(1-a)*8,tx=T(S.m.n);ctx.strokeText(tx,cw/2,y);ctx.fillStyle='#FFFFFF';ctx.fillText(tx,cw/2,y);ctx.restore()}
+function moodName(now){if(S.quiet)return;var e=(now-S.t0-600)/2600;if(e<0||e>1)return;var a=e<.15?e/.15:e>.75?(1-e)/.25:1;ctx.save();ctx.globalAlpha=a*.95;ctx.font='400 '+Math.round(Math.min(26,cw*.06))+'px "Black Han Sans",Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle='rgba(8,30,52,.7)';var y=ch*.24-(1-a)*8,tx=T(S.m.n);ctx.strokeText(tx,cw/2,y);ctx.fillStyle='#FFFFFF';ctx.fillText(tx,cw/2,y);ctx.restore()}
 /* ---- ③ 멀리 지나가는 볼거리 (그림만) ---- */
 var VIS=['whale','turtle','sub','school'];
 function visTick(now){if(lite())return;if(!S.vis){if(now<S.vn)return;var last=S.vk,L=VIS.filter(function(k){return k!==last});var k=L[Math.floor(Math.random()*L.length)];S.vk=k;

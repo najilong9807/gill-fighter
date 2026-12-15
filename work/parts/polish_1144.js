@@ -9,3 +9,4 @@ var stO=showTab;showTab=function(p){var r=stO.apply(this,arguments);
   try{if(p!=='tank'){var bn=$('banner');if(bn&&!bn.hidden){var tx=bn.textContent||'';if(tipTexts().some(function(t){return t&&tx.indexOf(t)>=0}))bn.hidden=true}}}catch(e){}
   return r};
 })();
+/* news_1144 */try{(function(){var K=["🐟 처음 판이 더 또렷하게: 내 물고기가 빛나고, 먹을 때 반응이 커졌어요", "🏘 마을: 큰 마을에 들어갈 때 꺼지던 문제를 줄였어요", "🧩 먹이사슬 퍼즐: 하루 첫 판은 ⚡ 없이 · 연쇄가 더 잘 이어지고 고래상어 스테이지가 쉬워졌어요", "📱 퍼즐 가로 화면을 넓게 · 상점 이름과 수족관 안내를 깔끔하게"];NEWS['1.1.44']=K.map(function(k){return T(k)}).concat(NEWS['1.1.44']||[])})()}catch(e){}

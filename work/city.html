@@ -2558,8 +2558,8 @@ VModel.prototype.done=function(){var m=this,hz=0,W=m.W,D=m.D,H=m.H,V=m.V,NN=m.NR
       var sb=0,e=0;if(!at(x,y+1,z)){sb=.9;e++}if(!at(x+1,y,z)){sb=Math.max(sb,.74);e++}if(!at(x-1,y,z)){sb=Math.max(sb,.6);e++}if(!at(x,y-1,z)){sb=Math.max(sb,.56);e++}if(!e)sb=.66;
       if(z<g0)sb*=.86;var tb;if(at(x,y,z+1))tb=sb;else{var ao=0;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)if((dx||dy)&&at(x+dx,y+dy,z+1))ao++;tb=(e?1.06:1)*(1-.045*ao)}
       var o=(y*W+x)*4;put(ti.data,o,c,tb*j);put(si.data,o,c,sb*j)}
-    var t=null,s=null;if(any){t=document.createElement('canvas');s=document.createElement('canvas');t.width=s.width=W;t.height=s.height=D;t.getContext('2d').putImageData(ti,0,0);s.getContext('2d').putImageData(si,0,0);hz=z+1}
-    m.TOP.push(t);m.SIDE.push(s)}
+    if(any)hz=z+1;m.TOP.push(any?ti:null);m.SIDE.push(any?si:null)}
+  m.TOP=vxAtlas(m.TOP,W,D,hz);m.SIDE=vxAtlas(m.SIDE,W,D,hz);
   m.hz=hz;m.V0=V;m.V=null;m.u=VX_T/m.res;return m};
 /* ---- 저녁(18~6시, 기기 시각): 블록은 푸르스름하게 어둡고, 창 · 해파리 등은 따뜻하게 켜짐 ---- */
 var VX_GLOW={'#ffa6e3':1,'#fff3b0':1,'#ffe27a':1};
@@ -2571,8 +2571,11 @@ VModel.prototype.night=function(){var m=this;if(m.TOPN)return m;var W=m.W,D=m.D,
       if(c[3]===2){var hh=((x*31+y*17+z*7)%5)?[255,214,120]:[255,236,170];for(var q=0;q<3;q++){d1[o+q]=hh[q];d2[o+q]=hh[q]*.96}d1[o+3]=d2[o+3]=255;continue}
       var nr=m.NRM&&m.NRM[(z*D+y)*W+x],sb=nr?(.5+.55*Math.max(0,nr[0]*.34+nr[1]*.62+nr[2]*.71)):!at(x,y+1,z)?.9:!at(x+1,y,z)?.74:!at(x-1,y,z)?.6:.56,tb=nr?sb:at(x,y,z+1)?sb:1,k=c[3]?.75:.5;
       [[d1,tb],[d2,sb]].forEach(function(p){p[0][o]=c[0]*p[1]*k*.8+12;p[0][o+1]=c[1]*p[1]*k*.85+16;p[0][o+2]=c[2]*p[1]*k+38;p[0][o+3]=255})}
-    var t=null,s=null;if(ti){t=document.createElement('canvas');s=document.createElement('canvas');t.width=s.width=W;t.height=s.height=D;t.getContext('2d').putImageData(ti,0,0);s.getContext('2d').putImageData(si,0,0)}
-    m.TOPN.push(t);m.SIDEN.push(s)}return m};
+    m.TOPN.push(ti);m.SIDEN.push(si)}m.TOPN=vxAtlas(m.TOPN,W,D,m.hz);m.SIDEN=vxAtlas(m.SIDEN,W,D,m.hz);return m};
+/* 1.1.44 층마다 캔버스 2장(큰 마을 2만 장 · 130MB) → 모형마다 한 장에 층을 세로로 붙여 둠 */
+function vxAtlas(L,W,D,n){var c=document.createElement('canvas');c.width=W;c.height=Math.max(1,D*n);var g=c.getContext('2d'),r=[];for(var z=0;z<n;z++){if(L[z])g.putImageData(L[z],0,z*D);r.push(L[z]?{a:c,y:z*D}:null)}return r}
+/* 1.1.44 마을을 닫을 때 구운 그림 · 층 그림을 바로 비움(iOS 는 GC 가 늦어 닫았다 다시 열면 두 마을 몫이 겹침) */
+window.GF_CITY_FREE=function(){try{var ck,k,m;for(ck in VXB)for(k in VXB[ck])if(VXB[ck][k])VXB[ck][k].width=0;VXB={};VXMEM=0;VXBN=0;for(k in VXC){m=VXC[k];if(m)[m.TOP,m.SIDE,m.TOPN,m.SIDEN].forEach(function(A){(A||[]).forEach(function(l){if(l&&l.a)l.a.width=0})})}VXC={}}catch(e){}};
 var VX_FORCE=null;function vxNightK(){if(VX_FORCE!=null)return VX_FORCE;var d=new Date(),h=d.getHours()+d.getMinutes()/60;if(h>=19||h<5)return 1;if(h>=17)return (h-17)/2;if(h<7)return 1-(h-5)/2;return 0}
 var VX_NK=0,VX_N=false;
 /* 단계: 그림 단계 표(CITY_ART t)가 있으면 그대로, 집은 레벨 그대로 */
@@ -2584,8 +2587,8 @@ var VX_OUT=true,VX_SM=false,VX_T=TW/Math.SQRT2,VX_U=6.788,VX_K=TH/TW,VX_DZ=.9,VX
 function vxZB(z){return Math.pow(2,Math.round(Math.log(z*DPR)/Math.LN2*3)/3)} /* 확대 단계(1/3 옥타브) */
 function vxBake(m,ai,zb){var NT=VX_N;if(NT)m.night();var TOPS=NT?m.TOPN:m.TOP,SIDES=NT?m.SIDEN:m.SIDE;var S=Math.min(m.u*zb,9),a=Math.PI/4+ai*Math.PI/60,dz=S*VX_DZ*VX_K*2/1.155,R=Math.ceil(Math.hypot(m.W,m.D)/2*S)+2,hh=Math.ceil(m.hz*dz)+3,c=document.createElement('canvas');
   c.width=R*2;c.height=Math.ceil(R*2*VX_K)+hh;var g=c.getContext('2d');g.imageSmoothingEnabled=VX_SM;g.imageSmoothingQuality='high';var reps=Math.max(1,Math.ceil(dz)),cx=R,cy=hh+R*VX_K;
-  for(var z=0;z<m.hz;z++){if(!TOPS[z])continue;for(var q=0;q<reps;q++){var oy=z*dz+q*dz/reps;g.setTransform(1,0,0,1,0,0);g.translate(cx,cy-oy);g.scale(1,VX_K);g.rotate(a);g.drawImage(q===reps-1?TOPS[z]:SIDES[z],-m.W/2*S,-m.D/2*S,m.W*S,m.D*S)}}
-  if(VX_OUT&&S>=2){var o=document.createElement('canvas');o.width=c.width;o.height=c.height;var og=o.getContext('2d');[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){og.drawImage(c,d[0],d[1])});og.globalCompositeOperation='source-in';og.fillStyle=NT?'rgba(10,14,40,.6)':'rgba(40,36,70,.42)';og.fillRect(0,0,o.width,o.height);og.globalCompositeOperation='source-over';og.drawImage(c,0,0);o.ox=cx;o.oy=cy;o.sc=S/(m.u*zb);o.hpx=m.hz*dz;return o}
+  for(var z=0;z<m.hz;z++){if(!TOPS[z])continue;for(var q=0;q<reps;q++){var oy=z*dz+q*dz/reps;g.setTransform(1,0,0,1,0,0);g.translate(cx,cy-oy);g.scale(1,VX_K);g.rotate(a);var L=q===reps-1?TOPS[z]:SIDES[z];g.drawImage(L.a,0,L.y,m.W,m.D,-m.W/2*S,-m.D/2*S,m.W*S,m.D*S)}}
+  if(VX_OUT&&S>=2){var o=document.createElement('canvas');o.width=c.width;o.height=c.height;var og=o.getContext('2d');[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){og.drawImage(c,d[0],d[1])});og.globalCompositeOperation='source-in';og.fillStyle=NT?'rgba(10,14,40,.6)':'rgba(40,36,70,.42)';og.fillRect(0,0,o.width,o.height);og.globalCompositeOperation='source-over';og.drawImage(c,0,0);c.width=c.height=0;o.ox=cx;o.oy=cy;o.sc=S/(m.u*zb);o.hpx=m.hz*dz;return o}
   c.ox=cx;c.oy=cy;c.sc=S/(m.u*zb);c.hpx=m.hz*dz;return c}
 /* 돌리는 중(마지막 각도 바뀜 0.3초 안)에는 절반 해상도로 빨리 구움 → 멈추면 제 해상도로 조금씩 다시 */
 var VX_LR=null,VX_FAST=0;

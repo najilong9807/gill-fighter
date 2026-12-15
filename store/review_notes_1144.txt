@@ -1,0 +1,6 @@
+What's new in 1.1.44 (no new accounts, permissions, SDKs, tracking, data collection or in-app purchase products):
+- First games: during a player's first three games, the player's fish is highlighted, seasonal visual effects are hidden and the background is dimmed so the fish stands out; eating shows a larger size-gain popup.
+- Town: lower memory use when entering a large town (fewer drawing surfaces), and town graphics are released as soon as the town is closed.
+- Food Chain Puzzle: the first game each day does not use energy (energy is an existing in-game resource; no in-app purchase products were added or changed); combos chain more easily; whale shark stage goals no longer double.
+- Puzzle layout is wider in landscape; shop item names wrap by word; aquarium tips close when leaving the aquarium.
+- How to see it: Home > Play (new game); Play > Food Chain Puzzle; Home > Town.

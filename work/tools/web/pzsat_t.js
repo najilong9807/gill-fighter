@@ -12,7 +12,7 @@ for(const [w,h,sat,nm] of CASES)for(const md of ['c','s']){
     const d=document.createElement('div');d.style.cssText='position:fixed;z-index:99;left:50%;top:11px;transform:translateX(-50%);width:125px;height:'+Math.max(0,s-22)+'px;border-radius:20px;background:#000;opacity:.85';if(s>40)document.body.appendChild(d)},sat);
   await p.waitForTimeout(400);
   const L=await p.evaluate(()=>window.__pz.L());const ty=Math.max(34,Math.round((L.sat||0)+12),L.ay-166);const top=ty-8;
-  const ok=top>=sat+2&&L.ay-ty>=160&&(w>h||L.ay+L.ah<=h);if(!ok)bad++;
+  const ok=top>=sat+2&&L.ay-ty>=(w>h?100:160)&&L.ay+L.ah<=h&&(w<=h||L.aw>=150);if(!ok)bad++;
   console.log(nm,md,'sat',sat,'cardTop',top,'ay',L.ay,'aw',Math.round(L.aw),'bottom',Math.round(L.ay+L.ah),ok?'ok':'BAD','errs',errs.length);
   await p.screenshot({path:OUT+'pz_'+nm+'_'+md+'.png'});await b.close()}
 console.log(bad?'FAIL':'PASS')})();

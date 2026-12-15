@@ -51,7 +51,7 @@ function frame(now){raf=0;var rec=$('rec');SW=SW.filter(function(o){return o.cv.
   SW.forEach(function(o){var W0=o.host.clientWidth,H0=o.host.clientHeight;if(!W0||!H0)return;var PX=o.big?10:8,PT=o.big?14:12,W=W0+PX*2,H=H0+PT+4;var cw=Math.round(W*dp),ch=Math.round(H*dp);if(o.cv.width!==cw||o.cv.height!==ch){o.cv.width=cw;o.cv.height=ch}
     var spr=SPRITES[o.L.id];if(!spr||!spr.ok){try{var c1=document.createElement('canvas');c1.width=c1.height=1;drawFish(c1.getContext('2d'),0,0,1,0,o.L,{px:1})}catch(e){}any=1;return}
     var c=o.cv.getContext('2d');c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,W,H);
-    var d1=spriteDims(spr,1),hq=o.q&&(o.q.head||o.q.pet||o.q.cape),s=Math.min(W0*(hq?.86:.9)/d1[0],H0*(hq?.7:.78)/d1[1]);
+    var d1=spriteDims(spr,1),hq=o.q&&(o.q.head||o.q.pet||o.q.cape),lg=d1[0]/d1[1]>2.6,s=Math.min(W0*(hq?(lg?1.18:.86):.9)/d1[0],H0*(hq?.7:.78)/d1[1]); /* 1.1.44: 가늘고 긴 물고기(청새치 등)는 꾸미기가 거의 안 보여서 칸 밖으로 조금 넘치게 크게 */
     var p=t+o.ph,yaw=RM?.92:.84+.16*Math.cos(p*.85),bob=RM?0:Math.sin(p*1.6)*H*.045,tilt=RM?0:Math.sin(p*1.1)*.07,cx=W*.5+(RM?0:Math.sin(p*.85)*W0*.03),cy=PT+H0*(hq?.58:.52)+bob;
     /* 바닥 그림자: 몸이 돌면(가로 폭이 줄면) 그림자도 좁아짐 */
     c.save();c.globalAlpha=.18+.06*Math.cos(p*1.6);c.fillStyle='#0B2C4A';c.beginPath();c.ellipse(cx,PT+H0*.92,d1[0]*s*.34*yaw,Math.max(1.5,H*.05),0,0,7);c.fill();c.restore();

@@ -10211,6 +10211,7 @@ function draw(){
     ctx.lineWidth=2.5/zoom;ctx.strokeStyle='rgba(255,'+Math.round(120+Math.sin(t*2)*25)+',50,.75)';ctx.stroke();
   }
 
+  if(window.__mgBg)try{window.__mgBg()}catch(_){} /* 1.1.45 바다 분위기 색은 배경 · 장식까지만(물고기 · 조이스틱 위에는 안 덮음) */
   var minLw=1.2/zoom,playing=state==='play',eatR=eatRatio();
   if(playing&&fxOn('suck'))aura(ctx,P.x,P.y,P.s*3.4+70*scaleOf(P.s),'255,255,255',.16);
   if(HW&&!reduce)try{hwWorldFx()}catch(_){}
@@ -19327,6 +19328,9 @@ function moodBack(now){var m=S.m;if(!m)return;var sf=surf(),a=m.ta*(.35+.65*sf),
   ctx.restore()}
 /* ---- 분위기: 색 입히기(물고기까지 한 색감으로, 곱하기) — 얕을수록 진하고 깊어지면 약하게 ---- */
 function moodGrade(){var m=S.m;if(!m||!m.mul)return;var sf=surf(),a=.45+.55*sf,c=m.mul;ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=a;ctx.fillStyle='rgb('+c[0]+','+c[1]+','+c[2]+')';ctx.fillRect(0,0,cw,ch);ctx.restore()}
+/* 1.1.45 (12/16 늑구 '노을바다 잘 안 보이잖아') 색 입히기를 화면 맨 위에서 하던 것 → 배경 · 장식을 그린 뒤, 먹이 · 물고기를 그리기 전에 한다.
+   노을 바다에서 물고기 · 조이스틱 · 스킬 단추까지 갈색으로 눌려 내 물고기가 묻히던 것(달밤 · 오로라는 내 물고기 둘레 대비가 분위기 없을 때의 약 0.6배). 분위기 색감은 배경에 그대로 남김 */
+window.__mgBg=function(){if(!(single()&&S.on&&(state==='play'||state==='pause')))return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);moodGrade();ctx.restore()};
 /* ---- 분위기: 앞(입자) ---- */
 var NP={rain:70,snow:50,petal:40,moon:40,aurora:30,sun:0};
 function mkP(k,top){var p={x:Math.random()*cw,y:top?-10:Math.random()*ch,ph:Math.random()*6.28,r:Math.random()};
@@ -19412,7 +19416,7 @@ try{var _rm=renderMenu;renderMenu=function(){var r=_rm.apply(this,arguments);try
 try{var _st=showTab;showTab=function(){try{rareClose()}catch(e){}return _st.apply(this,arguments)}}catch(e){}
 var _sw=rescaleWorld;rescaleWorld=function(){var y0=P.y,r=_sw.apply(this,arguments);try{var d=P.y-y0,c=S.cr;if(d&&c){c.y+=d;c.by+=d}if(d&&S.burst)S.burst.y+=d}catch(e){}return r};
 var _zm=zoneMood;zoneMood=function(zf){var r=_zm.apply(this,arguments);try{if(live()){var nw=performance.now();moodBack(nw);visDraw(nw)}}catch(e){}return r};
-var _dr=draw;draw=function(){var r=_dr.apply(this,arguments);try{if(single()&&S.on&&(state==='play'||state==='pause')){var now=performance.now(),dt=S.lt?Math.min(.05,(now-S.lt)/1000):0;S.lt=now;if(state!=='play')dt=0;ctx.setTransform(dpr,0,0,dpr,0,0);if(dt){rareTick(dt,now);visTick(now);recTick(now)}moodGrade();rareDraw(now);moodFront(now,dt);moodName(now);recDraw(now)}else S.lt=0}catch(e){}return r};
+var _dr=draw;draw=function(){var r=_dr.apply(this,arguments);try{if(single()&&S.on&&(state==='play'||state==='pause')){var now=performance.now(),dt=S.lt?Math.min(.05,(now-S.lt)/1000):0;S.lt=now;if(state!=='play')dt=0;ctx.setTransform(dpr,0,0,dpr,0,0);if(dt){rareTick(dt,now);visTick(now);recTick(now)}rareDraw(now);moodFront(now,dt);moodName(now);recDraw(now)}else S.lt=0}catch(e){}return r};
 window.__sea42={vis:function(k){S.vk=null;S.vis=null;S.vn=0;VIS=k?[k]:['whale','turtle','sub','school'];visTick(performance.now());if(S.vis)S.vis.t0=performance.now()-S.vis.dur*.45;return S.vis&&S.vis.k},rec:function(){return S.rec},bestSet:function(){var L=byId(sel);save.best[L.id]=Math.min(L.cap*.5,8);return L.id+':'+save.best[L.id]},grow:function(f){var b=S.rec&&S.rec.b;P.time=6;for(var i=0;i<800&&cmOf(P.s)<b*f;i++)P.s*=1.01;return cmOf(P.s)},tab:function(k){showTab(k)},rareOpen:rareOpen,rareClose:rareClose,s:S,start:function(k){S.force=k||null;mode='single';startRun('single');P.fx.ghost=999;return state},ghost:function(){if(P&&P.fx)P.fx.ghost=999},end:function(){state='over'},P:function(){return {x:P.x,y:P.y,s:P.s,H:H,state:state,mood:S.m&&S.m.k}},moods:MOODS.map(function(m){return m.k}),force:function(k){S.force=k||null},setup:setup,rare:function(){var c=S.cr;if(c&&c.st==='wait')c.at=0;return c&&{id:c.id,st:c.st,x:c.x,y:c.y,found:c.found}},
   near:function(){var c=S.cr;if(!c)return 0;if(c.st==='wait')c.at=0;rareTick(.016,performance.now());c.bx=P.x+P.s*4;c.by=P.y;return 1},touch:function(){var c=S.cr;if(!c)return 0;if(c.st==='wait'){c.at=0;rareTick(.016,performance.now())}c.bx=P.x;c.by=P.y;c.ph=0;return 1}};
 })();

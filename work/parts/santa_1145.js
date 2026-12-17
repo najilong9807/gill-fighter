@@ -42,3 +42,4 @@
   var sprOld=xmSanta;
   xmSanta=function(c,x,y,s,dir,tt){if(!xmSpr('xm_santa'))return xmSantaCD.call(this,c,x,y,s,-dir,tt);return sprOld.apply(this,arguments)};
 })();
+/* news_1145 */try{(function(){var K=["🎅 산타 썰매가 화면 곳곳을 지나가며 잠깐 무지개를 남겨요"];NEWS['1.1.45']=K.map(function(k){return T(k)}).concat(NEWS['1.1.45']||[])})()}catch(e){}

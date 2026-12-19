@@ -27,4 +27,4 @@ R.adm=await f.evaluate(()=>{var a=__guest.adm();return Object.keys(a).length+' d
 // 장식 창
 R.panel=await ev(`(function(){var id=+Object.keys(__guest.adm())[0];var b=G.b.filter(function(x){return x.id===id})[0];document.getElementById('panel').style.display='';openPanel(b);return Array.prototype.map.call(document.getElementById('panel').querySelectorAll('.prod'),function(x){return x.textContent}).join(' | ')})()`);
 await p.waitForTimeout(500);await p.screenshot({path:OUT+'/guest_panel_'+LANG+'.png'});
-R.ferr=await f.evaluate(()=>window.__ferr);console.log(JSON.stringify(R,null,0));console.log('errs',JSON.stringify(perr.slice(0,3)));await b.close()})();
+await p.waitForTimeout(800);R.ms=await p.evaluate(()=>{try{return JSON.parse(localStorage.getItem('fishproto.save2')).msDay.c}catch(e){return 'none'}});R.ferr=await f.evaluate(()=>window.__ferr);console.log(JSON.stringify(R,null,0));console.log('errs',JSON.stringify(perr.slice(0,3)));await b.close()})();

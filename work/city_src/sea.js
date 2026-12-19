@@ -15,7 +15,7 @@ var CI=null,CP=null;function causticImg(){if(CI)return CI;var N=128,c=document.c
   for(var y=0;y<N;y++)for(var x=0;x<N;x++){var u=x/N*Math.PI*2,v=y/N*Math.PI*2,a=Math.sin(u*2+Math.sin(v*3))+Math.sin(v*2+Math.sin(u*3+1))+Math.sin((u+v)*2+.5)*.6,w=Math.pow(Math.max(0,1-Math.abs(a)*.9),6),o=(y*N+x)*4;d.data[o]=255;d.data[o+1]=255;d.data[o+2]=235;d.data[o+3]=Math.round(w*255)}
   g.putImageData(d,0,0);CI=c;return c}
 function drawCaustic(t){if(cam.z<.25)return;var k=1-(typeof vxNightK==='function'?vxNightK():0)*.7;if(k<=.05)return;if(!CP)CP=ctx.createPattern(causticImg(),'repeat');var R=rbUp(),o=sc(0,0),z=cam.z,s=3.2/128;
-  if(SQ.lv>=2)return;ctx.save();ctx.globalCompositeOperation='lighter';(SQ.lv?[[.0006,.00035,.2]]:[[.0006,.00035,.16],[-.00045,.0005,.11]]).forEach(function(L,i){var tt=RM?0:t;
+  if(SQ.lv>=2||window.CITY_LOFX)return;ctx.save();ctx.globalCompositeOperation='lighter';(SQ.lv?[[.0006,.00035,.2]]:[[.0006,.00035,.16],[-.00045,.0005,.11]]).forEach(function(L,i){var tt=RM?0:t;
     CP.setTransform(new DOMMatrix([R.ix*z*s,R.iy*z*s,R.jx*z*s,R.jy*z*s,o.x,o.y]).translate(tt*L[0]*128+i*41,tt*L[1]*128+i*17));ctx.globalAlpha=L[2]*k;ctx.fillStyle=CP;ctx.fillRect(0,0,VW,VH)});ctx.restore()}
 /* ④ 가오리 그림자 · 가오리 */
 var MANTA=null,mantaNext=performance.now()+20000;

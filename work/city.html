@@ -2365,6 +2365,7 @@ var _drawWorldMid=drawWorld;drawWorld=function(t,now){var r=_drawWorldMid.apply(
     try{ctx.setTransform(DPR,0,0,DPR,0,0);schDraw(t,dt);tbDraw(t)}catch(e){}return r};
   window.__life={spawnBubble:function(){tbSpawn()},pop:tbPop,bub:function(){return tb},fish:function(){schSpawn();return SCH.length},up:function(){upScan();return Object.keys(UPOK).length},z:function(v){cam.z=v;clampCam()},tb:function(){return G.tb}};
 })();
+
 /* ===== 1.1.46 👀 구경 손님 (늑구 12/19 '다른 사람 마을하고 교류 · 보여 줄 사람이 있어야지' → '점진적으로')
    다른 사람이 적어도 '보여 줄 상대'가 있게: 바깥 바다에서 손님 물고기가 와서 내가 놓은 장식을 구경하고 감탄하다 돌아감.
    ① 45~80초마다 한 마리(처음엔 20초 뒤). 산호궁 Lv.2 · 도미 비서 첫 단계(G.tut>=3)부터, 장식(땅값 장식 · 선물 장식)이 하나라도 있을 때만

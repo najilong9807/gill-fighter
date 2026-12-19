@@ -16,16 +16,18 @@
 var LOCK=false,LS='gfcity.q2',LS1='gfcity.q',LIVE='gfcity.live',BIG=Math.min(screen.width||0,screen.height||0)>=700,DQ=0,CR=0,BASE=Math.min(2,devicePixelRatio||1),SCR=devicePixelRatio||1,THIN=false;
 try{var q2=localStorage.getItem(LS);if(q2==null){var q1=parseInt(localStorage.getItem(LS1)||'0',10)||0;DQ=q1>0?Math.min(3,q1+1):0}else DQ=Math.min(3,Math.max(0,parseInt(q2,10)||0))}catch(e){}
 try{var lv=+localStorage.getItem(LIVE)||0;if(lv&&Date.now()-lv<3*864e5){CR=1;if(!BIG)DQ=Math.max(DQ,2)}}catch(e){}
+/* 1.1.43 앱을 내렸다 돌아온 직후 들어온 마을(rs=1): 그림 다시 만들기와 겹치지 않게 처음 10초는 화질 2단계로 · 저장은 안 함 */
+var RS0=-1;try{if(/[?&]rs=1/.test(location.search)&&!BIG&&DQ<2){RS0=DQ;DQ=2}}catch(e){}
 function live(on){try{if(on)localStorage.setItem(LIVE,String(Date.now()));else localStorage.removeItem(LIVE)}catch(e){}}
 function mem(){if(BIG){VX_MEMMAX=72e6;VX_MEMKEEP=48e6}else if(DQ>=2||CR){VX_MEMMAX=36e6;VX_MEMKEEP=24e6}else{VX_MEMMAX=48e6;VX_MEMKEEP=32e6}}
 /* ⑥ 화면 픽셀 / 그림 픽셀이 2 이상 정수면 번지지 않게 키움 */
 function crisp(){try{var r=SCR/DPR,on=DPR<BASE&&r>=1.99&&Math.abs(r-Math.round(r))<.02;cv.style.imageRendering=on?'pixelated':'';if(on&&cv.style.imageRendering!=='pixelated')cv.style.imageRendering='crisp-edges'}catch(e){}}
 /* 해상도를 바꿀 때 구운 그림을 통째로 지우면 새로 굽는 동안 건물이 잠깐 비어 보임(12/6 시험) → 지우지 않고 그대로 둠: 새 확대 단계 그림이 없으면 가까운 단계 그림을 늘려 쓰고(vxNearZ),
    메모리는 낮아진 한도(mem)에 걸리면 오래 안 쓴 것부터 vxTrim 이 지움 */
-function apply(){THIN=DQ>=1;var d=[BASE,BASE,Math.min(BASE,1.5),1][DQ];mem();if(d!==DPR){DPR=d;try{resize()}catch(e){}try{if(VXMEM>VX_MEMMAX)vxTrim()}catch(e){}}crisp()}
+function apply(){THIN=DQ>=1;window.CITY_LOFX=DQ>=3;var d=[BASE,BASE,Math.min(BASE,1.5),1][DQ];mem();if(d!==DPR){DPR=d;try{resize()}catch(e){}try{if(VXMEM>VX_MEMMAX)vxTrim()}catch(e){}}crisp()}
 /* ⑤ 주민 절반: 사람마다 한 번 정한 값(f._h)으로 고름 */
 setTimeout(function(){if(typeof drawWalker!=='function')return;var dw0=drawWalker;drawWalker=function(f,t){if(THIN&&f&&!f.st){if(f._h==null)f._h=Math.random();if(f._h<.5)return}return dw0.apply(this,arguments)}},0);
-apply();live(true);
+apply();live(true);if(RS0>=0)setTimeout(function(){if(DQ===2&&!LOCK){DQ=RS0;apply()}},10000);
 document.addEventListener('visibilitychange',function(){live(!document.hidden)});addEventListener('pagehide',function(){live(false)});
 /* ux.js(GF_CITY_SAVE 정의)는 이 파일보다 뒤에 읽히므로 다 읽힌 뒤에 감쌈 */setTimeout(function(){var sv0=window.GF_CITY_SAVE;window.GF_CITY_SAVE=function(){live(false);try{return sv0&&sv0.apply(this,arguments)}finally{fin()}}},0);
 /* 4초 창: 느린 화면(50ms 넘음) 비율 */

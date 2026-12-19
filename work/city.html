@@ -716,7 +716,7 @@ function drawFX(){FX=FX.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.l-=p.dl;var z=M
 
 /* --- 그리기 --- */
 function diamond(x,y,w,h){var q=corners(x,y,w),f=h/(w*TH/TW);if(Math.abs(f-1)>.02)q=q.map(function(p){return [x+(p[0]-x),y+(p[1]-y)*f]});ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);ctx.lineTo(q[1][0],q[1][1]);ctx.lineTo(q[2][0],q[2][1]);ctx.lineTo(q[3][0],q[3][1]);ctx.closePath()}
-function drawBg(t){var g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,'#0e4a72');g.addColorStop(.5,'#2683a5');g.addColorStop(1,'#3d9cb3');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+function drawBg(t){var g=ctx.createLinearGradient(0,0,0,VH);g.addColorStop(0,'#0e4a72');g.addColorStop(.5,'#2683a5');g.addColorStop(1,'#3d9cb3');ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);if(window.CITY_LOFX)return;
   ctx.save();ctx.globalCompositeOperation='lighter';for(var k=0;k<5;k++){var x=VW*(.08+k*.23)+Math.sin(t*.0003+k)*30;ctx.fillStyle='rgba(180,240,255,.04)';ctx.beginPath();ctx.moveTo(x-20,0);ctx.lineTo(x+40,0);ctx.lineTo(x+180,VH);ctx.lineTo(x+60,VH);ctx.fill()}ctx.restore()}
 function visB(){var c=[tileAt(0,0),tileAt(VW,0),tileAt(0,VH),tileAt(VW,VH)],i0=1e9,i1=-1e9,j0=1e9,j1=-1e9;c.forEach(function(q){i0=Math.min(i0,q.i);i1=Math.max(i1,q.i);j0=Math.min(j0,q.j);j1=Math.max(j1,q.j)});return {i0:Math.max(0,i0-2),i1:Math.min(N-1,i1+2),j0:Math.max(0,j0-2),j1:Math.min(N-1,j1+2)}}
 /* 1.1.32: 바닥 디테일 — 모래 물결 · 모래알 · 조약돌 · 가끔 조개껍데기 · 불가사리 (칸마다 고정 무늬) */
@@ -731,15 +731,15 @@ function floorDeco(p,w,h,i,j,v){var a=hh(i*5+j*17),b=hh(i*11+j*3+5),c=hh(i*19+j*
 /* 1.1.32: 바닥 모래 물결 결(무료 CC0 텍스처 ambientCG Ground097 → svart/tx_sand.webp, 회색 결만 뽑아 부드럽게 겹침) */
 var SANDI=new Image(),SANDP=null;SANDI.src='svart/tx_sand.webp';
 function sandPat(){try{if(!SANDP&&SANDI.complete&&SANDI.naturalWidth)SANDP=ctx.createPattern(SANDI,'repeat');if(SANDP&&SANDP.setTransform){var o=sc(0,0);SANDP.setTransform(new DOMMatrix().translate(o.x,o.y).rotate(-18).scale(cam.z*.55))}}catch(e){SANDP=null}return SANDP}
-function drawTiles(t){var w=TW*cam.z,h=TH*cam.z,V=visB(),SP=cam.z>.3?sandPat():null;
+function drawTiles(t){var w=TW*cam.z,h=TH*cam.z,V=visB(),LO=!!window.CITY_LOFX,SP=cam.z>.3&&!LO?sandPat():null;
   for(var i=V.i0;i<=V.i1;i++)for(var j=V.j0;j<=V.j1;j++){var p=sc(i,j);if(p.x<-w||p.x>VW+w||p.y<-h||p.y>VH+h)continue;var key=i+','+j;
-    diamond(p.x,p.y,w+1,h+1);if(G.road[key]){ctx.fillStyle=(typeof roadPat==='function'&&roadPat())||'#e7dfcc';ctx.fill()}else{var v=hh(i*13+j*29+G.seed);ctx.fillStyle=v<.5?'#dbe8d5':'#d6e4d1';ctx.fill();if(SP){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.55;ctx.fillStyle=SP;ctx.fill();ctx.restore()}ctx.strokeStyle='rgba(110,130,100,.12)';ctx.lineWidth=1;ctx.stroke();if(cam.z>.55)floorDeco(p,w,h,i,j,v);zoneTint(key,p,w,h)}viewTint(key,i,j,p,w,h);fogTile(key,i,j,p,w,h)}
-  ctx.save();ctx.globalCompositeOperation='lighter';for(var q=0;q<10;q++){var a=hh(q*9.1),b=hh(q*3.7),px=VW*a+Math.sin(t*.0004+q)*40,py=VH*b+Math.cos(t*.0003+q*2)*20;ctx.fillStyle='rgba(255,255,235,.045)';ctx.beginPath();ctx.ellipse(px,py,90+60*a,22+12*b,.2,0,7);ctx.fill()}ctx.restore();
+    diamond(p.x,p.y,w+1,h+1);if(G.road[key]){ctx.fillStyle=(typeof roadPat==='function'&&roadPat())||'#e7dfcc';ctx.fill()}else{var v=hh(i*13+j*29+G.seed);ctx.fillStyle=v<.5?'#dbe8d5':'#d6e4d1';ctx.fill();if(SP){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=.55;ctx.fillStyle=SP;ctx.fill();ctx.restore()}if(!LO){ctx.strokeStyle='rgba(110,130,100,.12)';ctx.lineWidth=1;ctx.stroke();if(cam.z>.55)floorDeco(p,w,h,i,j,v)}zoneTint(key,p,w,h)}viewTint(key,i,j,p,w,h);fogTile(key,i,j,p,w,h)}
+  if(!LO){ctx.save();ctx.globalCompositeOperation='lighter';for(var q=0;q<10;q++){var a=hh(q*9.1),b=hh(q*3.7),px=VW*a+Math.sin(t*.0004+q)*40,py=VH*b+Math.cos(t*.0003+q*2)*20;ctx.fillStyle='rgba(255,255,235,.045)';ctx.beginPath();ctx.ellipse(px,py,90+60*a,22+12*b,.2,0,7);ctx.fill()}ctx.restore()}
   /* 길 연석: 이웃이 길이 아닌 변에만 */
   ctx.lineCap='round';for(i=V.i0;i<=V.i1;i++)for(j=V.j0;j<=V.j1;j++){if(!G.road[i+','+j])continue;var p2=sc(i,j);if(p2.x<-w||p2.x>VW+w||p2.y<-h||p2.y>VH+h)continue;
     var Q4=corners(p2.x,p2.y,w),T=Q4[0],R=Q4[1],Bm=Q4[2],L=Q4[3],E=[[i+1,j,R,Bm],[i-1,j,L,T],[i,j+1,Bm,L],[i,j-1,T,R]];
     E.forEach(function(e){if(isRoad(e[0],e[1]))return;ctx.strokeStyle='#8fa1ad';ctx.lineWidth=Math.max(2,5*cam.z);ctx.beginPath();ctx.moveTo(e[2][0],e[2][1]);ctx.lineTo(e[3][0],e[3][1]);ctx.stroke();ctx.strokeStyle='#f6f2e8';ctx.lineWidth=Math.max(1,2*cam.z);ctx.stroke()});
-    if(cam.z>.5){ctx.fillStyle='rgba(150,140,120,.25)';for(var q=0;q<3;q++){var a=hh(i*7+j*3+q),b2=hh(i*3+j*11+q);ctx.beginPath();ctx.ellipse(p2.x+(a-.5)*w*.5,p2.y+(b2-.5)*h*.5,3*cam.z,1.6*cam.z,0,0,7);ctx.fill()}}}}
+    if(cam.z>.5&&!LO){ctx.fillStyle='rgba(150,140,120,.25)';for(var q=0;q<3;q++){var a=hh(i*7+j*3+q),b2=hh(i*3+j*11+q);ctx.beginPath();ctx.ellipse(p2.x+(a-.5)*w*.5,p2.y+(b2-.5)*h*.5,3*cam.z,1.6*cam.z,0,0,7);ctx.fill()}}}}
 function drawTer(p,v,seed,t){/* 1.1.32: 건물 그림 결에 맞춤 + 디테일(조약돌 구멍 · 이끼 · 따개비 · 갈라짐 · 모래 알 / 다시마 물결 잎 · 공기주머니 · 잎맥 · 밑동 산호 · 소라) */var z=cam.z;if(z<.2)return;ctx.save();ctx.translate(p.x,p.y);ctx.scale(z,z);var r0=hh(seed*1.7+3),r1=hh(seed*2.3+7),r2=hh(seed*3.1+11),hi=z>.5;
   var sh=ctx.createRadialGradient(0,6,2,0,6,v===1?32:22);sh.addColorStop(0,'rgba(60,80,70,.28)');sh.addColorStop(1,'rgba(60,80,70,0)');ctx.fillStyle=sh;ctx.beginPath();ctx.ellipse(0,6,v===1?32:22,9,0,0,7);ctx.fill();
   if(v===1){var R=[[-13,5,15,'#b9b3c9'],[11,7,12,'#c7bfd3'],[0,-4,13+r0*3,'#aaa3bf'],[-4,10,7,'#d7cfdd']];if(r1>.5)R.push([17,-1,6,'#bdb5cc']);
@@ -2558,8 +2558,8 @@ VModel.prototype.done=function(){var m=this,hz=0,W=m.W,D=m.D,H=m.H,V=m.V,NN=m.NR
       var sb=0,e=0;if(!at(x,y+1,z)){sb=.9;e++}if(!at(x+1,y,z)){sb=Math.max(sb,.74);e++}if(!at(x-1,y,z)){sb=Math.max(sb,.6);e++}if(!at(x,y-1,z)){sb=Math.max(sb,.56);e++}if(!e)sb=.66;
       if(z<g0)sb*=.86;var tb;if(at(x,y,z+1))tb=sb;else{var ao=0;for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++)if((dx||dy)&&at(x+dx,y+dy,z+1))ao++;tb=(e?1.06:1)*(1-.045*ao)}
       var o=(y*W+x)*4;put(ti.data,o,c,tb*j);put(si.data,o,c,sb*j)}
-    var t=null,s=null;if(any){t=document.createElement('canvas');s=document.createElement('canvas');t.width=s.width=W;t.height=s.height=D;t.getContext('2d').putImageData(ti,0,0);s.getContext('2d').putImageData(si,0,0);hz=z+1}
-    m.TOP.push(t);m.SIDE.push(s)}
+    if(any)hz=z+1;m.TOP.push(any?ti:null);m.SIDE.push(any?si:null)}
+  m.TOP=vxAtlas(m.TOP,W,D,hz);m.SIDE=vxAtlas(m.SIDE,W,D,hz);
   m.hz=hz;m.V0=V;m.V=null;m.u=VX_T/m.res;return m};
 /* ---- 저녁(18~6시, 기기 시각): 블록은 푸르스름하게 어둡고, 창 · 해파리 등은 따뜻하게 켜짐 ---- */
 var VX_GLOW={'#ffa6e3':1,'#fff3b0':1,'#ffe27a':1};
@@ -2571,8 +2571,11 @@ VModel.prototype.night=function(){var m=this;if(m.TOPN)return m;var W=m.W,D=m.D,
       if(c[3]===2){var hh=((x*31+y*17+z*7)%5)?[255,214,120]:[255,236,170];for(var q=0;q<3;q++){d1[o+q]=hh[q];d2[o+q]=hh[q]*.96}d1[o+3]=d2[o+3]=255;continue}
       var nr=m.NRM&&m.NRM[(z*D+y)*W+x],sb=nr?(.5+.55*Math.max(0,nr[0]*.34+nr[1]*.62+nr[2]*.71)):!at(x,y+1,z)?.9:!at(x+1,y,z)?.74:!at(x-1,y,z)?.6:.56,tb=nr?sb:at(x,y,z+1)?sb:1,k=c[3]?.75:.5;
       [[d1,tb],[d2,sb]].forEach(function(p){p[0][o]=c[0]*p[1]*k*.8+12;p[0][o+1]=c[1]*p[1]*k*.85+16;p[0][o+2]=c[2]*p[1]*k+38;p[0][o+3]=255})}
-    var t=null,s=null;if(ti){t=document.createElement('canvas');s=document.createElement('canvas');t.width=s.width=W;t.height=s.height=D;t.getContext('2d').putImageData(ti,0,0);s.getContext('2d').putImageData(si,0,0)}
-    m.TOPN.push(t);m.SIDEN.push(s)}return m};
+    m.TOPN.push(ti);m.SIDEN.push(si)}m.TOPN=vxAtlas(m.TOPN,W,D,m.hz);m.SIDEN=vxAtlas(m.SIDEN,W,D,m.hz);return m};
+/* 1.1.44 층마다 캔버스 2장(큰 마을 2만 장 · 130MB) → 모형마다 한 장에 층을 세로로 붙여 둠 */
+function vxAtlas(L,W,D,n){var c=document.createElement('canvas');c.width=W;c.height=Math.max(1,D*n);var g=c.getContext('2d'),r=[];for(var z=0;z<n;z++){if(L[z])g.putImageData(L[z],0,z*D);r.push(L[z]?{a:c,y:z*D}:null)}return r}
+/* 1.1.44 마을을 닫을 때 구운 그림 · 층 그림을 바로 비움(iOS 는 GC 가 늦어 닫았다 다시 열면 두 마을 몫이 겹침) */
+window.GF_CITY_FREE=function(){try{var ck,k,m;for(ck in VXB)for(k in VXB[ck])if(VXB[ck][k])VXB[ck][k].width=0;VXB={};VXMEM=0;VXBN=0;for(k in VXC){m=VXC[k];if(m)[m.TOP,m.SIDE,m.TOPN,m.SIDEN].forEach(function(A){(A||[]).forEach(function(l){if(l&&l.a)l.a.width=0})})}VXC={}}catch(e){}};
 var VX_FORCE=null;function vxNightK(){if(VX_FORCE!=null)return VX_FORCE;var d=new Date(),h=d.getHours()+d.getMinutes()/60;if(h>=19||h<5)return 1;if(h>=17)return (h-17)/2;if(h<7)return 1-(h-5)/2;return 0}
 var VX_NK=0,VX_N=false;
 /* 단계: 그림 단계 표(CITY_ART t)가 있으면 그대로, 집은 레벨 그대로 */
@@ -2584,8 +2587,8 @@ var VX_OUT=true,VX_SM=false,VX_T=TW/Math.SQRT2,VX_U=6.788,VX_K=TH/TW,VX_DZ=.9,VX
 function vxZB(z){return Math.pow(2,Math.round(Math.log(z*DPR)/Math.LN2*3)/3)} /* 확대 단계(1/3 옥타브) */
 function vxBake(m,ai,zb){var NT=VX_N;if(NT)m.night();var TOPS=NT?m.TOPN:m.TOP,SIDES=NT?m.SIDEN:m.SIDE;var S=Math.min(m.u*zb,9),a=Math.PI/4+ai*Math.PI/60,dz=S*VX_DZ*VX_K*2/1.155,R=Math.ceil(Math.hypot(m.W,m.D)/2*S)+2,hh=Math.ceil(m.hz*dz)+3,c=document.createElement('canvas');
   c.width=R*2;c.height=Math.ceil(R*2*VX_K)+hh;var g=c.getContext('2d');g.imageSmoothingEnabled=VX_SM;g.imageSmoothingQuality='high';var reps=Math.max(1,Math.ceil(dz)),cx=R,cy=hh+R*VX_K;
-  for(var z=0;z<m.hz;z++){if(!TOPS[z])continue;for(var q=0;q<reps;q++){var oy=z*dz+q*dz/reps;g.setTransform(1,0,0,1,0,0);g.translate(cx,cy-oy);g.scale(1,VX_K);g.rotate(a);g.drawImage(q===reps-1?TOPS[z]:SIDES[z],-m.W/2*S,-m.D/2*S,m.W*S,m.D*S)}}
-  if(VX_OUT&&S>=2){var o=document.createElement('canvas');o.width=c.width;o.height=c.height;var og=o.getContext('2d');[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){og.drawImage(c,d[0],d[1])});og.globalCompositeOperation='source-in';og.fillStyle=NT?'rgba(10,14,40,.6)':'rgba(40,36,70,.42)';og.fillRect(0,0,o.width,o.height);og.globalCompositeOperation='source-over';og.drawImage(c,0,0);o.ox=cx;o.oy=cy;o.sc=S/(m.u*zb);o.hpx=m.hz*dz;return o}
+  for(var z=0;z<m.hz;z++){if(!TOPS[z])continue;for(var q=0;q<reps;q++){var oy=z*dz+q*dz/reps;g.setTransform(1,0,0,1,0,0);g.translate(cx,cy-oy);g.scale(1,VX_K);g.rotate(a);var L=q===reps-1?TOPS[z]:SIDES[z];g.drawImage(L.a,0,L.y,m.W,m.D,-m.W/2*S,-m.D/2*S,m.W*S,m.D*S)}}
+  if(VX_OUT&&S>=2){var o=document.createElement('canvas');o.width=c.width;o.height=c.height;var og=o.getContext('2d');[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){og.drawImage(c,d[0],d[1])});og.globalCompositeOperation='source-in';og.fillStyle=NT?'rgba(10,14,40,.6)':'rgba(40,36,70,.42)';og.fillRect(0,0,o.width,o.height);og.globalCompositeOperation='source-over';og.drawImage(c,0,0);c.width=c.height=0;o.ox=cx;o.oy=cy;o.sc=S/(m.u*zb);o.hpx=m.hz*dz;return o}
   c.ox=cx;c.oy=cy;c.sc=S/(m.u*zb);c.hpx=m.hz*dz;return c}
 /* 돌리는 중(마지막 각도 바뀜 0.3초 안)에는 절반 해상도로 빨리 구움 → 멈추면 제 해상도로 조금씩 다시 */
 var VX_LR=null,VX_FAST=0;
@@ -3161,7 +3164,7 @@ var CI=null,CP=null;function causticImg(){if(CI)return CI;var N=128,c=document.c
   for(var y=0;y<N;y++)for(var x=0;x<N;x++){var u=x/N*Math.PI*2,v=y/N*Math.PI*2,a=Math.sin(u*2+Math.sin(v*3))+Math.sin(v*2+Math.sin(u*3+1))+Math.sin((u+v)*2+.5)*.6,w=Math.pow(Math.max(0,1-Math.abs(a)*.9),6),o=(y*N+x)*4;d.data[o]=255;d.data[o+1]=255;d.data[o+2]=235;d.data[o+3]=Math.round(w*255)}
   g.putImageData(d,0,0);CI=c;return c}
 function drawCaustic(t){if(cam.z<.25)return;var k=1-(typeof vxNightK==='function'?vxNightK():0)*.7;if(k<=.05)return;if(!CP)CP=ctx.createPattern(causticImg(),'repeat');var R=rbUp(),o=sc(0,0),z=cam.z,s=3.2/128;
-  if(SQ.lv>=2)return;ctx.save();ctx.globalCompositeOperation='lighter';(SQ.lv?[[.0006,.00035,.2]]:[[.0006,.00035,.16],[-.00045,.0005,.11]]).forEach(function(L,i){var tt=RM?0:t;
+  if(SQ.lv>=2||window.CITY_LOFX)return;ctx.save();ctx.globalCompositeOperation='lighter';(SQ.lv?[[.0006,.00035,.2]]:[[.0006,.00035,.16],[-.00045,.0005,.11]]).forEach(function(L,i){var tt=RM?0:t;
     CP.setTransform(new DOMMatrix([R.ix*z*s,R.iy*z*s,R.jx*z*s,R.jy*z*s,o.x,o.y]).translate(tt*L[0]*128+i*41,tt*L[1]*128+i*17));ctx.globalAlpha=L[2]*k;ctx.fillStyle=CP;ctx.fillRect(0,0,VW,VH)});ctx.restore()}
 /* ④ 가오리 그림자 · 가오리 */
 var MANTA=null,mantaNext=performance.now()+20000;
@@ -3205,16 +3208,18 @@ window.__sea={q:function(v){if(v!=null)SQ.lv=v;return SQ.lv},manta:function(){ma
 var LOCK=false,LS='gfcity.q2',LS1='gfcity.q',LIVE='gfcity.live',BIG=Math.min(screen.width||0,screen.height||0)>=700,DQ=0,CR=0,BASE=Math.min(2,devicePixelRatio||1),SCR=devicePixelRatio||1,THIN=false;
 try{var q2=localStorage.getItem(LS);if(q2==null){var q1=parseInt(localStorage.getItem(LS1)||'0',10)||0;DQ=q1>0?Math.min(3,q1+1):0}else DQ=Math.min(3,Math.max(0,parseInt(q2,10)||0))}catch(e){}
 try{var lv=+localStorage.getItem(LIVE)||0;if(lv&&Date.now()-lv<3*864e5){CR=1;if(!BIG)DQ=Math.max(DQ,2)}}catch(e){}
+/* 1.1.43 앱을 내렸다 돌아온 직후 들어온 마을(rs=1): 그림 다시 만들기와 겹치지 않게 처음 10초는 화질 2단계로 · 저장은 안 함 */
+var RS0=-1;try{if(/[?&]rs=1/.test(location.search)&&!BIG&&DQ<2){RS0=DQ;DQ=2}}catch(e){}
 function live(on){try{if(on)localStorage.setItem(LIVE,String(Date.now()));else localStorage.removeItem(LIVE)}catch(e){}}
 function mem(){if(BIG){VX_MEMMAX=72e6;VX_MEMKEEP=48e6}else if(DQ>=2||CR){VX_MEMMAX=36e6;VX_MEMKEEP=24e6}else{VX_MEMMAX=48e6;VX_MEMKEEP=32e6}}
 /* ⑥ 화면 픽셀 / 그림 픽셀이 2 이상 정수면 번지지 않게 키움 */
 function crisp(){try{var r=SCR/DPR,on=DPR<BASE&&r>=1.99&&Math.abs(r-Math.round(r))<.02;cv.style.imageRendering=on?'pixelated':'';if(on&&cv.style.imageRendering!=='pixelated')cv.style.imageRendering='crisp-edges'}catch(e){}}
 /* 해상도를 바꿀 때 구운 그림을 통째로 지우면 새로 굽는 동안 건물이 잠깐 비어 보임(12/6 시험) → 지우지 않고 그대로 둠: 새 확대 단계 그림이 없으면 가까운 단계 그림을 늘려 쓰고(vxNearZ),
    메모리는 낮아진 한도(mem)에 걸리면 오래 안 쓴 것부터 vxTrim 이 지움 */
-function apply(){THIN=DQ>=1;var d=[BASE,BASE,Math.min(BASE,1.5),1][DQ];mem();if(d!==DPR){DPR=d;try{resize()}catch(e){}try{if(VXMEM>VX_MEMMAX)vxTrim()}catch(e){}}crisp()}
+function apply(){THIN=DQ>=1;window.CITY_LOFX=DQ>=3;var d=[BASE,BASE,Math.min(BASE,1.5),1][DQ];mem();if(d!==DPR){DPR=d;try{resize()}catch(e){}try{if(VXMEM>VX_MEMMAX)vxTrim()}catch(e){}}crisp()}
 /* ⑤ 주민 절반: 사람마다 한 번 정한 값(f._h)으로 고름 */
 setTimeout(function(){if(typeof drawWalker!=='function')return;var dw0=drawWalker;drawWalker=function(f,t){if(THIN&&f&&!f.st){if(f._h==null)f._h=Math.random();if(f._h<.5)return}return dw0.apply(this,arguments)}},0);
-apply();live(true);
+apply();live(true);if(RS0>=0)setTimeout(function(){if(DQ===2&&!LOCK){DQ=RS0;apply()}},10000);
 document.addEventListener('visibilitychange',function(){live(!document.hidden)});addEventListener('pagehide',function(){live(false)});
 /* ux.js(GF_CITY_SAVE 정의)는 이 파일보다 뒤에 읽히므로 다 읽힌 뒤에 감쌈 */setTimeout(function(){var sv0=window.GF_CITY_SAVE;window.GF_CITY_SAVE=function(){live(false);try{return sv0&&sv0.apply(this,arguments)}finally{fin()}}},0);
 /* 4초 창: 느린 화면(50ms 넘음) 비율 */
@@ -3344,18 +3349,21 @@ window.__cityArt={tier:caTier,src:caSrc,list:function(){return CITY_ART},ref:fun
 /* ===== 되돌리기 · 바로 옆에 짓기 · 프롤로그 · 길잡이 화살표 ===== */
 /* --- ↶ 되돌리기: 짓기 · 업그레이드 · 도로 · 구역 · 장식 · 철거 · 영토 확장을 1분 안에는 되돌려요(쓴 진주 · 보석도 환급) --- */
 var UNDO=[],ACT=null;
-(function(){var _a=WAL.add;WAL.add=function(k,n){if(ACT)ACT.d[k]=(ACT.d[k]||0)+n;_a(k,n)}})();
+(function(){var _a=WAL.add;WAL.add=function(k,n){if(ACT)ACT.d[k]=(ACT.d[k]||0)+n;else if(n<0){var e=undoOk();if(e)e.d[k]=(e.d[k]||0)+n}_a(k,n)}})();
+/* 1.1.43 늑구 '되돌리기 하면 썼던 자원 반환을 안 함'(보석으로 바로 완료한 뒤): 되돌리기는 마을(G)을 통째로 그때로 돌리는데, 짓기 뒤 따로 쓴 보석(바로 완료 · 확인 창 뒤 결제)은
+   기록에 안 남아 공사만 사라지고 보석은 그대로였음 → 되돌릴 수 있는 동안(1분) 마을에서 쓴 진주 · 보석은 모두 그 기록에 더해서 함께 돌려줌 */
 function pushUndo(lab){var e={lab:lab,g:JSON.stringify(G),d:{},at:NOW()};UNDO.push(e);if(UNDO.length>12)UNDO.shift();ACT=e;return e}
 function endAct(){var e=ACT;ACT=null;if(e&&e.g===JSON.stringify(G)&&!Object.keys(e.d).length)UNDO.pop();undoBtn()}
 function undoOk(){var e=UNDO[UNDO.length-1];return e&&NOW()-e.at<60000?e:null}
-function doUndo(){var e=undoOk();if(!e){toast('되돌릴 게 없어요');return}UNDO.pop();ACT=null;for(var k in e.d)if(k==='pearl'||k==='gem')WAL.add(k,-e.d[k]);G=JSON.parse(e.g);occ();cityF=0;POPS={};SEL=null;GH=null;$('place').hidden=true;closePanel();save();snd('pop');toast('↶ '+e.lab+' 되돌렸어요');undoBtn()}
+function doUndo(){var e=undoOk();if(!e){toast('되돌릴 게 없어요');return}UNDO.pop();ACT=null;UNDOING=1;try{for(var k in e.d)if(k==='pearl'||k==='gem')WAL.add(k,-e.d[k])}finally{UNDOING=0}G=JSON.parse(e.g);occ();cityF=0;POPS={};SEL=null;GH=null;$('place').hidden=true;closePanel();save();snd('pop');toast('↶ '+e.lab+' 되돌렸어요');undoBtn()}
 function undoBtn(){var e=undoOk(),b=$('bUndo');if(!b)return;b.hidden=!e;if(e)b.innerHTML='↶<small>'+e.lab+'</small>'}
 /* 1.1.32 마을 점검: 되돌리기 중복 받기 막기 — 되돌리기 기록이 있는 동안 지갑에 진주 · 보석이 '들어오면'(받기 · 주문 · 도장 · 의뢰) 또는 마을 밖으로 무언가 나가거나(공방 → 수족관) 들어오면(재료 상자) 되돌리기 기록을 지움.
    전엔 G 만 1분 전으로 돌아가고 그 사이 받은 진주 · 보석은 지갑에 남아, 같은 보상을 계속 다시 받을 수 있었음 */
 /* 저장에 모르는 건물(없앤 건물 · 옛 판 복원)이 있어도 마을이 안 켜지는 일 없게 */
 var _ratesG=rates;rates=function(b){try{return _ratesG(b)}catch(e){return {}}};
 function undoClear(){if(!UNDO.length)return;UNDO=[];ACT=null;try{undoBtn()}catch(e){}}
-(function(){var _b=WAL.add;WAL.add=function(k,n){if(!ACT&&n>0)undoClear();return _b(k,n)}})();
+var UNDOING=0; /* 1.1.43: 되돌리기가 돌려주는 진주 · 보석은 '들어온 돈'으로 보지 않음 — 전엔 첫 ↶ 의 환급이 남은 되돌리기 기록을 다 지워, 두 번 연달아 되돌릴 수 없었음(두 번째는 '되돌릴 게 없어요') */
+(function(){var _b=WAL.add;WAL.add=function(k,n){if(!ACT&&!UNDOING&&n>0)undoClear();return _b(k,n)}})();
 $('bUndo').onclick=doUndo;$('bUndo2').onclick=function(){FLOATU=null;doUndo()};
 
 /* --- 짓기: 카드를 누르면 화면 가운데에서 가장 가까운 빈자리(도로 옆)에 바로 놓이고, 끌어서 옮겨요 --- */

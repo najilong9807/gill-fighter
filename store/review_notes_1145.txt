@@ -1,0 +1,3 @@
+What's new in 1.1.45 (no new accounts, permissions, SDKs, tracking, data collection or in-app purchase products):
+- Seasonal visual effect only: Santa's sleigh, which already appears during the holiday season, now crosses the screen at different heights so it is not hidden behind buttons, and leaves a short colourful rainbow trail that fades after a few seconds. No gameplay, rewards or prices changed.
+- How to see it: Home screen in December (the sleigh passes about every 18 seconds), or Play > Solo.

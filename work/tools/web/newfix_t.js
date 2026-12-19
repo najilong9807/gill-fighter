@@ -11,7 +11,7 @@ let fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fail++};
  // A: 건너뛰기 단추
  {const {b,p,errs}=await open({w:390,h:844,dpr:3,locale:'en-US',init:`if(!sessionStorage.s){localStorage.clear();sessionStorage.s=1}`});
   await p.goto('http://app.local/index.html');await p.waitForTimeout(6000);
-  const [w]=await cvsig(p);ok(w<=Math.round(390*1.5)+1,'첫 판 캔버스 폭 '+w+' (390×1.5=585 이하)');
+  const [w]=await cvsig(p);ok(w>Math.round(390*1.5)+1&&w<=390*2+1,'첫 판 캔버스 폭 '+w+' (1.1.43: 첫 판도 2배 — 390×2=780)');
   const bc=(await sv(p)).crashQ;await p.click('#tutBox .tut-skip');await p.waitForTimeout(1500);
   const s=await sv(p),e=nb(s);ok(e.length===1&&e[0].ev==='tutSkip','건너뛰기 단추 → '+JSON.stringify(e.map(o=>[o.ev,o.st,o.tt,o.mv,o.e])));
   ok(errs.length===0,'오류 '+errs.length+' '+errs.slice(0,2));await b.close()}

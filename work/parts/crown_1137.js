@@ -445,7 +445,7 @@ setTimeout(function(){crSync(1)},7000);
 var CRR={};var lbReqCR=lbReq;lbReq=function(path,body){var p=String(path||''),m0=/^gf_scores\?select=nick,fish,score&mode=eq\.([a-z0-9_]+)&order=score\.desc,updated_at\.asc&limit=30$/.exec(p),a=null;
   if(m0)a={p_mode:m0[1]};else if(p==='rpc/gf_top_week'&&body)a={p_mode:body.p_mode,p_week:true,p_prev:!!body.p_prev};else if(p==='rpc/gf_top_cc'&&body)a={p_mode:body.p_mode,p_week:!!body.p_week,p_prev:!!body.p_prev};
   if(!a)return lbReqCR.apply(this,arguments);var key=a.p_mode+(a.p_week?(a.p_prev?'_p':'_w'):'_a'),self=this,args=arguments;
-  return lbReqCR('rpc/gf_top_cc2',a).then(function(rows){if(!Array.isArray(rows))throw 0;CRR[key]=rows;setTimeout(crDeco,0);return rows}).catch(function(){return lbReqCR.apply(self,args)})};
+  /* 1.1.43: gf_top_cc3(cc2 + 기록 당시 꾸미기 lk) 먼저, 없으면 cc2 */return lbReqCR('rpc/gf_top_cc3',a).catch(function(){return lbReqCR('rpc/gf_top_cc2',a)}).then(function(rows){if(!Array.isArray(rows))throw 0;CRR[key]=rows;setTimeout(crDeco,0);return rows}).catch(function(){return lbReqCR.apply(self,args)})};
 function crBadge(nm,ct,w){if(!nm||nm.dataset.cr)return;nm.dataset.cr=1;var row=nm.querySelector('.lbnmrow')||nm;
   if(ct>0){var b=crChip(ct);row.insertBefore(b,row.firstChild)}
   if(w>0){var wv=document.createElement('i');wv.className='crw';wv.textContent='🏆'+w;wv.title=fmN('주간 1위 {n}회',w);var sm=nm.querySelector('small');if(sm){wv.classList.add('crs');sm.insertBefore(wv,sm.firstChild)}else row.appendChild(wv)}

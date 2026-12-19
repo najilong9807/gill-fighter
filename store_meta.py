@@ -433,6 +433,60 @@ def step_name(api):
             api.req('PATCH', 'appInfoLocalizations/%s' % l['id'], {'data': {'type': 'appInfoLocalizations', 'id': l['id'], 'attributes': {'name': t}}}); done += 1
     log('NAME updated', done)
 
+# 1.1.43 뒤(12/14, 늑구 '고쳐' — 신규가 주 57명 → 23명으로 줄어 원인 확인용): 스토어 노출 · 다운로드 하루 수 읽기 (읽기 전용)
+#   STEPS=stats : 이미 켜 둔 분석 보고서(Analytics Reports)에서 최근 날짜별 노출 · 페이지 조회 · 첫 다운로드 · 재다운로드를 'STATS' 줄로 출력
+#   STEPS=stats_on : 분석 보고서가 아직 없을 때 한 번만 켬(ONGOING 요청 만들기). 쓰기라서 DRY=0 일 때만. 켠 뒤 1~2일 지나야 첫 자료가 나옴
+STATS_REPORTS = {'App Downloads Standard': 'Download Type', 'App Store Discovery and Engagement Standard': 'Event'}
+STATS_DAYS = int(os.environ.get('STATS_DAYS') or '16')
+
+def _stats_rows(url):
+    import gzip, csv, io
+    r = requests.get(url, timeout=120); r.raise_for_status()
+    raw = r.content
+    try: raw = gzip.decompress(raw)
+    except OSError: pass
+    txt = raw.decode('utf-8-sig', 'replace')
+    first = txt.split('\n', 1)[0]
+    return list(csv.DictReader(io.StringIO(txt), delimiter='\t' if '\t' in first else ','))
+
+def step_stats(api):
+    reqs = api.all('apps/%s/analyticsReportRequests?limit=50' % APP)
+    for q in reqs: log('STATS request', q['id'][:8], q['attributes'].get('accessType'), 'stopped' if q['attributes'].get('stoppedDueToInactivity') else 'active')
+    q = next((q for q in reqs if q['attributes'].get('accessType') == 'ONGOING' and not q['attributes'].get('stoppedDueToInactivity')), None)
+    if not q:
+        log('STATS none: 분석 보고서가 꺼져 있음 → DRY=0 STEPS=stats_on 으로 한 번 켜야 함(1~2일 뒤부터 자료)'); return
+    reps = [r for r in api.all('analyticsReportRequests/%s/reports?limit=200' % q['id']) if r['attributes'].get('name') in STATS_REPORTS]
+    if not reps: log('STATS none: 노출/다운로드 보고서가 아직 안 만들어짐'); return
+    for rep in reps:
+        name = rep['attributes']['name']; key = STATS_REPORTS[name]
+        inst = api.all('analyticsReports/%s/instances?filter[granularity]=DAILY&limit=200' % rep['id'])
+        inst.sort(key=lambda i: i['attributes'].get('processingDate') or '')
+        by_date = {}
+        for i in inst[-STATS_DAYS:]:
+            per = {}
+            for seg in api.all('analyticsReportInstances/%s/segments' % i['id']):
+                for row in _stats_rows(seg['attributes']['url']):
+                    if str(row.get('App Apple Identifier') or APP) != APP: continue
+                    d = row.get('Date') or i['attributes'].get('processingDate')
+                    try: c = int(float(row.get('Counts') or 0))
+                    except ValueError: c = 0
+                    k = row.get(key) or '?'
+                    per.setdefault(d, {}); per[d][k] = per[d].get(k, 0) + c
+            by_date.update(per)  # 같은 날짜가 여러 번 나오면 나중 처리분이 최신
+        short = 'DL' if 'Downloads' in name else 'IMP'
+        for d in sorted(by_date)[-STATS_DAYS:]:
+            log('STATS', short, d, ' '.join('%s=%d' % (k, v) for k, v in sorted(by_date[d].items())))
+        if not by_date: log('STATS', short, 'no rows yet')
+
+def step_stats_on(api):
+    reqs = api.all('apps/%s/analyticsReportRequests?limit=50' % APP)
+    if any(q['attributes'].get('accessType') == 'ONGOING' and not q['attributes'].get('stoppedDueToInactivity') for q in reqs):
+        log('STATS on: 이미 켜져 있음'); return
+    if DRY: log('STATS on: DRY라 켜지 않음(DRY=0 필요)'); return
+    j = api.req('POST', 'analyticsReportRequests', {'data': {'type': 'analyticsReportRequests', 'attributes': {'accessType': 'ONGOING'},
+        'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})
+    log('STATS on: 켬', (j.get('data') or {}).get('id', '')[:8])
+
 def main():
     if not os.environ.get('APP_STORE_CONNECT_PRIVATE_KEY'):
         log('no ASC key env; stop'); return
@@ -460,6 +514,10 @@ def main():
     if 'gc' in STEPS: step_gc(api)
     if 'promo_now' in STEPS: step_promo_now(api)
     if 'name' in STEPS: step_name(api)
+    for k, fn in (('stats_on', step_stats_on), ('stats', step_stats)):
+        if k in STEPS:
+            try: fn(api)
+            except Exception as e: log('STATS ERR', str(e)[:300])
     log('DONE')
 
 if __name__ == '__main__':

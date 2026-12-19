@@ -36,11 +36,15 @@ function hpLand(a,v){if(a.ld)return;a.ld=1;var t=Math.max(0,a.t),w=v/600+t/4;hp(
 /* 물고기 그림(크기마다 한 번) */
 function pic(t,sz){var k=t+':'+sz;if(pics[k])return pics[k];var L=(typeof byId==='function')&&byId(TIERS[t]);if(!L)return null;var spm=typeof SPRITES!=='undefined'&&SPRITES[L.id];
   if(!spm||!spm.ok){try{var pc=document.createElement('canvas');pc.width=pc.height=1;drawFish(pc.getContext('2d'),0,0,1,0,L,{px:1})}catch(e){}return null}
-  try{var c=document.createElement('canvas'),q=2;c.width=c.height=sz*q;var cg=c.getContext('2d');cg.setTransform(q,0,0,q,0,0);var d1=spriteDims(spm,1),s=Math.min(sz*.84/d1[0],sz*.74/d1[1]);
+  try{var c=document.createElement('canvas'),q=Math.max(2,Math.min(3,Math.ceil(DPR||2)));/* 1.1.43 선명도: 화면 배율(2.5배)보다 낮은 2배로 구워 물고기가 살짝 흐리던 것 → 3배 */c.width=c.height=sz*q;var cg=c.getContext('2d');cg.setTransform(q,0,0,q,0,0);var d1=spriteDims(spm,1),s=Math.min(sz*.84/d1[0],sz*.74/d1[1]);
     drawFish(cg,sz/2,sz/2,s,0,L,{phase:.8,px:s,minLw:1,noShadow:true});pics[k]=c;return c}catch(e){return null}}
 /* 화면 배치: 위 점수 · 다음 / 가운데 어항 / 어항 위가 떨어뜨리는 자리 */
-function lay(){var W=innerWidth,H=innerHeight;var top=Math.max(84,Math.round(H*.1));/* 12/2 늑구 '퍼즐 크지 않음? 좀 더 보기 좋게' → 양옆 여백 36→28 · 최대 460→480(세로가 짧은 폰은 예전 크기 그대로)(비율 1.3 그대로라 판 크기 · 규칙은 같음) */var aw=Math.min(W-28,(H-top-206)/1.3,480);var ah=aw*1.3;
-  L0={W:W,H:H,aw:aw,ah:ah,ax:Math.round((W-aw)/2),ay:Math.round(top+112),line:0};L0.line=L0.ay+ah*.12;L0.dropY=L0.ay-RK[3]*aw-8;
+/* 1.1.43: 화면 위 안전 영역(노치 · 다이내믹 아일랜드). 점수 카드 · 바꾸기 · 다음 원이 카메라에 가려지던 것 → 안전 영역 아래로, X · ? 단추와 같은 줄 */
+var SATD=null;function satPx(){try{if(window.__pzSatT!=null)return window.__pzSatT;/* 시험 훅 */if(!SATD){SATD=document.createElement('div');SATD.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(SATD)}return parseFloat(getComputedStyle(SATD).paddingTop)||0}catch(e){return 0}}
+function lay(){var W=innerWidth,H=innerHeight,SAT=satPx();var top=Math.max(84,Math.round(H*.1),Math.round(SAT+66));/* 12/2 늑구 '퍼즐 크지 않음? 좀 더 보기 좋게' → 양옆 여백 36→28 · 최대 460→480(세로가 짧은 폰은 예전 크기 그대로)(비율 1.3 그대로라 판 크기 · 규칙은 같음) */var aw=Math.min(W-28,(H-top-206)/1.3,480);var ah=aw*1.3,ay=Math.round(top+112),land=false;
+  /* 1.1.44 가로 화면: 아래 먹이사슬 줄을 어항 오른쪽으로 옮기고 어항을 세로 높이에 맞춤(전엔 393px 높이에서 어항 폭 79px) */
+  if(W>H*1.15){var aw2=Math.min((H-108)/1.63,W*.42,480);if(aw2>aw){land=true;aw=aw2;ah=aw*1.3;ay=Math.round(96+.33*aw)}}
+  L0={W:W,H:H,aw:aw,ah:ah,ax:Math.round((W-aw)/2),ay:ay,line:0,sat:SAT,land:land};L0.line=L0.ay+ah*.12;L0.dropY=L0.ay-RK[3]*aw-8;
   DPR=Math.min(2.5,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px'}
 function R(t){return RK[t]*L0.aw}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -93,7 +97,7 @@ function step(dt){var B=PZ.b,i,j,a,b,ax=L0.ax,aw=L0.aw,floor=L0.ay+L0.ah;
         var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<-120){if(!a.ld&&a.age>.05)hpLand(a,-rv);else if(!b.ld&&b.age>.05)hpLand(b,-rv)}if(rv<0){var imp=-(1.15)*rv/(1/ma+1/mb);a.vx-=imp*nx/ma;a.vy-=imp*ny/ma;b.vx+=imp*nx/mb;b.vy+=imp*ny/mb;var tx=-ny,ty=nx,rt=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty;a.vx+=tx*rt*.05;a.vy+=ty*rt*.05;b.vx-=tx*rt*.05;b.vy-=ty*rt*.05}}}}
   var nw=performance.now();B.forEach(function(o){if(o.leave&&nw>o.leave){o.vy=-900;o.m=true;if(o.y<L0.ay-o.r*2)o.dead=true}});PZ.b=B.filter(function(o){return !o.dead})}
 /* 먹기: 큰 쪽(pr)이 작은 쪽(py)을 꿀꺽 → 배부름 +1, 먹힌 물고기가 먹어 둔 것(배부름)도 통째로 넘어옴 · 3칸 찰 때마다 자람 · 고래상어는 바다로 */
-function eat(pr,py){py.dead=true;py.m=true;PZ.chain=(performance.now()-PZ.lastM<900)?PZ.chain+1:1;PZ.lastM=performance.now();var cm=Math.min(5,PZ.chain);var full=py.belly||0;
+function eat(pr,py){py.dead=true;py.m=true;PZ.chain=(performance.now()-PZ.lastM<1300)?PZ.chain+1:1;PZ.lastM=performance.now();var cm=Math.min(5,PZ.chain);var full=py.belly||0;
   var ge=EATP[py.t]*(1+full)*cm;PZ.score+=ge;PZ.eats++;if(full)PZ.whole++;pr.belly=(pr.belly||0)+1+full;pr.gulp=performance.now();pr.vx+=(py.x-pr.x)*.6;pr.vy+=(py.y-pr.y)*.6;
   for(var q=0;q<6+full*4;q++)fx({k:'bub',x:py.x+(Math.random()-.5)*py.r,y:py.y+(Math.random()-.5)*py.r,s:3+Math.random()*5,vy:40+Math.random()*60,d:700+Math.random()*300});pr.face=py.x>pr.x?1:-1;
   fxTxt((cm>1?tr('연쇄')+' ×'+cm+'  ':'')+(full?tr('통째로 꿀꺽!'):tr('냠!'))+' +'+nfs(ge),pr.x,pr.y-pr.r-6,full||cm>1?22:18,full?'#FFB27A':'#fff');snd(full?'gem':'drop');hp(cm>=3?'chain3':cm===2?'chain2':full?'full':'eat');
@@ -114,7 +118,7 @@ var STAGES=[null,/* 떨어뜨리는 물고기는 멸치~고등어(0~3)라 '만�
   {g:[{k:'make',t:4,n:3}],lim:50},{g:[{k:'trash',n:3},{k:'make',t:4,n:1}],lim:48,trash:7},{g:[{k:'make',t:6,n:1}],lim:62},{g:[{k:'whale',n:1}],lim:80}];
 function stageDef(n){if(n<STAGES.length)return STAGES[n];var L=n-STAGES.length+1,c=(L-1)%6,u=Math.floor((L-1)/6);/* 13단계부터 여섯 가지를 돌며 조금씩 어려워짐 */
   return [{g:[{k:'make',t:5,n:1+Math.floor(u/2)}],lim:48+u*6},{g:[{k:'make',t:4,n:3+u},{k:'eat',n:40+u*5}],lim:50+u*5},{g:[{k:'trash',n:4+u},{k:'make',t:5,n:1}],lim:55+u*5,trash:7},
-    {g:[{k:'score',n:4000+u*800}],lim:40+u*4},{g:[{k:'make',t:6,n:1+Math.floor(u/3)}],lim:58+u*6+Math.floor(u/3)*24},{g:[{k:'whale',n:1+Math.floor(u/4)}],lim:76+u*6+Math.floor(u/4)*36}][c]} /* 1.1.41(12/6 기록: 35단계 '6단계 물고기 2마리'를 1명이 5번 중 1번만 — 목표가 두 배로 뛰는데 물고기 수는 +6뿐) → 목표 수가 늘 때 물고기도 그만큼 더(6단계 1마리당 24 · 고래상어 1마리당 36) */
+    {g:[{k:'score',n:4000+u*800}],lim:40+u*4},{g:[{k:'make',t:6,n:1+Math.floor(u/3)}],lim:58+u*6+Math.floor(u/3)*24},{g:[{k:'whale',n:1}],lim:76+u*6}][c]} /* 1.1.44(12/16 기록: 42단계 '고래상어 2마리'에서 1명이 17번 연속 어항 넘침 — 물고기 수를 늘려도 어항이 먼저 참) → 고래상어 목표는 늘 1마리 */ /* 1.1.41(12/6 기록: 35단계 '6단계 물고기 2마리'를 1명이 5번 중 1번만 — 목표가 두 배로 뛰는데 물고기 수는 +6뿐) → 목표 수가 늘 때 물고기도 그만큼 더(6단계 1마리당 24 · 고래상어 1마리당 36) */
 function pzs(){if(!save.pzs)save.pzs={lv:0,st:{}};return save.pzs}
 function stageNext(){return pzs().lv+1}
 function gProg(q){return q.k==='make'?(PZ.made[q.t]||0):q.k==='eat'?PZ.eats:q.k==='trash'?PZ.trashOut:q.k==='whole'?PZ.whole:q.k==='whale'?PZ.whale:PZ.score}
@@ -178,7 +182,8 @@ function landAt(x,r){var y=L0.ay+L0.ah-r,hit=null;PZ.b.forEach(function(o){if(o.
 function keepSwap(){if(!PZ||PZ.end||PZ.swapped)return;if(PZ.keep<0){PZ.keep=PZ.cur;PZ.cur=PZ.nxt;PZ.nxt=pickW(dropW())}else{var k=PZ.keep;PZ.keep=PZ.cur;PZ.cur=k}PZ.swapped=true;PZ.keeps++;snd('tap');hp('swap')}
 /* 위 점수 카드 폭: 좁은 폰(360px)에선 보관 · 다음 동그라미와 안 겹치게 줄임 */
 function hudCW(){return Math.max(110,Math.min(150,L0.W-244))}
-function keepPos(){var cw=hudCW(),ty=Math.max(34,L0.ay-166);return {x:Math.max(86,L0.W/2-cw/2-42),y:ty+20,r:30}}
+function hudTy(){return Math.max(34,Math.round((L0.sat||0)+12),L0.ay-166)}
+function keepPos(){var cw=hudCW(),ty=hudTy();return {x:Math.max(86,L0.W/2-cw/2-42),y:ty+20,r:30}}
 function drop(){if(!PZ||PZ.end||PZ.cool>0)return;if(PZ.md==='s'&&PZ.drops>=PZ.lim)return;var t=PZ.cur,r=R(t),x=Math.max(L0.ax+r,Math.min(L0.ax+L0.aw-r,PZ.aim));
   PZ.b.push({x:x,y:L0.dropY,vx:0,vy:40,r:r,t:t,face:Math.random()<.5?-1:1,ph:Math.random()*6,age:0,m:false,belly:0});PZ.cur=PZ.nxt;PZ.nxt=pickW(dropW());PZ.swapped=false;
   /* 쓰레기: 25번째부터, 처음엔 14번마다 → 갈수록 7번마다까지. 아무도 못 먹고 쌓임 · 옆에서 물고기가 자라면 치워짐 */if(PZ.drops+1>=PZ.trashAt){var tr0=R(1)*1.05,tx=L0.ax+tr0+Math.random()*(L0.aw-tr0*2);var tro={x:tx,y:L0.dropY-20,vx:(Math.random()-.5)*60,vy:60,r:tr0,t:-1,face:1,ph:0,age:0,m:true,belly:0,rot:Math.random()*6};PZ.b.push(tro);if(!PZ.trHint){PZ.trHint=1;var pz0=PZ;setTimeout(function(){if(PZ===pz0&&!tro.dead)trashHint(tro)},1300)}PZ.trashIn++;PZ.trashAt=PZ.drops+1+(PZ.trGap||Math.max(7,14-Math.floor(PZ.drops/30)))}PZ.cool=.45;PZ.drops++;try{eatHint()}catch(_e){}snd('drop');hp('drop');if(PZ.md==='c'&&PZ.drops%5===0)snap()}
@@ -204,7 +209,7 @@ var BK={};function bake(W,H){var ks=['bg','coral','fan','shell','star'],key=W+'x
 function draw(now){var W=L0.W,H=L0.H,i;g.setTransform(DPR,0,0,DPR,0,0);
   /* 12/2 늑구 '퍼즐 렉걸려' → 안 움직이는 배경 · 어항은 한 번만 그려 두고 매 프레임엔 붙이기만(그림 확대 · 그라데이션을 매번 다시 그리던 것) */var bgi=art('bg');bake(W,H);g.drawImage(BK.a,0,0,W,H);
   /* 빛줄기 */g.save();g.globalCompositeOperation='lighter';for(i=0;i<4;i++){var lx=W*(.15+i*.25)+Math.sin(now/2600+i)*20;var lg=g.createLinearGradient(0,0,0,H*.8);lg.addColorStop(0,'rgba(255,255,255,.10)');lg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=lg;g.beginPath();g.moveTo(lx-14,0);g.lineTo(lx+14,0);g.lineTo(lx+70,H*.8);g.lineTo(lx-10,H*.8);g.closePath();g.fill()}g.restore();
-  /* 위: 점수 카드(가운데) · 다음(오른쪽) */var ty=Math.max(34,L0.ay-166);var cw=hudCW();uiCard(W/2-cw/2,ty-8,cw,56,18);g.textAlign='center';if(PZ.md==='s')goalCard(W/2,ty);else{g.fillStyle='#16324A';g.font='900 28px Jua,sans-serif';g.fillText(nfs(Math.round(PZ.shown)),W/2,ty+24);g.font='700 12px Jua,sans-serif';g.fillStyle='#E08A1E';g.fillText('👑 '+nfs(Math.max(sv().best,PZ.score)),W/2,ty+41)}
+  /* 위: 점수 카드(가운데) · 다음(오른쪽) */var ty=hudTy();var cw=hudCW();uiCard(W/2-cw/2,ty-8,cw,56,18);g.textAlign='center';if(PZ.md==='s')goalCard(W/2,ty);else{g.fillStyle='#16324A';g.font='900 28px Jua,sans-serif';g.fillText(nfs(Math.round(PZ.shown)),W/2,ty+24);g.font='700 12px Jua,sans-serif';g.fillStyle='#E08A1E';g.fillText('👑 '+nfs(Math.max(sv().best,PZ.score)),W/2,ty+41)}
   var nx=Math.min(W-86,W/2+cw/2+42),ny=ty+20;g.save();g.beginPath();g.arc(nx,ny+3,30,0,7);g.fillStyle='#16324A';g.fill();g.beginPath();g.arc(nx,ny,30,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2.5;g.strokeStyle='#16324A';g.stroke();g.restore();fish(nx,ny+3,PZ.nxt,20,1);g.fillStyle='#16324A';g.fillText(fitT(tr('다음'),34,900,11,7),nx,ny-17);
   var KP=keepPos();g.save();g.globalAlpha=PZ.swapped?.55:1;g.beginPath();g.arc(KP.x,KP.y+3,30,0,7);g.fillStyle='#16324A';g.fill();g.beginPath();g.arc(KP.x,KP.y,30,0,7);g.fillStyle=PZ.keep<0?'#FFF4D6':'#fff';g.fill();g.lineWidth=2.5;g.strokeStyle='#16324A';g.stroke();if(PZ.keep>=0)fish(KP.x,KP.y+3,PZ.keep,20,1);else{g.fillStyle='rgba(22,50,74,.45)';g.font='900 20px sans-serif';g.fillText('⇅',KP.x,KP.y+10)}g.fillStyle='#16324A';g.fillText(fitT(holdLb(),34,900,11,7),KP.x,KP.y-17);g.restore();
   /* 어항(구워 둔 것) */var ax=L0.ax,ay=L0.ay,aw=L0.aw,ah=L0.ah;g.drawImage(BK.b,0,0,W,H);
@@ -220,13 +225,16 @@ function draw(now){var W=L0.W,H=L0.H,i;g.setTransform(DPR,0,0,DPR,0,0);
     else if(f.k==='ring'){g.globalAlpha=1-k;g.strokeStyle=f.col||'#FFE07A';g.lineWidth=5*(1-k)+1;g.beginPath();g.arc(f.x,f.y,f.r*(.6+k*.7),0,7);g.stroke()}
     else if(f.k==='bub'){g.globalAlpha=(1-k)*.9;var bi=art('bub'),yy=f.y-f.vy*k,ss=f.s*(1+k*.5);if(bi)g.drawImage(bi,f.x-ss,yy-ss,ss*2,ss*2);else{g.beginPath();g.arc(f.x,yy,ss,0,7);g.strokeStyle='#fff';g.stroke()}}
     else if(f.k==='burst'){var bu=art('burst');g.globalAlpha=1-k;g.globalCompositeOperation='lighter';var rs=f.r*(.6+k*.8);if(bu)g.drawImage(bu,f.x-rs,f.y-rs,rs*2,rs*2)}g.restore();return true});
-  /* 아래: 먹이사슬 줄 — 누가 누구를 먹는지 *//* 12/2 먹이사슬 줄 크게: 물고기 아이콘 30→최대 42 · 지금까지 키운 가장 큰 단계에 금빛 테 · 아직 못 키운 단계는 흐리게 */var gap=8,fs=Math.max(22,Math.min(42,(W-40)/TIERS.length-gap,H-(ay+ah)-62)),pw=TIERS.length*(fs+gap)+20,ph=fs+44,fy=ay+ah+12+30+fs/2;
-  g.save();rr(W/2-pw/2,fy-fs/2-30,pw,ph,18);g.fillStyle='rgba(6,34,70,.62)';g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(255,255,255,.22)';g.stroke();g.restore();
-  g.fillStyle='#fff';g.textAlign='center';g.fillText(fitT(tr('한 단계 큰 물고기가 바로 아래 물고기를 먹어요'),pw-24,700,13,9),W/2,fy-fs/2-11);
-  for(i=0;i<TIERS.length;i++){var fx0=W/2+(i-(TIERS.length-1)/2)*(fs+gap),got=i<=PZ.top;
+  /* 아래: 먹이사슬 줄 — 누가 누구를 먹는지 *//* 12/2 먹이사슬 줄 크게: 물고기 아이콘 30→최대 42 · 지금까지 키운 가장 큰 단계에 금빛 테 · 아직 못 키운 단계는 흐리게 *//* 1.1.44 가로 화면: 어항 오른쪽에 4개씩 두 줄 */
+  var land=L0.land,gap=8,per=land?4:TIERS.length,fs,pw,ph,cx,top0;
+  if(land){fs=Math.max(22,Math.min(42,(W-(ax+aw)-52)/per-gap));pw=per*(fs+gap)+20;ph=2*(fs+14)+40;cx=Math.min(W-16-pw/2,(ax+aw+W)/2);top0=Math.round(ay+ah/2-ph/2)}
+  else{fs=Math.max(22,Math.min(42,(W-40)/TIERS.length-gap,H-(ay+ah)-62));pw=TIERS.length*(fs+gap)+20;ph=fs+44;cx=W/2;top0=ay+ah+12}
+  g.save();rr(cx-pw/2,top0,pw,ph,18);g.fillStyle='rgba(6,34,70,.62)';g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(255,255,255,.22)';g.stroke();g.restore();
+  g.fillStyle='#fff';g.textAlign='center';g.fillText(fitT(tr('한 단계 큰 물고기가 바로 아래 물고기를 먹어요'),pw-24,700,13,9),cx,top0+19);
+  for(i=0;i<TIERS.length;i++){var cI=i%per,rI=Math.floor(i/per),fx0=cx+(cI-(per-1)/2)*(fs+gap),fy=top0+30+fs/2+rI*(fs+14),got=i<=PZ.top;
     if(i===PZ.top){g.save();g.beginPath();g.arc(fx0,fy+2,fs/2+4,0,7);g.fillStyle='rgba(255,224,122,.28)';g.fill();g.lineWidth=2.5;g.strokeStyle='#FFE07A';g.stroke();g.restore()}
     fish(fx0,fy+2,i,fs/2,1,got?1:.32);
-    if(i<TIERS.length-1){g.fillStyle=got&&i<PZ.top?'rgba(255,255,255,.9)':'rgba(255,255,255,.45)';g.font='900 13px sans-serif';g.fillText('›',fx0+fs/2+gap/2,fy+7)}}
+    if(i<TIERS.length-1&&cI<per-1){g.fillStyle=got&&i<PZ.top?'rgba(255,255,255,.9)':'rgba(255,255,255,.45)';g.font='900 13px sans-serif';g.fillText('›',fx0+fs/2+gap/2,fy+7)}}
   if(PZ.shown<PZ.score)PZ.shown=Math.min(PZ.score,PZ.shown+Math.max(1,(PZ.score-PZ.shown)*.18))}
 /* 손가락: 어디든 누르고 좌우로 움직여 겨누기 · 떼면 떨어뜨림 */
 function pt(e){var t=e.touches&&e.touches[0]||e.changedTouches&&e.changedTouches[0]||e;return {x:t.clientX,y:t.clientY}}
@@ -257,7 +265,8 @@ var pzHid=0;document.addEventListener('visibilitychange',function(){try{if(docum
 function fresh(md,lv){var o={md:md||'c',lv:lv||0,b:[],fx:[],score:0,shown:0,drops:0,eats:0,grows:0,whale:0,whole:0,trashIn:0,trashOut:0,trashAt:25,trGap:0,keep:-1,swapped:false,keeps:0,top:0,seen:3,chain:0,lastM:0,cool:0,danger:0,hold:false,end:false,aim:L0.W/2,t0:Date.now(),cur:pickW([1,1]),nxt:pickW(DROPW),made:[],goals:null,lim:0};
   if(o.md==='s'){var d=stageDef(o.lv);o.goals=d.g;o.lim=d.lim;if(d.trash){o.trashAt=6;o.trGap=d.trash}}return o}
 function start(md,lv){build();md=md||'c';var run=md==='c'&&save.pzRun&&save.pzRun.s?save.pzRun:null;
-  if(!run&&typeof useEnergy==='function'&&!useEnergy()){try{noEnergy()}catch(e){}return}
+  if(!run&&pzFree()){save.pzFreeD=pzDay();try{persist()}catch(e){}try{crumb('pzFree')}catch(e){}} /* 1.1.44 하루 첫 판은 ⚡ 없이 */
+  else if(!run&&typeof useEnergy==='function'&&!useEnergy()){try{noEnergy()}catch(e){}return}
   try{var mp=$('modePick');if(mp)mp.hidden=true}catch(e){}menuClose();el.hidden=false;lay();
   PZ=fresh(md,md==='s'?(lv||stageNext()):0);if(run)restore(run);
   cancelAnimationFrame(raf);lastT=0;raf=requestAnimationFrame(frame);
@@ -273,7 +282,9 @@ function card(){var mp=document.getElementById('modePick');if(!mp||document.getE
   var b=document.createElement('button');b.className='mcard puz';b.id='mpPuz';b.type='button';
   b.innerHTML='<i class="mc-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="34" rx="7" fill="#DFF3FF" stroke="#16324A" stroke-width="3"/><circle cx="16" cy="34" r="5" fill="#9ADCF7" stroke="#16324A" stroke-width="2.5"/><circle cx="27" cy="31" r="8" fill="#FFB27A" stroke="#16324A" stroke-width="2.5"/><circle cx="20" cy="18" r="4" fill="#9ADCF7" stroke="#16324A" stroke-width="2.5"/><path d="M20 24v3" stroke="#16324A" stroke-width="2.5" stroke-linecap="round"/></svg></i><span class="mc-tx"><b>'+tr('먹이사슬 퍼즐')+'</b><span class="mc-sub">'+tr('작은 물고기를 먹여 고래상어까지 키워요')+'</span></span><i class="mc-go" aria-hidden="true">›</i><span class="mc-foot"><em class="mc-meta" id="mpPuzMeta"></em><em class="mc-cost">⚡1</em></span><em class="mcbeta">'+tr('새 모드')+'</em>';
   row.parentNode.insertBefore(b,row);b.addEventListener('click',menu);meta()}
-function meta(){var m=document.getElementById('mpPuzMeta');if(m){var s=sv(),lv=pzs().lv;m.textContent=save.pzRun&&save.pzRun.s?tr('이어 하기')+' · '+nfs(save.pzRun.s.score):s.best>0||lv?(s.best>0?tr('최고 기록')+' '+nfs(s.best):'')+(s.best>0&&lv?' · ':'')+(lv?fm('스테이지 {n}',{n:lv}):''):tr('처음 도전해 보세요')}}
+function pzDay(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function pzFree(){return save.pzFreeD!==pzDay()}
+function meta(){try{var cc=document.querySelector('#mpPuz .mc-cost');if(cc)cc.textContent=pzFree()?'⚡0':'⚡1'}catch(e){}var m=document.getElementById('mpPuzMeta');if(m){var s=sv(),lv=pzs().lv;m.textContent=save.pzRun&&save.pzRun.s?tr('이어 하기')+' · '+nfs(save.pzRun.s.score):s.best>0||lv?(s.best>0?tr('최고 기록')+' '+nfs(s.best):'')+(s.best>0&&lv?' · ':'')+(lv?fm('스테이지 {n}',{n:lv}):''):tr('처음 도전해 보세요')}}
 function hook(){card();var mp=document.getElementById('modePick');if(mp&&!mp.__pz){mp.__pz=1;new MutationObserver(function(){if(!mp.hidden){card();meta()}}).observe(mp,{attributes:true,attributeFilter:['hidden']})}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else setTimeout(hook,0);
 /* ===== 랭킹 보드 다섯째 탭 '퍼즐'(mode 'puz') =====

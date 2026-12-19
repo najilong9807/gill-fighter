@@ -1,18 +1,21 @@
 /* ===== 되돌리기 · 바로 옆에 짓기 · 프롤로그 · 길잡이 화살표 ===== */
 /* --- ↶ 되돌리기: 짓기 · 업그레이드 · 도로 · 구역 · 장식 · 철거 · 영토 확장을 1분 안에는 되돌려요(쓴 진주 · 보석도 환급) --- */
 var UNDO=[],ACT=null;
-(function(){var _a=WAL.add;WAL.add=function(k,n){if(ACT)ACT.d[k]=(ACT.d[k]||0)+n;_a(k,n)}})();
+(function(){var _a=WAL.add;WAL.add=function(k,n){if(ACT)ACT.d[k]=(ACT.d[k]||0)+n;else if(n<0){var e=undoOk();if(e)e.d[k]=(e.d[k]||0)+n}_a(k,n)}})();
+/* 1.1.43 늑구 '되돌리기 하면 썼던 자원 반환을 안 함'(보석으로 바로 완료한 뒤): 되돌리기는 마을(G)을 통째로 그때로 돌리는데, 짓기 뒤 따로 쓴 보석(바로 완료 · 확인 창 뒤 결제)은
+   기록에 안 남아 공사만 사라지고 보석은 그대로였음 → 되돌릴 수 있는 동안(1분) 마을에서 쓴 진주 · 보석은 모두 그 기록에 더해서 함께 돌려줌 */
 function pushUndo(lab){var e={lab:lab,g:JSON.stringify(G),d:{},at:NOW()};UNDO.push(e);if(UNDO.length>12)UNDO.shift();ACT=e;return e}
 function endAct(){var e=ACT;ACT=null;if(e&&e.g===JSON.stringify(G)&&!Object.keys(e.d).length)UNDO.pop();undoBtn()}
 function undoOk(){var e=UNDO[UNDO.length-1];return e&&NOW()-e.at<60000?e:null}
-function doUndo(){var e=undoOk();if(!e){toast('되돌릴 게 없어요');return}UNDO.pop();ACT=null;for(var k in e.d)if(k==='pearl'||k==='gem')WAL.add(k,-e.d[k]);G=JSON.parse(e.g);occ();cityF=0;POPS={};SEL=null;GH=null;$('place').hidden=true;closePanel();save();snd('pop');toast('↶ '+e.lab+' 되돌렸어요');undoBtn()}
+function doUndo(){var e=undoOk();if(!e){toast('되돌릴 게 없어요');return}UNDO.pop();ACT=null;UNDOING=1;try{for(var k in e.d)if(k==='pearl'||k==='gem')WAL.add(k,-e.d[k])}finally{UNDOING=0}G=JSON.parse(e.g);occ();cityF=0;POPS={};SEL=null;GH=null;$('place').hidden=true;closePanel();save();snd('pop');toast('↶ '+e.lab+' 되돌렸어요');undoBtn()}
 function undoBtn(){var e=undoOk(),b=$('bUndo');if(!b)return;b.hidden=!e;if(e)b.innerHTML='↶<small>'+e.lab+'</small>'}
 /* 1.1.32 마을 점검: 되돌리기 중복 받기 막기 — 되돌리기 기록이 있는 동안 지갑에 진주 · 보석이 '들어오면'(받기 · 주문 · 도장 · 의뢰) 또는 마을 밖으로 무언가 나가거나(공방 → 수족관) 들어오면(재료 상자) 되돌리기 기록을 지움.
    전엔 G 만 1분 전으로 돌아가고 그 사이 받은 진주 · 보석은 지갑에 남아, 같은 보상을 계속 다시 받을 수 있었음 */
 /* 저장에 모르는 건물(없앤 건물 · 옛 판 복원)이 있어도 마을이 안 켜지는 일 없게 */
 var _ratesG=rates;rates=function(b){try{return _ratesG(b)}catch(e){return {}}};
 function undoClear(){if(!UNDO.length)return;UNDO=[];ACT=null;try{undoBtn()}catch(e){}}
-(function(){var _b=WAL.add;WAL.add=function(k,n){if(!ACT&&n>0)undoClear();return _b(k,n)}})();
+var UNDOING=0; /* 1.1.43: 되돌리기가 돌려주는 진주 · 보석은 '들어온 돈'으로 보지 않음 — 전엔 첫 ↶ 의 환급이 남은 되돌리기 기록을 다 지워, 두 번 연달아 되돌릴 수 없었음(두 번째는 '되돌릴 게 없어요') */
+(function(){var _b=WAL.add;WAL.add=function(k,n){if(!ACT&&!UNDOING&&n>0)undoClear();return _b(k,n)}})();
 $('bUndo').onclick=doUndo;$('bUndo2').onclick=function(){FLOATU=null;doUndo()};
 
 /* --- 짓기: 카드를 누르면 화면 가운데에서 가장 가까운 빈자리(도로 옆)에 바로 놓이고, 끌어서 옮겨요 --- */

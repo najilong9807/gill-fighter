@@ -20,3 +20,11 @@ var aliveSnapFG=aliveSnap;aliveSnap=function(h){aliveSnapFG(h);try{var o=JSON.pa
    ② 친구 수족관: 지금까지 '공개'만 세서 아무도 안 여는지 · 열어도 볼 게 없는지 몰랐음 → tkList(목록 열기) · tkFind(닉네임 찾기) · tkVisit(놀러 가기) · tkHeart(하트) */
 (function(){function hook(){var o=window.GF_CITY_EV;if(!o)return false;if(o.__g46)return true;var w=function(k,n){if(k==='guest'||k==='gtip'){try{msEv(k==='guest'?'cityGuest':'cityTip',n||1)}catch(e){}return}return o.apply(this,arguments)};w.__g46=1;window.GF_CITY_EV=w;return true}if(!hook())setTimeout(hook,0)})();
 var lbReq46=lbReq;lbReq=function(path){try{var K={'rpc/gf_tank_list':'tkList','rpc/gf_tank_find':'tkFind','rpc/gf_tank_get':'tkVisit','rpc/gf_tank_heart':'tkHeart'}[path];if(K)msEv(K)}catch(e){}return lbReq46.apply(this,arguments)};
+/* 1.1.46 결제 기록(하루 요약 ms 에 횟수만 · 누구인지 · 금액 없음) — 12/19 구조 검토: 상품은 있는데 상점 · 결제 기록이 하나도 없어 전환율을 알 수 없었음
+   shopOpen(상점 탭) · iapLoad/iapNone(가게 상품 정보를 받아 왔는지, 실행마다 한 번) · iapTry_<상품>(결제 창 열기) · iapOk_<상품>(지급) · iapNo_<상품>(취소 · 실패 · 대기, 30초 안에 지급 없음) · iapRestore_<상품>(앱 켤 때 마무리 안 된 거래 지급) */
+var showTab46=showTab;showTab=function(p){try{if(p==='sea'&&page!=='sea')msEv('shopOpen')}catch(e){}return showTab46.apply(this,arguments)};
+var IAP46=null;function iapK(id){return String(id||'').split('.').pop().replace(/[^a-z0-9]/gi,'').slice(0,16)||'x'}
+var iapBuy46=iapBuy;iapBuy=function(pk){try{if(pk&&pk.id&&iapNative()&&!IAP.busy){IAP46={k:iapK(pk.id),id:pk.id,t:Date.now(),ok:0};msEv('iapTry_'+IAP46.k)}}catch(e){}return iapBuy46.apply(this,arguments)};
+var iapGrant46=iapGrant;iapGrant=function(tx){try{if(tx&&tx.transactionId&&!(save.iapDone&&save.iapDone[String(tx.transactionId)])){var k=iapK(tx.productIdentifier);if(IAP46&&!IAP46.ok&&IAP46.id===tx.productIdentifier){IAP46.ok=1;msEv('iapOk_'+k)}else msEv('iapRestore_'+k)}}catch(e){}return iapGrant46.apply(this,arguments)};
+setInterval(function(){try{var o=IAP46;if(o&&!o.ok&&!o.chk&&!IAP.busy&&Date.now()-o.t>1500){o.chk=1;setTimeout(function(){if(!o.ok)msEv('iapNo_'+o.k);if(IAP46===o)IAP46=null},30000)}}catch(e){}},1000);
+setTimeout(function(){try{if(iapNative()){var n=Object.keys(IAP.prod||{}).length;msEv(n?'iapLoad':'iapNone')}}catch(e){}},25000);

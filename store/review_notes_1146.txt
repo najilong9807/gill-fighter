@@ -1,3 +1,4 @@
 What's new in 1.1.46 (no new accounts, permissions, SDKs, tracking, data collection or in-app purchase products):
 - Stability fix for the very first game after a fresh install: during the first 20 seconds of that game, optional high-resolution artwork is loaded a little later to reduce memory and loading spikes. Gameplay, rewards and prices are unchanged.
 - How to check: install fresh, open the app; the tutorial game starts automatically.
+- Food Chain Puzzle feedback only: chain sounds rise in pitch, the screen shakes briefly when a big fish grows, and flashes when a whale shark forms. Scoring and rewards are unchanged. How to see it: Play > Food Chain Puzzle.

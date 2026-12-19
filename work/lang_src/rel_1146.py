@@ -1,4 +1,4 @@
-# 1.1.46 첫 판 가볍게 + 꺼짐 기록 보강 + 퍼즐 손맛(next-1145) (12/19). 게임 안 소식(NEWS)은 넣지 않음(보이는 기능 변화 없음).
+# 1.1.46 첫 판 가볍게 + 꺼짐 기록 보강 + 퍼즐 손맛(next-1145) + 마을 구경 손님(guest.js) (12/19). 게임 안 소식(NEWS)은 넣지 않음(보이는 기능 변화 없음).
 # 스토어 새 소식 store/whatsnew_1146.json(1줄) · 심사 메모 store/review_notes_1146.txt · --bump 로 버전 1.1.45 → 1.1.46
 # 저장소 맨 위에서 python3 work/lang_src/rel_1146.py --bump → python3 work/parts/parts_inject.py → python3 work/tools/addsync2.py
 import json,sys
@@ -74,14 +74,51 @@ P={
 'zht':'食物鏈拼圖：連鎖越多音調越高，大魚長大時畫面輕晃，鯨鯊出現時畫面閃光',
 }
 assert len(P)==33
+V={
+'ko':'마을: 꾸민 장식을 보러 구경 손님이 찾아와요 · 감탄하는 손님을 누르면 팁 진주',
+'en':'Town: visitors now come to admire your decorations · tap an admiring visitor for a pearl tip',
+'ja':'町：飾りを見に見物のお客さんが来ます · 感心しているお客さんをタップすると真珠のチップ',
+'es':'Pueblo: ahora vienen visitantes a admirar tus adornos · toca a uno para recibir una propina de perlas',
+'vi':'Làng: khách đến ngắm đồ trang trí của bạn · chạm vào khách đang trầm trồ để nhận tiền boa ngọc trai',
+'ar':'القرية: يأتي زوار للإعجاب بزيناتك · المس زائرًا معجبًا لتحصل على إكرامية من اللآلئ',
+'ca':'Poble: ara venen visitants a admirar les teves decoracions · toca\'n un per rebre una propina de perles',
+'cs':'Městečko: návštěvníci teď chodí obdivovat tvé dekorace · klepni na ně a dostaneš perlové spropitné',
+'da':'By: besøgende kommer nu for at beundre din pynt · tryk på en for perle-drikkepenge',
+'de':'Dorf: Besucher bestaunen jetzt deine Deko · tippe einen an für Perlen-Trinkgeld',
+'el':'Χωριό: επισκέπτες έρχονται να θαυμάσουν τα στολίδια σου · πάτησέ τους για φιλοδώρημα σε μαργαριτάρια',
+'fi':'Kylä: vierailijat tulevat ihailemaan koristeitasi · napauta vierailijaa saadaksesi helmitippiä',
+'fr':'Village : des visiteurs viennent admirer tes décorations · touche-les pour un pourboire en perles',
+'he':'כפר: מבקרים באים להתפעל מהקישוטים שלך · הקש על מבקר כדי לקבל טיפ בפנינים',
+'hi':'गाँव: मेहमान अब आपकी सजावट देखने आते हैं · तारीफ़ करते मेहमान को छूकर मोती की टिप पाएँ',
+'hr':'Selo: posjetitelji sada dolaze diviti se tvojim ukrasima · dodirni ih za napojnicu u biserima',
+'hu':'Falu: látogatók jönnek megcsodálni a díszeidet · koppints rájuk gyöngy borravalóért',
+'id':'Desa: pengunjung datang mengagumi dekorasimu · ketuk pengunjung untuk tip mutiara',
+'it':'Villaggio: arrivano visitatori ad ammirare le tue decorazioni · toccali per una mancia in perle',
+'ms':'Kampung: pelawat datang mengagumi hiasan anda · ketik pelawat untuk tip mutiara',
+'nl':'Dorp: bezoekers komen je versiering bewonderen · tik erop voor een parelfooi',
+'no':'Landsby: besøkende kommer for å beundre pynten din · trykk på dem for perletips',
+'pl':'Wioska: goście przychodzą podziwiać twoje dekoracje · stuknij gościa, by dostać napiwek w perłach',
+'pt':'Vila: visitantes vêm admirar suas decorações · toque em um para ganhar gorjeta em pérolas',
+'ro':'Sat: vizitatorii vin să-ți admire decorațiunile · atinge-i pentru un bacșiș în perle',
+'ru':'Городок: гости приходят полюбоваться твоими украшениями · нажми на гостя, чтобы получить чаевые жемчугом',
+'sk':'Mestečko: návštevníci prichádzajú obdivovať tvoje dekorácie · ťukni na nich a dostaneš perlové prepitné',
+'sv':'By: besökare kommer för att beundra din dekor · tryck på dem för pärldricks',
+'th':'หมู่บ้าน: ผู้มาเยือนแวะมาชมของตกแต่ง · แตะผู้มาเยือนที่กำลังชื่นชมเพื่อรับทิปเป็นไข่มุก',
+'tr':'Kasaba: ziyaretçiler süslerini hayranlıkla izlemeye geliyor · inci bahşişi için onlara dokun',
+'uk':'Містечко: гості приходять помилуватися твоїми прикрасами · торкнися гостя, щоб отримати чайові перлинами',
+'zhs':'小镇：观光客会来欣赏你的装饰 · 点一下正在赞叹的观光客可获得珍珠小费',
+'zht':'小鎮：觀光客會來欣賞你的裝飾 · 點一下正在讚嘆的觀光客可獲得珍珠小費',
+}
+assert len(V)==33
 LOC={'ar-SA':'ar','de-DE':'de','en-AU':'en','en-CA':'en','en-GB':'en','en-US':'en','es-ES':'es','es-MX':'es','fr-CA':'fr','fr-FR':'fr','nl-NL':'nl','pt-BR':'pt','pt-PT':'pt','zh-Hans':'zhs','zh-Hant':'zht'}
 old=json.load(open('store/whatsnew_1145.json',encoding='utf-8'));o={}
-for loc in old:k=LOC.get(loc,loc);o[loc]='- '+P[k]+'\n- '+L[k]
+for loc in old:k=LOC.get(loc,loc);o[loc]='- '+V[k]+'\n- '+P[k]+'\n- '+L[k]
 json.dump(o,open('store/whatsnew_1146.json','w',encoding='utf-8'),ensure_ascii=False,indent=1);print('whatsnew',len(o))
 open('store/review_notes_1146.txt','w',encoding='utf-8').write("""What's new in 1.1.46 (no new accounts, permissions, SDKs, tracking, data collection or in-app purchase products):
 - Stability fix for the very first game after a fresh install: during the first 20 seconds of that game, optional high-resolution artwork is loaded a little later to reduce memory and loading spikes. Gameplay, rewards and prices are unchanged.
 - How to check: install fresh, open the app; the tutorial game starts automatically.
 - Food Chain Puzzle feedback only: chain sounds rise in pitch, the screen shakes briefly when a big fish grows, and flashes when a whale shark forms. Scoring and rewards are unchanged. How to see it: Play > Food Chain Puzzle.
+- Town visitors (offline, no other players involved): a visitor fish occasionally swims to one of the player's own decorations and shows a reaction bubble; tapping it gives a small pearl tip (up to 10 per day). No new data is sent or shared. How to see it: Town tab after Town Hall Lv.2 with at least one decoration placed.
 """);print('review notes')
 if '--bump' in sys.argv:
     pa=json.load(open('patch_add.json',encoding='utf-8'));p='work/index.html';s=open(p,encoding='utf-8').read()

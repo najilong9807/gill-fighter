@@ -1,5 +1,5 @@
 /* 아가미파이터 안드로이드 전용 보정 (빌드 때 ci/android_prep.py 가 게임 본문 스크립트 맨 끝, 같은 범위 안에 넣는다. iOS 빌드에는 들어가지 않음)
-   ① 뒤로가기 버튼  ② 결제(소비 · 확인 · 대기 거래)  ③ 스토어 주소를 구글 플레이로  ④ 문구  ⑤ 애플 전용 단추  ⑥ 새 버전 안내  ⑦ 광고 단위 ID  ⑧ 아동용 광고 설정(가족 정책) */
+   ① 뒤로가기 버튼  ② 결제(소비 · 확인 · 대기 거래)  ③ 스토어 주소를 구글 플레이로  ④ 문구  ⑤ 애플 전용 단추  ⑥ 새 버전 안내  ⑦ 광고 단위 ID  ⑧ 아동용 광고 설정(가족 정책)  ⑨ 닉네임 필터 강화 */
 (function(){
   var C=window.Capacitor;
   try{if(!(C&&C.getPlatform&&C.getPlatform()==='android'))return}catch(e){return}
@@ -106,4 +106,42 @@
     }
   }catch(e){cr('aad:kidErr')}
   window.GF_ANDROID_KID=function(){try{var a=typeof adNative==='function'?adNative():null;return {adNative:!!(a&&a.__gfKid===1),plugins:!!(C.Plugins.AdMob&&C.Plugins.AdMob.__gfKid===1),opts:KID}}catch(e){return null}}; /* 시험용 */
+
+  /* ⑨ 닉네임 필터 강화(가족 정책): 게임의 badName 은 입력 경고 · 내 이름 · 순위표 · 대전 상대 이름에 모두 쓰인다.
+        여기서 감싸 (가) 욕설 · 성적 표현 낱말을 늘리고(여러 언어) (나) 0→o 같은 숫자 바꿔 쓰기 · 전각 글자 우회를 잡고
+        (다) 전화번호 · 이메일 · 주소(URL) · 메신저 아이디 같은 개인정보 노출을 막는다. 걸리면 게임이 '물고기'로 바꿔 보여 준다. */
+  try{if(typeof badName==='function'&&!badName.__gf9){
+    var NB=['씹','씨빨','시빨','썅','쌍놈','쌍년','창녀','걸레','느개비','니애미','앰창','엄창','염병','옘병','김치녀','보빨','꼬추','야짤','벗방','자살','죽어','죽여','뒤져','디져',
+      'sibal','ssibal','tlqkf','qudtls','whssk','rotorl',
+      'asshole','bastard','retard','faggot','motherf','wtf','stfu','suicide','killyou','penis','vagina','boobs','tits','naked','hentai','milf','jizz','dildo','blowjob','handjob','orgasm','fck','phuck','biatch','terrorist',
+      'mierda','pendejo','cabron','joder','coño','caralho','scheisse','scheiße','fotze','wichser','putain','salope','connard','cazzo','stronzo','vaffanculo','kurwa','pizda','blyat','блять','сука','хуй','пизд','ебат','sikerim','orospu','siktir','死ね','ちんこ','まんこ','ちんぽ','セックス','傻逼','操你','他妈','鸡巴'];
+    /* 짧아서 다른 낱말 안에 잘 섞이는 것(성기사 · 한남동 · 메갈로돈 · instant · thorny · Nudel 등)은 이름 전체가 같을 때만 막는다 */
+    var NX=['성기','등신','한남','메갈','자위','살인','디코','insta','horny','nude','kys','puta','thot','foda','kkk','merda','merde','naver'];
+    /* 정상 낱말 속에 욕이 끼어 있는 경우(Grape · Shiitake · Merdeka · Canaveral 등)는 먼저 지우고 검사한다 */
+    var OK=['grape','drape','scrape','therap','shiitake','merdeka','canaveral','kkkk'];
+    var NP=['kakao','katalk','카톡','카카오','오픈채팅','오픈톡','instagram','인스타','tiktok','틱톡','discord','디스코드','telegram','텔레그램','snapchat','스냅챗','whatsapp','wechat','위챗','youtube','유튜브','facebook','페북','twitch','트위치','gmail','네이버','번호','전화','폰번','주소','공일공','디엠'];
+    var LT={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','8':'b','@':'a','$':'s','а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','к':'k','і':'i','ѕ':'s'};
+    var nz=function(s){s=String(s||'');try{s=s.normalize('NFKC')}catch(e){}return s.toLowerCase().replace(/[\u200b-\u200f\u2060\ufeff\u00ad]/g,'')};
+    var RL=null;try{RL=new RegExp('[^\\p{L}]','gu')}catch(e){}
+    var lt=function(s){return RL?s.replace(RL,''):s.replace(/[\s\d!-\/:-@\[-`{-~]/g,'').replace(/[\ud800-\udfff\u2600-\u27bf\ufe0f]/g,'')};
+    var rp=function(s){return s.replace(/(.)\1+/g,'$1')};                                          /* 낱말 목록용 */
+    var r3=function(s){return s.replace(/(.)\1{2,}/g,'$1')};                                      /* 이름: 세 번 이상 반복만 줄임(fuuuck → fuck, Fuuka 는 그대로) */
+    var ok=function(v){for(var i=0;i<OK.length;i++)v=v.split(OK[i]).join('|');return v};
+    var lk=function(s){return s.replace(/[0134578@$аеорсухкіѕ]/g,function(c){return LT[c]})};
+    var prep=function(L){var o=[],i,w;for(i=0;i<L.length;i++){w=lt(nz(L[i]));if(!w)continue;o.push(w);if(rp(w)!==w&&rp(w).length>=5)o.push(rp(w))}return o};
+    var WS=prep(BAD_WORDS.concat(NB,NP)),WX=prep(NX),cache={},cn=0;
+    var chk=function(n){
+      var s=nz(n);if(!s)return false;
+      if(/@|https?|www\.|\.(com|net|org|kr|io|me|gg|ly)\b/.test(s))return true;            /* 이메일 · 주소 */
+      if((s.match(/[0-9]/g)||[]).length>=5)return true;                                      /* 전화번호 같은 긴 숫자 */
+      if(/insta(?![a-z])|(^|[^a-z])(ig|dc|kt)[_.:]/.test(s))return true;                     /* insta_아이디 · ig:아이디 */
+      var a=ok(lt(s)),b=ok(lt(lk(s))),V=[a,b,r3(a),r3(b)],i,j;
+      for(j=0;j<V.length;j++){if(!V[j])continue;
+        for(i=0;i<WS.length;i++)if(V[j].indexOf(WS[i])>=0)return true;
+        for(i=0;i<WX.length;i++)if(V[j]===WX[i])return true}
+      return false};
+    badName=function(n){var k=String(n||'');if(Object.prototype.hasOwnProperty.call(cache,k))return cache[k];   /* 매 프레임 불리므로 결과를 기억 */
+      if(++cn>300){cache={};cn=1}return cache[k]=chk(k)};
+    badName.__gf9=1;cr('nick:f9');
+  }}catch(e){cr('nick:f9Err')}
 })();

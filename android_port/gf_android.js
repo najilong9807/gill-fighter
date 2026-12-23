@@ -1,5 +1,5 @@
 /* 아가미파이터 안드로이드 전용 보정 (빌드 때 ci/android_prep.py 가 게임 본문 스크립트 맨 끝, 같은 범위 안에 넣는다. iOS 빌드에는 들어가지 않음)
-   ① 뒤로가기 버튼  ② 결제(소비 · 확인 · 대기 거래)  ③ 스토어 주소를 구글 플레이로  ④ 문구  ⑤ 애플 전용 단추  ⑥ 새 버전 안내  ⑦ 광고 단위 ID */
+   ① 뒤로가기 버튼  ② 결제(소비 · 확인 · 대기 거래)  ③ 스토어 주소를 구글 플레이로  ④ 문구  ⑤ 애플 전용 단추  ⑥ 새 버전 안내  ⑦ 광고 단위 ID  ⑧ 아동용 광고 설정(가족 정책) */
 (function(){
   var C=window.Capacitor;
   try{if(!(C&&C.getPlatform&&C.getPlatform()==='android'))return}catch(e){return}
@@ -86,4 +86,24 @@
         값이 없으면 게임에 든 구글 시험용 ID 그대로(광고 수익 없음 → 출시용 검사에서 막힘). 모양이 틀린 값은 빌드가 실패한다. */
   try{var RW='__GF_ADMOB_REWARD__';if(/^ca-app-pub-\d{16}\/\d{6,}$/.test(RW)&&typeof ADS!=='undefined'&&ADS.android)ADS.android.reward=RW}catch(e){}
   window.GF_ANDROID_AD=function(){try{return ADS.android.reward}catch(e){return null}}; /* 시험용 */
+
+  /* ⑧ 가족 정책(구글 플레이 대상 연령에 아동 포함): 모든 이용자를 아동으로 보고 광고를 요청한다.
+        COPPA 아동 대상 표시(TFCD) · EU 동의 연령 미만 표시(TFUA) · 광고 등급 '전체 이용가'만. 광고는 원래부터 비개인화(npa)로만 요청한다.
+        게임은 AdMob 플러그인을 adNative() 로 매번 가져와 initialize 를 부른다. 두 겹으로 막는다:
+        (가) 게임 함수 adNative 를 감싼 것으로 바꾼다(같은 범위에서 이름으로 부르므로 항상 적용)
+        (나) Capacitor.Plugins.AdMob 자리도 감싼 것으로 바꾼다(다른 곳에서 바로 꺼내 써도 적용)
+        플러그인 Proxy 는 없는 이름에도 함수를 돌려주므로 감쌌는지는 '값이 1 인지'로만 본다. */
+  var KID={tagForChildDirectedTreatment:true,tagForUnderAgeOfConsent:true,maxAdContentRating:'General'},kidW=null,kidO=null;
+  function kidWrap(AM){if(!AM)return AM;if(AM.__gfKid===1)return AM;if(kidO===AM&&kidW)return kidW;
+    var kInit=function(o){var p={},k;o=o||{};for(k in o)if(Object.prototype.hasOwnProperty.call(o,k))p[k]=o[k];for(k in KID)p[k]=KID[k];cr('aad:kid');return AM.initialize(p)};
+    kidO=AM;kidW=new Proxy(AM,{get:function(t,p){if(p==='__gfKid')return 1;if(p==='initialize')return kInit;var v=t[p];return typeof v==='function'?v.bind(t):v}});return kidW}
+  try{if(typeof adNative==='function'){var an0=adNative;adNative=function(){return kidWrap(an0())}}else cr('aad:noAN')}catch(e){cr('aad:anErr')}
+  try{var PL=C.Plugins,AM=PL&&PL.AdMob;
+    if(AM&&AM.__gfKid!==1){var W=kidWrap(AM);
+      try{PL.AdMob=W}catch(e){}
+      if(PL.AdMob!==W){try{Object.defineProperty(PL,'AdMob',{value:W,configurable:true,writable:true,enumerable:true})}catch(e){}}
+      if(PL.AdMob!==W)cr('aad:kidFail');
+    }
+  }catch(e){cr('aad:kidErr')}
+  window.GF_ANDROID_KID=function(){try{var a=typeof adNative==='function'?adNative():null;return {adNative:!!(a&&a.__gfKid===1),plugins:!!(C.Plugins.AdMob&&C.Plugins.AdMob.__gfKid===1),opts:KID}}catch(e){return null}}; /* 시험용 */
 })();

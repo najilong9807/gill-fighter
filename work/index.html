@@ -5685,6 +5685,7 @@ function svEnd(win,quit){bannerOff();try{svEnd0(win,quit)}catch(e){var em=String
   setTimeout(function(){if(state==='over'&&P.surv){['svUp','svBox','svRev'].forEach(function(id){var o=$(id);if(o)o.hidden=true});$('svRes').hidden=false}},300)}}
 function svOvOpen(){var o=document.querySelectorAll('.overlay');for(var i=0;i<o.length;i++){if(!o[i].hidden&&getComputedStyle(o[i]).display!=='none')return o[i].id||'ov'}return ''}
 function svStuckRep(k,x){try{SV.stk=SV.stk||{};if(SV.stk[k])return;SV.stk[k]=1;var a={stuck:k,x:x||'',s:state,v:APP_VER,at:Date.now(),hp:SV.hp,lv:SV.lv,t:Math.round(SV.t||0),ov:svOvOpen(),bc:CR.bc.slice(-14),m:SV.inf?'inf':SV.br?'br':SV.dm?'dm':SV.hard?'hard':'n',ch:SV.chN,ad:ADS.busy?1:0,err:GFX.lastErr||'',en:SV.en.length};
+  /* 1.1.46 생존 느림 보고는 꺼짐이 아니므로 kind:'lag'(끊김)로 분류, sr 를 위로 꺼냄 */if(k==='lag'){a.kind='lag';a.md='surv';try{a.sr=JSON.parse(x).sr}catch(e){}}
   save.crashQ=(save.crashQ||[]).concat([a]).slice(-40);persist();setTimeout(crashSend,1500)}catch(e){}}
 /* 지킴이: 0.5초마다 살펴서 '멈춘 채 아무 창도 없는' 상태가 1.5초 넘게 이어지면 스스로 풀어준다 */
 var SVW={k:'',t:0,fe:0};

@@ -1,0 +1,24 @@
+# 구글 플레이 트랙 상태 읽기 — 읽기 전용(임시 편집을 열고 저장 없이 지움). 아침 점검에서 workflow_dispatch 로 부름
+# 필요한 Secrets: PLAY_SA_JSON (Play 콘솔 '사용자 및 권한'에서 '보기 전용'만 준 서비스 계정 키). 없으면 안내만 남기고 성공
+name: Play status
+on:
+  workflow_dispatch:
+concurrency:
+  group: play-status
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet google-auth requests
+      - name: 트랙 상태 읽기
+        env:
+          PLAY_SA_JSON: ${{ secrets.PLAY_SA_JSON }}
+        run: python ci/play_status.py

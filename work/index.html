@@ -17734,7 +17734,10 @@ try{(function(){var st=document.createElement('style');st.textContent='#welP .we
     /* 1.1.43 (12/10 점검: 1.1.37 뒤 마을 꺼짐 7건 중 5건이 '앱을 내렸다 돌아옴 → 보상 창 · 그림 다시 만들기 → 1~2초 안에 마을' 순서)
        돌아온 지 3초 안이면 '불러오는 중'만 먼저 보이고 마을(iframe)은 3초가 찰 때까지 미룸 + 마을은 한동안 낮은 화질로 시작(rs=1, 10초 뒤 원래대로).
        기록: 돌아온 뒤 30초 안에 들어오면 tab:city 바로 앞에 cityFg:초 를 남김(다음 점검에서 효과 세기) */
-    if(wait)fr.src+='&rs=1';
+    /* 1.1.46 (12/28 점검: 1.1.43~1.1.45 마을 꺼짐 중 돌아온 지 8.1초 · 5.5초에 들어온 2건은 3초 보호 밖이었음 · iOS 16 아이폰 1건은 돌아온 직후도 아님)
+       낮은 화질 시작(rs=1)을 돌아온 지 10초 안 + iOS 16 이하 아이폰 · 아이패드로 넓힘. 늦게 붙이기(3초)는 그대로 */
+    var oldIOS=/(iPhone|CPU) OS 1[0-6]_/.test(navigator.userAgent||'');
+    if(wait||since<10000||oldIOS)fr.src+='&rs=1';
     var shown=false,show=function(){if(shown||!ov)return;shown=true;ov.classList.add('on')};
     fr.addEventListener('load',function(){setTimeout(show,180)});
     var ov0=ov,fr0=fr,go=function(){if(ov!==ov0)return;ov0.appendChild(fr0);setTimeout(show,2500)};

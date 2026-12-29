@@ -103,7 +103,9 @@ var erO=endRun;endRun=function(win,quit,by){var st=state,f3=P.f3;var r=erO.apply
     if(chTxt||nemTxt){var d=document.createElement('div');d.className='f3res';
       if(chTxt){var a=document.createElement('span');a.className='f3c';a.textContent=chTxt;d.appendChild(a)}
       if(nemTxt){var b=document.createElement('span');b.className='f3n';b.textContent=nemTxt;d.appendChild(b)}
-      var at=pn.querySelector('.tryM')||pn.querySelector('.orow')||pn.querySelector('.row');if(at&&at.parentNode)at.parentNode.insertBefore(d,at);else pn.appendChild(d)}}catch(e){}
+      /* 1.1.47: 아래쪽 버튼 묶음(.row)이 화면 아래에 붙어 있어 작은 화면에선 가려짐 → 성적 칸(dl.stats) 바로 다음, 첫 화면에 보이게 */
+      var sb=pn.querySelector('dl.stats');
+      var at=sb?sb.nextSibling:(pn.querySelector('.tryM')||pn.querySelector('.orow')||pn.querySelector('.row'));if(at&&at.parentNode)at.parentNode.insertBefore(d,at);else pn.appendChild(d)}}catch(e){}
   return r};
 
 try{var cs=document.createElement('style');cs.textContent='.f3res{margin:6px auto 2px;max-width:320px;text-align:center;font-weight:800;font-size:12.5px;line-height:1.35;word-break:keep-all}.f3res span{display:block}.f3c{color:#9a5b00}.f3n{color:#b3261e;margin-top:2px}';document.head.appendChild(cs)}catch(e){}

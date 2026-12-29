@@ -2,7 +2,7 @@
 # 1.1.46 소식: 첫 3분 개편 (12/29)
 H={
 'ko':['🐟 처음 몇 판은 더 빨리 자라고, 먹을 수 있게 된 천적을 바로 알려줘요','⚔️ 결과 화면에 이번 판에 넘어선 천적과 다음 판 복수 상대가 나와요'],
-'en':['🐟 Your first few games grow faster, and you\'re told right away when a predator becomes edible','⚔️ The results screen now shows the predators you overtook and your next revenge target'],
+'en':['🐟 You grow faster in your first few games, and you\'re told right away when a predator becomes edible','⚔️ The results screen now shows the predators you outgrew and your next revenge target'],
 'ja':['🐟 最初の数回はより早く大きくなり、食べられるようになった天敵をすぐに教えてくれます','⚔️ 結果画面に今回追い越した天敵と次のリベンジ相手が表示されます'],
 'es':['🐟 En las primeras partidas creces más rápido y te avisamos en cuanto un depredador se vuelve comestible','⚔️ La pantalla de resultados muestra los depredadores que superaste y tu próximo objetivo de venganza'],
 'vi':['🐟 Vài ván đầu lớn nhanh hơn, và game báo ngay khi một kẻ săn mồi trở thành thứ bạn ăn được','⚔️ Màn hình kết quả hiện những kẻ săn mồi bạn đã vượt qua và mục tiêu phục thù ván sau'],

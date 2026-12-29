@@ -54,14 +54,19 @@ function nemOk(n){return !!(n&&typeof n.id==='string'&&n.k===(n.k|0)&&n.k>=1&&n.
 function bigText(t){for(var j=texts.length-1;j>=0;j--)if(texts[j].big)texts.splice(j,1);texts.push({x:P.x,y:P.y-P.s*2.4-40/zoom,txt:t,life:1.8,big:1})}
 function pop(col){rings.push({x:P.x,y:P.y,r:P.s*3.4,life:.6,max:.6,col:col||'255,214,90'});rings.push({x:P.x,y:P.y,r:P.s*2,life:.45,max:.45,col:'255,255,255'});shake=reduce?0:Math.max(shake,.12);buzz([20,30,45]);try{MUS.sfx('big',1)}catch(e){}}
 
+/* 판 시작 때 켬. 처음 하는 사람의 첫 판은 연습(튜토리얼)으로 시작해서 그때는 꺼져 있으므로, 연습이 끝나 같은 판이 이어지면 그때 켠다 */
+function f3Init(mid){P.f3=null;if((state==='play'||mid&&state==='pause')&&!P.f3rs&&f3On()){P.f3={sp:{},used:{},done:{},nem:null,early:(save.runs|0)<=F3CFG.early};
+    if(P.f3.early){if(P.k)P.k.grow*=F3CFG.grow;try{if(typeof XMB!=='undefined'&&XMB)XMB.next=Math.max(XMB.next||0,rnd(150,180))}catch(e){}try{if(typeof HWB!=='undefined'&&HWB)HWB.next=Math.max(HWB.next||0,rnd(150,180))}catch(e){}}
+    var n=save.f3nem;if(n){if(nemOk(n)&&n.id!==P.look.id){var L=realSp(n.id);P.f3.sp[n.k]=L;P.f3.used[L.id]=1;P.f3.nem={id:n.id,k:n.k,name:L.name}}else{save.f3nem=null;try{persist()}catch(e){}}}
+    var vr=mid?viewR():0;for(var q=0;q<fish.length;q++){var fq=fish[q];if(mid&&Math.hypot(fq.x-cam.x,fq.y-cam.y)-fq.s*1.5<vr)continue;ladder(fq)}}}
 var srO=startRun;startRun=function(){var resumed=false;try{resumed=!!(typeof RESUME!=='undefined'&&RESUME)}catch(e){}
   try{P.f3=null}catch(e){}
   var r=srO.apply(this,arguments);
-  try{P.f3=null;if(state==='play'&&!resumed&&f3On()){P.f3={sp:{},used:{},done:{},nem:null,early:(save.runs|0)<=F3CFG.early};
-    if(P.f3.early){if(P.k)P.k.grow*=F3CFG.grow;try{if(typeof XMB!=='undefined'&&XMB)XMB.next=Math.max(XMB.next||0,rnd(150,180))}catch(e){}try{if(typeof HWB!=='undefined'&&HWB)HWB.next=Math.max(HWB.next||0,rnd(150,180))}catch(e){}}
-    var n=save.f3nem;if(n){if(nemOk(n)&&n.id!==P.look.id){var L=realSp(n.id);P.f3.sp[n.k]=L;P.f3.used[L.id]=1;P.f3.nem={id:n.id,k:n.k,name:L.name}}else{save.f3nem=null;try{persist()}catch(e){}}}
-    for(var q=0;q<fish.length;q++)ladder(fish[q])}}catch(e){P.f3=null}
+  try{P.f3rs=resumed;f3Init()}catch(e){P.f3=null}
   return r};
+try{var teO=tutEnd;tutEnd=function(done){var was=!!(TUT&&TUT.on);var r=teO.apply(this,arguments);
+  try{if(was&&(state==='play'||state==='pause')&&!P.f3)f3Init(1)}catch(e){P.f3=null}
+  return r}}catch(e){}
 
 /* 단마다 어종 하나 · 다른 단과 안 겹침 · 내 어종은 빼고 */
 function pickSp(k,f){var sp=P.f3.sp;if(sp[k])return sp[k];var c=f.look;

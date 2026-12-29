@@ -10332,13 +10332,14 @@ function draw(){
   for(var oi=0;oi<tOrd.length;oi++){i=tOrd[oi];
     var tx=texts[i],sc=(1+clamp(tx.life-.7,0,.2)*2)*(tx.big?1.3:1)*(tx.nb?1.45:1),ty=tx.y,fsS=22*sc,al=clamp(tx.life*2,0,1);
     ctx.font=(fsS/zoom)+'px "Black Han Sans", Jua, sans-serif';
-    if(texts.length<=30){var hw=ctx.measureText(tx.txt).width*zoom/2+4,sp=w2s(tx.x,ty),rc=[sp[0]-hw,sp[1]-fsS*.85,sp[0]+hw,sp[1]+fsS*.2];
+    /* 1.1.46 글씨 화면 맞춤 */var mw0=ctx.measureText(tx.txt).width*zoom,txX=tx.x;if(mw0>cw*.88){fsS*=cw*.88/mw0;mw0=cw*.88;ctx.font=(fsS/zoom)+'px "Black Han Sans", Jua, sans-serif'}var sx0=(tx.x-cam.x)*zoom+cw/2,hw0=mw0/2+4;if(sx0>=0&&sx0<=cw){if(sx0-hw0<16)txX+=(16-(sx0-hw0))/zoom;else if(sx0+hw0>cw-16)txX-=(sx0+hw0-(cw-16))/zoom}
+    if(texts.length<=30){var hw=ctx.measureText(tx.txt).width*zoom/2+4,sp=w2s(txX,ty),rc=[sp[0]-hw,sp[1]-fsS*.85,sp[0]+hw,sp[1]+fsS*.2];
       for(var it=0;it<6;it++){var hit=null;for(var tj=0;tj<tRc.length;tj++){var o=tRc[tj];if(rc[0]<o[2]&&o[0]<rc[2]&&rc[1]<o[3]&&o[1]<rc[3]){hit=o;break}}if(!hit)break;var dy=rc[3]-hit[1]+2;rc[1]-=dy;rc[3]-=dy}
       var fd=false;if(tx.big){var moved=false;for(var ps=0;ps<6;ps++){var hb=null;for(tj=0;tj<TX_BLK.length&&!hb;tj++){var bk=TX_BLK[tj];if(rc[0]<bk[2]&&bk[0]<rc[2]&&rc[1]<bk[3]&&bk[1]<rc[3])hb=bk}if(moved)for(tj=0;tj<tRc.length&&!hb;tj++){var bk2=tRc[tj];if(rc[0]<bk2[2]&&bk2[0]<rc[2]&&rc[1]<bk2[3]&&bk2[1]<rc[3])hb=bk2}if(!hb)break;var dd=hb[3]+2-rc[1];rc[1]+=dd;rc[3]+=dd;moved=true}}else for(tj=0;tj<TX_BLK.length;tj++){var bk3=TX_BLK[tj];if(rc[0]<bk3[2]&&bk3[0]<rc[2]&&rc[1]<bk3[3]&&bk3[1]<rc[3])fd=true}if(fd)al=0;
       tRc.push(rc);ty=cam.y+(rc[1]+fsS*.85-ch/2)/zoom}
     tyS[i]=ty;tx._dy=ty;tx._al=al;
     ctx.globalAlpha=al;
-    ctx.lineWidth=6/zoom;ctx.strokeStyle='#0B2C4A';ctx.strokeText(tx.txt,tx.x,ty+2/zoom);ctx.strokeText(tx.txt,tx.x,ty);ctx.fillStyle=tx.big?'#FF9F2E':'#FFE45C';ctx.fillText(tx.txt,tx.x,ty);
+    ctx.lineWidth=6/zoom;ctx.strokeStyle='#0B2C4A';ctx.strokeText(tx.txt,txX,ty+2/zoom);ctx.strokeText(tx.txt,txX,ty);ctx.fillStyle=tx.big?'#FF9F2E':'#FFE45C';ctx.fillText(tx.txt,txX,ty);
   }
   ctx.globalAlpha=1;ctx.restore();
 
@@ -19829,14 +19830,19 @@ function nemOk(n){return !!(n&&typeof n.id==='string'&&n.k===(n.k|0)&&n.k>=1&&n.
 function bigText(t){for(var j=texts.length-1;j>=0;j--)if(texts[j].big)texts.splice(j,1);texts.push({x:P.x,y:P.y-P.s*2.4-40/zoom,txt:t,life:1.8,big:1})}
 function pop(col){rings.push({x:P.x,y:P.y,r:P.s*3.4,life:.6,max:.6,col:col||'255,214,90'});rings.push({x:P.x,y:P.y,r:P.s*2,life:.45,max:.45,col:'255,255,255'});shake=reduce?0:Math.max(shake,.12);buzz([20,30,45]);try{MUS.sfx('big',1)}catch(e){}}
 
+/* 판 시작 때 켬. 처음 하는 사람의 첫 판은 연습(튜토리얼)으로 시작해서 그때는 꺼져 있으므로, 연습이 끝나 같은 판이 이어지면 그때 켠다 */
+function f3Init(mid){P.f3=null;if((state==='play'||mid&&state==='pause')&&!P.f3rs&&f3On()){P.f3={sp:{},used:{},done:{},nem:null,early:(save.runs|0)<=F3CFG.early};
+    if(P.f3.early){if(P.k)P.k.grow*=F3CFG.grow;try{if(typeof XMB!=='undefined'&&XMB)XMB.next=Math.max(XMB.next||0,rnd(150,180))}catch(e){}try{if(typeof HWB!=='undefined'&&HWB)HWB.next=Math.max(HWB.next||0,rnd(150,180))}catch(e){}}
+    var n=save.f3nem;if(n){if(nemOk(n)&&n.id!==P.look.id){var L=realSp(n.id);P.f3.sp[n.k]=L;P.f3.used[L.id]=1;P.f3.nem={id:n.id,k:n.k,name:L.name}}else{save.f3nem=null;try{persist()}catch(e){}}}
+    var vr=mid?viewR():0;for(var q=0;q<fish.length;q++){var fq=fish[q];if(mid&&Math.hypot(fq.x-cam.x,fq.y-cam.y)-fq.s*1.5<vr)continue;ladder(fq)}}}
 var srO=startRun;startRun=function(){var resumed=false;try{resumed=!!(typeof RESUME!=='undefined'&&RESUME)}catch(e){}
   try{P.f3=null}catch(e){}
   var r=srO.apply(this,arguments);
-  try{P.f3=null;if(state==='play'&&!resumed&&f3On()){P.f3={sp:{},used:{},done:{},nem:null,early:(save.runs|0)<=F3CFG.early};
-    if(P.f3.early){if(P.k)P.k.grow*=F3CFG.grow;try{if(typeof XMB!=='undefined'&&XMB)XMB.next=Math.max(XMB.next||0,rnd(150,180))}catch(e){}try{if(typeof HWB!=='undefined'&&HWB)HWB.next=Math.max(HWB.next||0,rnd(150,180))}catch(e){}}
-    var n=save.f3nem;if(n){if(nemOk(n)&&n.id!==P.look.id){var L=realSp(n.id);P.f3.sp[n.k]=L;P.f3.used[L.id]=1;P.f3.nem={id:n.id,k:n.k,name:L.name}}else{save.f3nem=null;try{persist()}catch(e){}}}
-    for(var q=0;q<fish.length;q++)ladder(fish[q])}}catch(e){P.f3=null}
+  try{P.f3rs=resumed;f3Init()}catch(e){P.f3=null}
   return r};
+try{var teO=tutEnd;tutEnd=function(done){var was=!!(TUT&&TUT.on);var r=teO.apply(this,arguments);
+  try{if(was&&(state==='play'||state==='pause')&&!P.f3)f3Init(1)}catch(e){P.f3=null}
+  return r}}catch(e){}
 
 /* 단마다 어종 하나 · 다른 단과 안 겹침 · 내 어종은 빼고 */
 function pickSp(k,f){var sp=P.f3.sp;if(sp[k])return sp[k];var c=f.look;

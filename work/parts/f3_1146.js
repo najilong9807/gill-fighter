@@ -108,3 +108,4 @@ var erO=endRun;endRun=function(win,quit,by){var st=state,f3=P.f3;var r=erO.apply
 
 try{var cs=document.createElement('style');cs.textContent='.f3res{margin:6px auto 2px;max-width:320px;text-align:center;font-weight:800;font-size:12.5px;line-height:1.35;word-break:keep-all}.f3res span{display:block}.f3c{color:#9a5b00}.f3n{color:#b3261e;margin-top:2px}';document.head.appendChild(cs)}catch(e){}
 })();
+/* news_1146 */try{(function(){var K=["🐟 처음 몇 판은 더 빨리 자라고, 먹을 수 있게 된 천적을 바로 알려줘요", "⚔️ 결과 화면에 이번 판에 넘어선 천적과 다음 판 복수 상대가 나와요"];NEWS['1.1.46']=K.map(function(k){return T(k)}).concat(NEWS['1.1.46']||[])})()}catch(e){}

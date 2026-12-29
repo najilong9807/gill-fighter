@@ -6563,7 +6563,7 @@ function drawPad(){
   ctx.restore();
 }
 /* 왼쪽 가장자리 수심계: 구역 7칸, 내 위치 표시, 서식지는 금색 선 */
-function drawGauge(){
+function drawGauge(){TX_GR=0;
   var n=ZONES.length,x=wide()?14:10,y0=wide()?122:134;
   var gEl=$('goal');if(gEl&&!gEl.hidden){var gr=gEl.getBoundingClientRect();if(gr.bottom>0&&gr.left<x+26)y0=Math.max(y0,gr.bottom+10)}
   var hs=$('hudSize');if(hs){var hr=hs.getBoundingClientRect();if(hr.bottom>0){y0=Math.max(y0,hr.bottom+12);if(hr.left>0)x=Math.round(hr.left)+2}} /* 1.2.0(빌드 61) 수심 막대를 크기 칸 왼쪽 끝에 맞춘다(가로 노치 여백 포함) */
@@ -6572,7 +6572,7 @@ function drawGauge(){
   var skEl=$('skill');if(skEl&&!skEl.hidden){var skr=skEl.getBoundingClientRect();if(skr.top>0)y1=Math.min(y1,skr.top-16)}
   if(mode==='multi'){var rbx=$('rankBox');if(rbx&&rbx.offsetParent){var rbr=rbx.getBoundingClientRect();if(rbr.top>0&&rbr.left<x+30)y1=Math.min(y1,rbr.top-16)}}
   if(padPos().x<cw/2)y1=Math.min(y1,padPos().y-PAD_R-26);
-  var h=y1-y0,i;if(h<70)return;
+  var h=y1-y0,i;if(h<70)return;TX_GR=x+11;
   ctx.save();ctx.globalAlpha=.92;
   ctx.fillStyle='rgba(6,30,52,.55)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-3,y0-3,14,h+6,7):ctx.rect(x-3,y0-3,14,h+6);ctx.fill();
   var GC=['#8FF0E6','#4FD8E6','#3BB6A6','#3A8FB0','#3F74DA','#5A55B8','#C4523E'];
@@ -10321,7 +10321,7 @@ function draw(){
   ctx.globalAlpha=1;ctx.textAlign='center';ctx.lineJoin='round';
   /* 1.1.10(b174) 떠오르는 글자 자리 잡기: 같은 자리 글자끼리 · 내 아이디 칸과 겹치면 위로 올리고,
      큰 알림(배너) · 왼쪽 위 크기 칸 · 점수 칸 · 대전 순위표와 겹치는 작은 글자는 흐리게, 큰 글자(더블 꺼-억 · N배로 컸어요)는 배너 아래로 */
-  var tyS=TX_Y;tyS.length=0;var tRc=TX_R;tRc.length=0;
+  var tyS=TX_Y;tyS.length=0;var tRc=TX_R;tRc.length=0;TX_BQ.length=0;
   var bnV=$('banner')&&!$('banner').hidden;if((TX_BF=(TX_BF|0)+1)%(bnV?3:8)===1){TX_BLK.length=0;try{['banner','hudInfo','rankBox','rank','rankHead','gearBtn','pauseBtn','hudSize','hint','goal'].forEach(function(id){var e=$(id);if(!e||e.hidden||(id==='hint'&&e.style.opacity==='0'))return;var r=null;
     if(id==='banner'){e.querySelectorAll('b,span').forEach(function(c){var q=c.getBoundingClientRect();if(q.width>2)r=r?[Math.min(r[0],q.left),Math.min(r[1],q.top),Math.max(r[2],q.right),Math.max(r[3],q.bottom)]:[q.left,q.top,q.right,q.bottom]})}
     else{var q=e.getBoundingClientRect();if(q.width>2&&q.height>2)r=[q.left,q.top,q.right,q.bottom]}
@@ -10332,12 +10332,13 @@ function draw(){
   for(var oi=0;oi<tOrd.length;oi++){i=tOrd[oi];
     var tx=texts[i],sc=(1+clamp(tx.life-.7,0,.2)*2)*(tx.big?1.3:1)*(tx.nb?1.45:1),ty=tx.y,fsS=22*sc,al=clamp(tx.life*2,0,1);
     ctx.font=(fsS/zoom)+'px "Black Han Sans", Jua, sans-serif';
-    /* 1.1.46 글씨 화면 맞춤 */var mw0=ctx.measureText(tx.txt).width*zoom,txX=tx.x;if(mw0>cw*.88){fsS*=cw*.88/mw0;mw0=cw*.88;ctx.font=(fsS/zoom)+'px "Black Han Sans", Jua, sans-serif'}var sx0=(tx.x-cam.x)*zoom+cw/2,hw0=mw0/2+4;if(sx0>=0&&sx0<=cw){if(sx0-hw0<16)txX+=(16-(sx0-hw0))/zoom;else if(sx0+hw0>cw-16)txX-=(sx0+hw0-(cw-16))/zoom}
+    /* 1.1.46 글씨 화면 맞춤 · 1.1.47 왼쪽은 수심계 오른쪽 끝(TX_GR)부터 */var mL=(!P.surv&&TX_GR)?Math.max(16,TX_GR+8):16,mAv=cw-mL-16-8,mw0=ctx.measureText(tx.txt).width*zoom,txX=tx.x;if(mw0>mAv){fsS*=mAv/mw0;mw0=mAv;ctx.font=(fsS/zoom)+'px "Black Han Sans", Jua, sans-serif'}var sx0=(tx.x-cam.x)*zoom+cw/2,hw0=mw0/2+4;if(sx0>=0&&sx0<=cw){if(sx0-hw0<mL)txX+=(mL-(sx0-hw0))/zoom;else if(sx0+hw0>cw-16)txX-=(sx0+hw0-(cw-16))/zoom}
     if(texts.length<=30){var hw=ctx.measureText(tx.txt).width*zoom/2+4,sp=w2s(txX,ty),rc=[sp[0]-hw,sp[1]-fsS*.85,sp[0]+hw,sp[1]+fsS*.2];
       for(var it=0;it<6;it++){var hit=null;for(var tj=0;tj<tRc.length;tj++){var o=tRc[tj];if(rc[0]<o[2]&&o[0]<rc[2]&&rc[1]<o[3]&&o[1]<rc[3]){hit=o;break}}if(!hit)break;var dy=rc[3]-hit[1]+2;rc[1]-=dy;rc[3]-=dy}
       var fd=false;if(tx.big){var moved=false;for(var ps=0;ps<6;ps++){var hb=null;for(tj=0;tj<TX_BLK.length&&!hb;tj++){var bk=TX_BLK[tj];if(rc[0]<bk[2]&&bk[0]<rc[2]&&rc[1]<bk[3]&&bk[1]<rc[3])hb=bk}if(moved)for(tj=0;tj<tRc.length&&!hb;tj++){var bk2=tRc[tj];if(rc[0]<bk2[2]&&bk2[0]<rc[2]&&rc[1]<bk2[3]&&bk2[1]<rc[3])hb=bk2}if(!hb)break;var dd=hb[3]+2-rc[1];rc[1]+=dd;rc[3]+=dd;moved=true}}else for(tj=0;tj<TX_BLK.length;tj++){var bk3=TX_BLK[tj];if(rc[0]<bk3[2]&&bk3[0]<rc[2]&&rc[1]<bk3[3]&&bk3[1]<rc[3])fd=true}if(fd)al=0;
       tRc.push(rc);ty=cam.y+(rc[1]+fsS*.85-ch/2)/zoom}
     tyS[i]=ty;tx._dy=ty;tx._al=al;
+    /* 1.1.47 큰 글씨는 여기서 그리지 않고 수심계·화살표·어둠을 다 그린 뒤 맨 위에(화면 좌표) */if(tx.big){TX_BQ.push([tx.txt,(txX-cam.x)*zoom+cw/2,(ty-cam.y)*zoom+ch/2,fsS,al]);continue}
     ctx.globalAlpha=al;
     ctx.lineWidth=6/zoom;ctx.strokeStyle='#0B2C4A';ctx.strokeText(tx.txt,txX,ty+2/zoom);ctx.strokeText(tx.txt,txX,ty);ctx.fillStyle=tx.big?'#FF9F2E':'#FFE45C';ctx.fillText(tx.txt,txX,ty);
   }
@@ -10359,7 +10360,7 @@ function draw(){
     for(i=0;i<inks.length;i++){if(!inks[i].col)continue;darkHole((inks[i].x-cam.x)*zoom+cw/2,(inks[i].y-cam.y)*zoom+ch/2,inks[i].r*zoom*1.3,.7*clamp(inks[i].t/inks[i].max*1.6,0,1))}
     ctx.imageSmoothingEnabled=true;ctx.drawImage(darkCv,0,0,cw,ch);
   }
-  if(!P.surv&&(playing||state==='pause'||state==='over'))drawGauge();
+  if(!P.surv&&(playing||state==='pause'||state==='over'))drawGauge();else TX_GR=0;
   svDrawHud();
   if(playing){
     var visW=Math.min(cw,ch)/zoom*1.6;
@@ -10391,6 +10392,8 @@ function draw(){
         ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#0B2C4A';ctx.strokeText(pnm,ptx,pty);ctx.fillStyle='#9FE8FF';ctx.fillText(pnm,ptx,pty);ctx.textBaseline='alphabetic';ctx.globalAlpha=1;
       }}
   }
+  /* 1.1.47 큰 글씨(이제 ○○도 먹을 수 있어요 · N배로 컸어요 등): 수심계·가장자리 화살표에 가려지고 깊은 곳 어둠에 묻히던 것 → 맨 위에 */
+  if(TX_BQ.length){ctx.save();ctx.textAlign='center';ctx.lineJoin='round';ctx.textBaseline='alphabetic';for(var bqi=0;bqi<TX_BQ.length;bqi++){var bqe=TX_BQ[bqi];ctx.globalAlpha=bqe[4];ctx.font=bqe[3]+'px "Black Han Sans", Jua, sans-serif';ctx.lineWidth=6;ctx.strokeStyle='#0B2C4A';ctx.strokeText(bqe[0],bqe[1],bqe[2]+2);ctx.strokeText(bqe[0],bqe[1],bqe[2]);ctx.fillStyle='#FF9F2E';ctx.fillText(bqe[0],bqe[1],bqe[2])}ctx.restore();ctx.globalAlpha=1}
   try{juDraw()}catch(e){}
   if(state==='play'){
     deepDrawHud();
@@ -10862,7 +10865,7 @@ $('onbSkip').addEventListener('click',function(){if(onbI)onbGo(-1);else onbClose
   pn.addEventListener('pointerup',function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)onbGo(dx<0?1:-1)})})();
 /* ===== 1.1.2 전체 랭킹: 기기마다 무작위 번호(save.pid)로 싱글 최고 점수·대전 최고 크기를 서버(gf_scores)에 올리고 상위 30명을 보여 준다.
    올리기는 gf_submit RPC로만(서버가 값 상한·잦은 요청·더 좋은 기록만 반영을 확인), 기기 번호는 다른 사람에게 보이지 않는다 ===== */
-var RB_T=0,TX_Y=[],TX_R=[],TX_BLK=[],TX_BF=0,TX_O=[],FL_R=[];var LB={fix:{},api:'https://tfkdcguuuuwocshascat.supabase.co/rest/v1/',cache:{},busy:{}},lbMode='single',lbPer='week';
+var RB_T=0,TX_Y=[],TX_R=[],TX_BLK=[],TX_BF=0,TX_O=[],TX_BQ=[],TX_GR=0,FL_R=[];var LB={fix:{},api:'https://tfkdcguuuuwocshascat.supabase.co/rest/v1/',cache:{},busy:{}},lbMode='single',lbPer='week';
 function lbPid(){if(!save.pid||!/^[a-z0-9]{12,40}$/.test(save.pid)){var a='abcdefghijklmnopqrstuvwxyz0123456789',r='';for(var i=0;i<20;i++)r+=a[(Math.random()*36)|0];save.pid=r;persist()}return save.pid}
 function lbReq(path,body){var h={apikey:NET.key,Authorization:'Bearer '+NET.key,'Content-Type':'application/json'};
   var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){try{ctl&&ctl.abort()}catch(e){}},8000);

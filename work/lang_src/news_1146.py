@@ -1,0 +1,40 @@
+# -*- coding: utf-8 -*-
+# 1.1.46 소식: 첫 3분 개편 (12/29)
+H={
+'ko':['🐟 처음 몇 판은 더 빨리 자라고, 먹을 수 있게 된 천적을 바로 알려줘요','⚔️ 결과 화면에 이번 판에 넘어선 천적과 다음 판 복수 상대가 나와요'],
+'en':['🐟 Your first few games grow faster, and you\'re told right away when a predator becomes edible','⚔️ The results screen now shows the predators you overtook and your next revenge target'],
+'ja':['🐟 最初の数回はより早く大きくなり、食べられるようになった天敵をすぐに教えてくれます','⚔️ 結果画面に今回追い越した天敵と次のリベンジ相手が表示されます'],
+'es':['🐟 En las primeras partidas creces más rápido y te avisamos en cuanto un depredador se vuelve comestible','⚔️ La pantalla de resultados muestra los depredadores que superaste y tu próximo objetivo de venganza'],
+'vi':['🐟 Vài ván đầu lớn nhanh hơn, và game báo ngay khi một kẻ săn mồi trở thành thứ bạn ăn được','⚔️ Màn hình kết quả hiện những kẻ săn mồi bạn đã vượt qua và mục tiêu phục thù ván sau'],
+'ar':['🐟 تنمو أسرع في أول بضع جولات، ونخبرك فورًا عندما يصبح مفترس قابلًا للأكل','⚔️ تعرض شاشة النتائج المفترسين الذين تجاوزتهم وهدف الانتقام التالي'],
+'ca':['🐟 A les primeres partides creixes més de pressa i t\'avisem de seguida quan un depredador es pot menjar','⚔️ La pantalla de resultats mostra els depredadors que has superat i el teu proper objectiu de venjança'],
+'cs':['🐟 V prvních hrách rosteš rychleji a hned se dozvíš, když se predátor stane kořistí','⚔️ Obrazovka výsledků ukazuje predátory, které jsi překonal, a další cíl pomsty'],
+'da':['🐟 I de første spil vokser du hurtigere, og du får straks besked, når et rovdyr kan spises','⚔️ Resultatskærmen viser de rovdyr, du har overhalet, og dit næste hævnmål'],
+'de':['🐟 In den ersten Runden wächst du schneller und erfährst sofort, wenn ein Räuber fressbar wird','⚔️ Der Ergebnisbildschirm zeigt die überholten Räuber und dein nächstes Rache-Ziel'],
+'el':['🐟 Στα πρώτα παιχνίδια μεγαλώνεις πιο γρήγορα και μαθαίνεις αμέσως πότε ένας θηρευτής γίνεται λεία','⚔️ Η οθόνη αποτελεσμάτων δείχνει τους θηρευτές που ξεπέρασες και τον επόμενο στόχο εκδίκησης'],
+'fi':['🐟 Ensimmäisissä peleissä kasvat nopeammin, ja kerromme heti, kun petokalasta tulee syötävä','⚔️ Tulosnäyttö näyttää ohittamasi pedot ja seuraavan kostokohteesi'],
+'fr':['🐟 Lors des premières parties, tu grandis plus vite et on te prévient dès qu\'un prédateur devient mangeable','⚔️ L\'écran de résultats affiche les prédateurs dépassés et ta prochaine cible de revanche'],
+'he':['🐟 במשחקים הראשונים גדלים מהר יותר, ומודיעים מיד כשטורף הופך לטרף','⚔️ מסך התוצאות מציג את הטורפים שעקפת ואת יעד הנקמה הבא'],
+'hi':['🐟 शुरुआती कुछ खेलों में तेज़ी से बढ़ें, और शिकारी खाने लायक होते ही तुरंत पता चलेगा','⚔️ नतीजों की स्क्रीन पर पीछे छोड़े गए शिकारी और बदले का अगला निशाना दिखता है'],
+'hr':['🐟 U prvih nekoliko igara rasteš brže, a odmah ti javimo kad grabežljivac postane plijen','⚔️ Zaslon s rezultatima prikazuje grabežljivce koje si prestigao i sljedeću metu osvete'],
+'hu':['🐟 Az első néhány játékban gyorsabban nősz, és rögtön szólunk, ha egy ragadozó ehetővé válik','⚔️ Az eredményképernyő mutatja a lehagyott ragadozókat és a következő bosszúcélpontot'],
+'id':['🐟 Di beberapa permainan pertama kamu tumbuh lebih cepat, dan langsung diberi tahu saat predator bisa dimakan','⚔️ Layar hasil menampilkan predator yang kamu lewati dan target balas dendam berikutnya'],
+'it':['🐟 Nelle prime partite cresci più in fretta e ti avvisiamo subito quando un predatore diventa mangiabile','⚔️ La schermata dei risultati mostra i predatori superati e il prossimo bersaglio della vendetta'],
+'ms':['🐟 Dalam beberapa permainan pertama anda membesar lebih cepat, dan diberitahu segera apabila pemangsa boleh dimakan','⚔️ Skrin keputusan menunjukkan pemangsa yang anda atasi dan sasaran balas dendam seterusnya'],
+'nl':['🐟 In de eerste spellen groei je sneller en hoor je meteen wanneer een roofvis eetbaar wordt','⚔️ Het resultatenscherm toont de roofvissen die je hebt ingehaald en je volgende wraakdoelwit'],
+'no':['🐟 I de første spillene vokser du raskere, og du får beskjed med en gang et rovdyr kan spises','⚔️ Resultatskjermen viser rovdyrene du har passert og ditt neste hevnmål'],
+'pl':['🐟 W pierwszych grach rośniesz szybciej i od razu dowiesz się, gdy drapieżnik stanie się zdobyczą','⚔️ Ekran wyników pokazuje prześcigniętych drapieżników i kolejny cel zemsty'],
+'pt':['🐟 Nas primeiras partidas você cresce mais rápido e é avisado na hora quando um predador vira presa','⚔️ A tela de resultados mostra os predadores que você superou e o próximo alvo de vingança'],
+'ro':['🐟 În primele jocuri crești mai repede și afli imediat când un prădător devine pradă','⚔️ Ecranul de rezultate arată prădătorii depășiți și următoarea țintă de răzbunare'],
+'ru':['🐟 В первых играх растёшь быстрее, и игра сразу подскажет, когда хищника можно съесть','⚔️ На экране итогов видны хищники, которых ты обогнал, и следующая цель для мести'],
+'sk':['🐟 V prvých hrách rastieš rýchlejšie a hneď sa dozvieš, keď sa z predátora stane korisť','⚔️ Obrazovka výsledkov ukazuje predátorov, ktorých si prekonal, a ďalší cieľ pomsty'],
+'sv':['🐟 De första spelen växer du snabbare, och du får direkt veta när ett rovdjur går att äta','⚔️ Resultatskärmen visar rovdjuren du gått om och ditt nästa hämndmål'],
+'th':['🐟 ช่วงไม่กี่เกมแรกจะโตเร็วขึ้น และบอกทันทีเมื่อผู้ล่ากลายเป็นเหยื่อที่กินได้','⚔️ หน้าผลลัพธ์แสดงผู้ล่าที่คุณแซงได้และเป้าหมายแก้แค้นครั้งถัดไป'],
+'tr':['🐟 İlk birkaç oyunda daha hızlı büyürsün ve bir avcı yenebilir hale gelince hemen haber verilir','⚔️ Sonuç ekranı geçtiğin avcıları ve sıradaki intikam hedefini gösterir'],
+'uk':['🐟 У перших іграх ростеш швидше, і гра одразу підкаже, коли хижака можна з\'їсти','⚔️ На екрані підсумків видно хижаків, яких ти обігнав, і наступну ціль для помсти'],
+'zhs':['🐟 前几局成长更快，天敌变成可以吃的猎物时会立刻提醒你','⚔️ 结算画面会显示本局超越的天敌和下一局的复仇目标'],
+'zht':['🐟 前幾局成長更快，天敵變成可以吃的獵物時會立刻提醒你','⚔️ 結算畫面會顯示本局超越的天敵和下一局的復仇目標'],
+}
+assert len(H)==33,len(H)
+assert all(len(v)==2 for v in H.values())
+K=H['ko'];T={L:H[L] for L in H if L!='ko'}

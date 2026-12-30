@@ -59,7 +59,7 @@ window.__nu43={pick:pick,show:show,hq:HQ,want:want};
    가벼운 모드 · 파일이 없으면 아무것도 안 함. crumb hd:<id> · hdbg:<id> · hq3play:<up|down> ===== */
 (function(){
 if(typeof SPRITES==='undefined'||typeof spriteDims!=='function')return;
-var DEV=window.devicePixelRatio||1,CAP=SMALLMEM?8:12,BGCAP=3,ON=function(){return !save.lite&&DEV>=1.9};
+var DEV=window.devicePixelRatio||1,CAP=SMALLMEM?8:12,BGCAP=3,ON=function(){return !save.lite&&DEV>=1.9&&!(typeof FGLITE==='function'&&FGLITE())};
 /* ---------- 물고기 그림 ---------- */
 var Q=[],HD={},ids=new Map();for(var k in SPRITES)ids.set(SPRITES[k],k);
 function lazyHD(o,img){var L={};

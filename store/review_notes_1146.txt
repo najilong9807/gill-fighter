@@ -1,5 +1,5 @@
 What's new in 1.1.46 (no new accounts, permissions, SDKs, ads, tracking, data collection or in-app purchase products):
 - Gameplay tuning for new players' first games in Solo: you grow a little faster in the first few games, and an on-screen message tells you when a bigger fish has become small enough to eat.
 - The results screen shows a short line listing the bigger fish you outgrew in that game and the fish to beat next time. This is local game text only; nothing is shared or sent.
-- Fixes: the first game after the tutorial now gets the same help, and long on-screen messages no longer get cut off at the screen edge on narrow phones.
+- Fixes: the first game after the tutorial now gets the same help, and long on-screen messages no longer get cut off at the screen edge on narrow phones or hidden behind the depth gauge, and on small screens the results line sits right under the score so the buttons no longer cover it.
 - How to see it: Play > Solo, then get eaten to see the results screen.

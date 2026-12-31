@@ -1,0 +1,5 @@
+What's new in 1.1.47 (no new accounts, permissions, SDKs, ads, tracking, data collection or in-app purchase products):
+- Limited-time New Year event "Lucky New Year Sea" (Jan 1 - Feb 9 by device date): a 7-day check-in, 3 daily missions and Lucky Pouch milestones that unlock free cosmetic items (decor, a hat, an aquarium background). All rewards are free in-game items; nothing is sold.
+- In Solo during the event: floating Lucky Pouches to eat (up to 12 per day), a "Lucky Anglerfish" boss in record runs, a New Year sunrise sea mood, a New Year home background and red/gold menu colors.
+- When the event ends, leftover pouches turn into in-game pearls automatically.
+- How to see it: open the app between Jan 1 and Feb 9, tap the "New Year gifts" bar on the Home screen, then play Solo.

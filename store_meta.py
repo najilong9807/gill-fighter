@@ -487,6 +487,62 @@ def step_stats_on(api):
         'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})
     log('STATS on: 켬', (j.get('data') or {}).get('id', '')[:8])
 
+# 1.1.47(12/31 늑구 '이벤트 카드 등록해'): 인앱 이벤트(App Store 이벤트 카드) 만들기 · 문구 3개 언어 · 카드/상세 이미지 · 심사 제출
+#   STEPS=event : store/event_<버전>.json + store/event_<버전>/card.jpg(1920x1080) · detail.jpg(1080x1920). 같은 referenceName 이 있으면 고치기만
+#   실제 제출은 DRY=0 + SUBMIT_OK=event 일 때만
+def _event_shot(api, loc_id, path, kind):
+    data = open(path, 'rb').read(); name = os.path.basename(path)
+    j = api.req('POST', 'appEventScreenshots', {'data': {'type': 'appEventScreenshots', 'attributes': {'fileName': name, 'fileSize': len(data), 'appEventAssetType': kind},
+            'relationships': {'appEventLocalization': {'data': {'type': 'appEventLocalizations', 'id': loc_id}}}}})
+    sid = j['data']['id']
+    for op in j['data']['attributes'].get('uploadOperations') or []:
+        h = {x['name']: x['value'] for x in op.get('requestHeaders') or []}
+        r = api.s.request(op.get('method', 'PUT'), op['url'], headers=h, data=data[op['offset']:op['offset'] + op['length']], timeout=120)
+        if r.status_code >= 300: raise RuntimeError('event upload failed %s %d' % (name, r.status_code))
+    api.req('PATCH', 'appEventScreenshots/%s' % sid, {'data': {'type': 'appEventScreenshots', 'id': sid, 'attributes': {'uploaded': True}}})
+    return sid
+
+def step_event(api):
+    tag = VER.replace('.', '')
+    f = os.path.join(ROOT, 'store', 'event_%s.json' % tag)
+    if not os.path.exists(f): log('EVENT file missing', os.path.basename(f)); return
+    ev = json.load(open(f, encoding='utf-8'))
+    ex = [e for e in api.all('apps/%s/appEvents?limit=50' % APP) if e['attributes'].get('referenceName') == ev['referenceName']]
+    terr = [t['id'] for t in api.all('territories?limit=200')]
+    attrs = {k: ev[k] for k in ('referenceName', 'badge', 'purpose', 'purchaseRequirement', 'priority', 'primaryLocale')}
+    attrs['territorySchedules'] = [{'territories': terr, 'publishStart': ev['publishStart'], 'eventStart': ev['eventStart'], 'eventEnd': ev['eventEnd']}]
+    if ex: log('EVENT exists', ex[0]['id'], 'state', ex[0]['attributes'].get('eventState'))
+    else: log('EVENT create', ev['referenceName'], 'territories', len(terr))
+    if DRY: return
+    if ex:
+        eid = ex[0]['id']
+        api.req('PATCH', 'appEvents/%s' % eid, {'data': {'type': 'appEvents', 'id': eid, 'attributes': {k: v for k, v in attrs.items() if k != 'referenceName'}}})
+    else:
+        eid = api.req('POST', 'appEvents', {'data': {'type': 'appEvents', 'attributes': attrs, 'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']['id']
+    locs = {l['attributes']['locale']: l for l in api.all('appEvents/%s/localizations?limit=50' % eid)}
+    for loc, t in ev['loc'].items():
+        if loc in locs:
+            lid = locs[loc]['id']; api.req('PATCH', 'appEventLocalizations/%s' % lid, {'data': {'type': 'appEventLocalizations', 'id': lid, 'attributes': t}})
+        else:
+            lid = api.req('POST', 'appEventLocalizations', {'data': {'type': 'appEventLocalizations', 'attributes': dict(t, locale=loc),
+                     'relationships': {'appEvent': {'data': {'type': 'appEvents', 'id': eid}}}}})['data']['id']
+        have = [x['attributes'].get('appEventAssetType') for x in api.all('appEventLocalizations/%s/appEventScreenshots?limit=10' % lid)]
+        for kind, fn in (('EVENT_CARD', 'card.jpg'), ('EVENT_DETAILS_PAGE', 'detail.jpg')):
+            if kind in have: continue
+            _event_shot(api, lid, os.path.join(ROOT, 'store', 'event_%s' % tag, fn), kind)
+        log('EVENT loc', loc, 'ok')
+    if SUBMIT_OK != 'event': log('EVENT ready, not submitting (SUBMIT_OK=%r)' % SUBMIT_OK); return
+    time.sleep(20)
+    try:
+        sid = api.req('POST', 'reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
+                     'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']['id']
+        api.req('POST', 'reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {
+                 'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sid}}, 'appEvent': {'data': {'type': 'appEvents', 'id': eid}}}}})
+        api.req('PATCH', 'reviewSubmissions/%s' % sid, {'data': {'type': 'reviewSubmissions', 'id': sid, 'attributes': {'submitted': True}}})
+        log('EVENT SUBMITTED', eid, 'submission', sid)
+    except Exception as e:
+        log('EVENT SUBMIT ERR', str(e)[:500])
+
 def main():
     if not os.environ.get('APP_STORE_CONNECT_PRIVATE_KEY'):
         log('no ASC key env; stop'); return
@@ -514,6 +570,7 @@ def main():
     if 'gc' in STEPS: step_gc(api)
     if 'promo_now' in STEPS: step_promo_now(api)
     if 'name' in STEPS: step_name(api)
+    if 'event' in STEPS: step_event(api)
     for k, fn in (('stats_on', step_stats_on), ('stats', step_stats)):
         if k in STEPS:
             try: fn(api)

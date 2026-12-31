@@ -20,14 +20,16 @@ var MOODS=[
   {k:'rain',n:'🌧️ 비 내리는 바다',tint:[78,96,120],ta:.12,mul:[176,188,206],fx:'rain',w:.9},
   {k:'snow',n:'❄️ 눈 내리는 바다',tint:[215,235,255],ta:.14,mul:[214,232,255],fx:'snow',w:.9},
   {k:'petal',n:'🌸 꽃잎 날리는 바다',tint:[255,196,222],ta:.1,mul:[255,222,236],fx:'petal',w:.7},
-  {k:'aurora',n:'🌌 오로라 바다',tint:[22,52,88],ta:.16,mul:[150,172,224],fx:'aurora',w:.7}];
+  {k:'aurora',n:'🌌 오로라 바다',tint:[22,52,88],ta:.16,mul:[150,172,224],fx:'aurora',w:.7},
+  {k:'nyrise',n:'🌄 새해 일출 바다',tint:[255,120,72],ta:.13,mul:[255,196,150],fx:'sun',sun:[255,118,56],w:0,ny:1}]; /* 1.1.47 새해 이벤트 기간에만 · 자주(무게 3) */
+function mw(m){if(m.ny){try{return window.nyOn&&window.nyOn()?3:0}catch(e){return 0}}return m.w}
 var RARE=['seahorse','pinkseahorse','seadragon','weedydragon','sunfish','dumbo','mandarinfish','banggai','frogfish','boxfish','lumpsucker','blobfish','moonjelly','seaangel'];
 var S={on:false,m:null,t0:0,pt:[],lt:0,cx:0,cy:0,cr:null,rs:0,far:0,force:null};
 function single(){return typeof mode!=='undefined'&&mode==='single'&&P&&!P.surv&&!P.camp}
 function live(){return single()&&state==='play'&&S.on}
 function lite(){return save.fx===false}
 function sameSp(id){var L=byId(id);return L&&L.id===id?L:null}
-function pickMood(){var last=save.mood42,tot=0,L=MOODS.filter(function(m){return m.k!==last});L.forEach(function(m){tot+=m.w});var r=Math.random()*tot;for(var i=0;i<L.length;i++){r-=L[i].w;if(r<=0)return L[i]}return L[0]}
+function pickMood(){var last=save.mood42,tot=0,L=MOODS.filter(function(m){return m.k!==last&&mw(m)>0});L.forEach(function(m){tot+=mw(m)});var r=Math.random()*tot;for(var i=0;i<L.length;i++){r-=mw(L[i]);if(r<=0)return L[i]}return L[0]}
 function pickRare(){var R=save.rare||{},ok=RARE.filter(sameSp),nw=ok.filter(function(id){return !R[id]});var pool=nw.length&&Math.random()<.7?nw:ok;return pool[Math.floor(Math.random()*pool.length)]||null}
 function setup(){if(!single()){S.on=false;return}S.on=true;S.m=S.force?MOODS.filter(function(m){return m.k===S.force})[0]||pickMood():pickMood();S.quiet=!S.force&&newbRun();if(S.quiet)S.m=MOODS[1];save.mood42=S.m.k;S.t0=performance.now();S.pt=[];S.cx=cam.x;S.cy=cam.y;S.rs=0;S.far=0;S.vis=null;S.vn=S.quiet?Infinity:performance.now()+rnd(20000,35000);S.rm=null;
   try{var LL=P.look,bb=LL&&save.best?save.best[LL.id]||0:0;S.rec=LL&&bb>=2&&bb<LL.cap*.999?{b:bb,near:false,beat:false}:null}catch(e){S.rec=null}

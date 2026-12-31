@@ -24,5 +24,6 @@
    "shortDescription": "福袋を集めて限定の福巾帽子と新春水族館をゲット",
    "longDescription": "ログインとミッションで福袋を集め、ボス「福アンコウ」を倒して限定の新春アイテムを手に入れよう。2月9日まで。"
   }
- }
+ },
+ "deepLink": "gillfighter://event/newyear"
 }

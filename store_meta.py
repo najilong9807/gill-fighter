@@ -510,6 +510,7 @@ def step_event(api):
     ex = [e for e in api.all('apps/%s/appEvents?limit=50' % APP) if e['attributes'].get('referenceName') == ev['referenceName']]
     terr = [t['id'] for t in api.all('territories?limit=200')]
     attrs = {k: ev[k] for k in ('referenceName', 'badge', 'purpose', 'purchaseRequirement', 'priority', 'primaryLocale')}
+    if ev.get('deepLink'): attrs['deepLink'] = ev['deepLink']
     attrs['territorySchedules'] = [{'territories': terr, 'publishStart': ev['publishStart'], 'eventStart': ev['eventStart'], 'eventEnd': ev['eventEnd']}]
     if ex: log('EVENT exists', ex[0]['id'], 'state', ex[0]['attributes'].get('eventState'))
     else: log('EVENT create', ev['referenceName'], 'territories', len(terr))

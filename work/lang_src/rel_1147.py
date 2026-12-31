@@ -27,11 +27,11 @@ for loc in old:
     txt='\n'.join('- '+x for x in lines);assert len(txt)<500,(loc,len(txt));o[loc]=txt
 json.dump(o,open('store/whatsnew_1147.json','w',encoding='utf-8'),ensure_ascii=False,indent=1);print('whatsnew',len(o))
 open('store/review_notes_1147.txt','w',encoding='utf-8').write("""What's new in 1.1.47 (no new accounts, permissions, SDKs, ads, tracking, data collection or in-app purchase products):
-- Limited-time New Year event "Lucky New Year Sea" (Jan 1 - Feb 9 by device date): a 7-day check-in, 3 daily missions and Lucky Pouch milestones that unlock free cosmetic items (decor, a hat, an aquarium background). All rewards are free in-game items; nothing is sold.
+- Limited-time New Year event "Lucky New Year Sea" (Jan 1 - Feb 9, 2027, by device date): a 7-day check-in, 3 daily missions and Lucky Pouch milestones that unlock free cosmetic items (decor, a hat, an aquarium background). All rewards are free in-game items; nothing is sold.
 - In Solo during the event: floating Lucky Pouches to eat (up to 12 per day), a "Lucky Anglerfish" boss in record runs, a New Year sunrise sea mood, a New Year home background and red/gold menu colors.
 - When the event ends, leftover pouches turn into in-game pearls automatically.
-- Note for review: the event turns on by the device date. Before Jan 1 (or after Feb 9) the app looks the same as 1.1.46; to see the event, set the device date to any day from Jan 1 to Feb 9.
-- How to see it: open the app between Jan 1 and Feb 9, tap the "New Year gifts" bar on the Home screen, then play Solo.
+- Note for review: the event turns on by the device date. Before Jan 1 (or after Feb 9) the app looks the same as 1.1.46; to see the event, set the device date to any day from Jan 1 to Feb 9, 2027.
+- How to see it: open the app between Jan 1 and Feb 9, 2027, tap the "New Year gifts" bar on the Home screen, then play Solo.
 """);print('review notes')
 if '--bump' in sys.argv:
     pa=json.load(open('patch_add.json',encoding='utf-8'));p='work/index.html';s=open(p,encoding='utf-8').read()

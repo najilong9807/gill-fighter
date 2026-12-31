@@ -59,7 +59,7 @@ class Api:
                 time.sleep(3 * (attempt + 1)); continue
             break
         if r.status_code not in ok:
-            msg = r.text[:600]
+            msg = r.text[:3000]
             raise RuntimeError('%s %s -> %d %s' % (method, url.split('?')[0].replace(B, ''), r.status_code, msg))
         return r.json() if r.text else {}
     def get(self, p): return self.req('GET', p)
@@ -549,7 +549,7 @@ def step_event(api):
         api.req('PATCH', 'reviewSubmissions/%s' % sid, {'data': {'type': 'reviewSubmissions', 'id': sid, 'attributes': {'submitted': True}}})
         log('EVENT SUBMITTED', eid, 'submission', sid)
     except Exception as e:
-        log('EVENT SUBMIT ERR', ' '.join(str(e).split())[:2500])
+        log('EVENT SUBMIT ERR', ' '.join(str(e).split())[:3500])
 
 def main():
     if not os.environ.get('APP_STORE_CONNECT_PRIVATE_KEY'):

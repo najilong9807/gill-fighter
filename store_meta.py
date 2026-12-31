@@ -532,16 +532,24 @@ def step_event(api):
             _event_shot(api, lid, os.path.join(ROOT, 'store', 'event_%s' % tag, fn), kind)
         log('EVENT loc', loc, 'ok')
     if SUBMIT_OK != 'event': log('EVENT ready, not submitting (SUBMIT_OK=%r)' % SUBMIT_OK); return
-    time.sleep(20)
+    t0 = time.time()
+    while time.time() - t0 < 300:
+        st = [((x['attributes'].get('assetDeliveryState') or {}).get('state')) for l in api.all('appEvents/%s/localizations?limit=50' % eid)
+              for x in api.all('appEventLocalizations/%s/appEventScreenshots?limit=10' % l['id'])]
+        if st and all(x == 'COMPLETE' for x in st): break
+        time.sleep(6)
+    log('EVENT images', st)
     try:
-        sid = api.req('POST', 'reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
+        subs = api.all('reviewSubmissions?filter[app]=%s&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=10' % APP)
+        if subs: sid = subs[0]['id']; log('EVENT reuse submission', sid)
+        else: sid = api.req('POST', 'reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
                      'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']['id']
         api.req('POST', 'reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {
                  'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': sid}}, 'appEvent': {'data': {'type': 'appEvents', 'id': eid}}}}})
         api.req('PATCH', 'reviewSubmissions/%s' % sid, {'data': {'type': 'reviewSubmissions', 'id': sid, 'attributes': {'submitted': True}}})
         log('EVENT SUBMITTED', eid, 'submission', sid)
     except Exception as e:
-        log('EVENT SUBMIT ERR', str(e)[:500])
+        log('EVENT SUBMIT ERR', ' '.join(str(e).split())[:2500])
 
 def main():
     if not os.environ.get('APP_STORE_CONNECT_PRIVATE_KEY'):

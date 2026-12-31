@@ -299,15 +299,16 @@ var nyRD=nyRender;nyRender=function(){NYC.forEach(function(m){if(m.a)m.d='@a';if
 /* --- 싱글: 떠다니는 복주머니 --- */
 var nyHT=hwbTick;hwbTick=function(){if(!HW)return;return nyHT.apply(this,arguments)}; /* 호박 유령 아귀는 candyOk만 봐서 새해 복주머니 때 따라 나옴 → 할로윈 때만 */
 /* 새해 효과음(코드로 합성, 파일 없음): pouch 방울 두 음 · gong 징 · win 징+5음계 */
-var NYS={};function nyBuf(ac,k){var sr=22050,L={pouch:.5,gong:2.4,win:1.6}[k],n=Math.round(sr*L),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),i,j;
+var NYSF={};function nyBuf(ac,k){var sr=22050,L={pouch:.5,gong:2.4,win:1.6}[k],n=Math.round(sr*L),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),i,j;
   function bell(f0,t0,dec,amp){var s0=Math.round(t0*sr);for(i=s0;i<n;i++){var tt=(i-s0)/sr,e=Math.exp(-tt/dec)*Math.min(1,tt*400);d[i]+=amp*e*(Math.sin(6.2832*f0*tt)+.35*Math.sin(6.2832*f0*2.76*tt)*Math.exp(-tt*8)+.18*Math.sin(6.2832*f0*5.4*tt)*Math.exp(-tt*20))}}
   function gong(f0,amp){var P=[[1,1],[1.008,.7],[2.01,.55],[2.93,.45],[4.12,.35],[5.45,.25],[6.8,.15]];for(i=0;i<n;i++){var tt=i/sr,e=Math.min(1,tt*60)*Math.exp(-tt/.9),bend=1-.03*Math.min(1,tt/1.2),v=0;for(j=0;j<P.length;j++)v+=P[j][1]*Math.sin(6.2832*f0*P[j][0]*bend*tt+j)*Math.exp(-tt*j*.35);d[i]+=amp*e*v*(1+.15*Math.sin(6.2832*4.5*tt))}}
   if(k==='pouch'){bell(1318.5,0,.12,.5);bell(1760,.075,.16,.5)}
   else if(k==='gong'){gong(165,.38)}
   else{gong(220,.2);var N=[1046.5,1174.7,1318.5,1568,1760];for(j=0;j<N.length;j++)bell(N[j],.12+j*.07,.18,.32)}
   var m=0;for(i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));if(m>0)for(i=0;i<n;i++)d[i]*=.9/m;var fo=Math.round(sr*.03);for(i=0;i<fo;i++)d[n-1-i]*=i/fo;return b}
-function nySnd(k){try{var M=MUS,ac=M&&M.ac;if(!ac||ac.state!=='running'||save.sfx===false||document.hidden)return;var now=ac.currentTime;if(now-(NYS['t'+k]||0)<.08)return;NYS['t'+k]=now;
-  if(!NYS[k])NYS[k]=nyBuf(ac,k);var s=ac.createBufferSource(),g=ac.createGain();s.buffer=NYS[k];g.gain.value={pouch:.3,gong:.42,win:.38}[k];s.connect(g);g.connect(M.sfxG||ac.destination);s.start(now+.003);s.onended=function(){try{s.disconnect();g.disconnect()}catch(e){}}}catch(e){}}
+function nyWarm(){try{var ac=MUS&&MUS.ac;if(!ac||!nyVis())return;if(NYSF.ac!==ac)NYSF={ac:ac};['pouch','gong','win'].forEach(function(k){if(!NYSF[k])NYSF[k]=nyBuf(ac,k)})}catch(e){}} /* 보스 순간 멈칫 방지: 판 시작 뒤 미리 만들어 둠 */
+function nySnd(k){try{var M=MUS,ac=M&&M.ac;if(!ac||ac.state!=='running'||save.sfx===false||document.hidden)return;var now=ac.currentTime;if((NYSF['t'+k]||0)>now){NYSF={}}if(now-(NYSF['t'+k]||0)<.08)return;NYSF['t'+k]=now;
+  if(!NYSF[k]||NYSF.ac!==ac){if(NYSF.ac!==ac){var tk=NYSF['t'+k];NYSF={ac:ac};NYSF['t'+k]=tk}NYSF[k]=nyBuf(ac,k)}var s=ac.createBufferSource(),g=ac.createGain();s.buffer=NYSF[k];g.gain.value={pouch:.3,gong:.42,win:.38}[k]*(M.sfxG?1:.8);s.connect(g);g.connect(M.sfxG||ac.destination);s.start(now+.003);s.onended=function(){try{s.disconnect();g.disconnect()}catch(e){}}}catch(e){}}
 var nyCO=candyOk;candyOk=function(){return nyCO.apply(this,arguments)||(nyPV()&&nyPlayLeft()>0)};
 var nyCE=candyEat;candyEat=function(p){if(HW||!nyPV())return nyCE.apply(this,arguments);
   P.candyN=(P.candyN|0)+1;P.bonus=(P.bonus||0)+CANDY_B;var n=Math.round(CANDY_B*PEARL_K),k=nyPlayAdd(1);
@@ -327,7 +328,7 @@ var nyDC=drawCandy;drawCandy=function(p,pr,py){if(HW||!nyVis()||mode!=='single')
 
 /* --- 싱글 보스: 복 아귀(루돌프 아귀와 같은 리듬) --- */
 var NYB={f:null,done:false,next:50,n:0,t0:0};
-var nyBS=startRun;startRun=function(){NYB={f:null,done:false,next:(save.runs|0)<=3?rnd(150,180):rnd(45,60),n:0,t0:0}; /* f3Init처럼 처음 몇 판은 늦게 */try{P.nybHit=0}catch(e){}return nyBS.apply(this,arguments)};
+var nyBS=startRun;startRun=function(){NYB={f:null,done:false,next:(save.runs|0)<=3?rnd(150,180):rnd(45,60),n:0,t0:0}; /* f3Init처럼 처음 몇 판은 늦게 */try{P.nybHit=0}catch(e){}setTimeout(nyWarm,1500);return nyBS.apply(this,arguments)};
 function nybSpawn(){var R=viewR(),a=Math.random()*Math.PI*2,x=cam.x+Math.cos(a)*R*1.25,y=clamp(cam.y+Math.sin(a)*R*.8,H*.02,H*.98),L=byId('angler');if(!L||L.id!=='angler')return;
   var f={x:x,y:y,vx:0,vy:0,s:Math.max(P.s*2.0,P.s+18),r0:2.0,ang:x>P.x?Math.PI:0,wa:0,wt:1,look:L,chase:.76,stun:0,phase:Math.random()*6,nyb:1,q:{head:'ny_bokgeon'}};
   fish.push(f);NYB.f=f;NYB.n++;NYB.t0=P.time;crumb('nyb:spawn');banner(T('복 아귀가 나타났어요!'),T('입을 피해 몸통을 물어뜯어 작게 만든 뒤 꿀꺽!'));try{buzz([30,40,30]);nySnd('gong')}catch(e){}}

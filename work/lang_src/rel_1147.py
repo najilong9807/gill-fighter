@@ -1,4 +1,4 @@
-# 1.1.47 소식 · 번역: 게임 안 소식 NEWS['1.1.47'] 2줄(32개 언어 → tr_1138 → tr_crown.py) · 스토어 새 소식 store/whatsnew_1147.json(이모지 없이, ⚡ 든 조각은 뺌) · 심사 메모 store/review_notes_1146.txt
+# 1.1.47 소식 · 번역: 게임 안 소식 NEWS['1.1.47'] 2줄(32개 언어 → tr_1138 → tr_crown.py) · 스토어 새 소식 store/whatsnew_1147.json(이모지 없이, ⚡ 든 조각은 뺌) · 심사 메모 store/review_notes_1147.txt
 # 저장소 맨 위에서 python3 work/lang_src/rel_1147.py [--bump] → python3 work/lang_src/tr_crown.py → python3 work/parts/parts_inject.py → python3 work/tools/addsync2.py
 import json,re,glob,os,sys
 exec(open(os.path.join(os.path.dirname(__file__),'news_1147.py'),encoding='utf-8').read())  # K · T
@@ -30,6 +30,7 @@ open('store/review_notes_1147.txt','w',encoding='utf-8').write("""What's new in 
 - Limited-time New Year event "Lucky New Year Sea" (Jan 1 - Feb 9 by device date): a 7-day check-in, 3 daily missions and Lucky Pouch milestones that unlock free cosmetic items (decor, a hat, an aquarium background). All rewards are free in-game items; nothing is sold.
 - In Solo during the event: floating Lucky Pouches to eat (up to 12 per day), a "Lucky Anglerfish" boss in record runs, a New Year sunrise sea mood, a New Year home background and red/gold menu colors.
 - When the event ends, leftover pouches turn into in-game pearls automatically.
+- Note for review: the event turns on by the device date. Before Jan 1 (or after Feb 9) the app looks the same as 1.1.46; to see the event, set the device date to any day from Jan 1 to Feb 9.
 - How to see it: open the app between Jan 1 and Feb 9, tap the "New Year gifts" bar on the Home screen, then play Solo.
 """);print('review notes')
 if '--bump' in sys.argv:

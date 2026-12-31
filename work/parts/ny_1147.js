@@ -298,10 +298,20 @@ var nyRD=nyRender;nyRender=function(){NYC.forEach(function(m){if(m.a)m.d='@a';if
 
 /* --- 싱글: 떠다니는 복주머니 --- */
 var nyHT=hwbTick;hwbTick=function(){if(!HW)return;return nyHT.apply(this,arguments)}; /* 호박 유령 아귀는 candyOk만 봐서 새해 복주머니 때 따라 나옴 → 할로윈 때만 */
+/* 새해 효과음(코드로 합성, 파일 없음): pouch 방울 두 음 · gong 징 · win 징+5음계 */
+var NYS={};function nyBuf(ac,k){var sr=22050,L={pouch:.5,gong:2.4,win:1.6}[k],n=Math.round(sr*L),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),i,j;
+  function bell(f0,t0,dec,amp){var s0=Math.round(t0*sr);for(i=s0;i<n;i++){var tt=(i-s0)/sr,e=Math.exp(-tt/dec)*Math.min(1,tt*400);d[i]+=amp*e*(Math.sin(6.2832*f0*tt)+.35*Math.sin(6.2832*f0*2.76*tt)*Math.exp(-tt*8)+.18*Math.sin(6.2832*f0*5.4*tt)*Math.exp(-tt*20))}}
+  function gong(f0,amp){var P=[[1,1],[1.008,.7],[2.01,.55],[2.93,.45],[4.12,.35],[5.45,.25],[6.8,.15]];for(i=0;i<n;i++){var tt=i/sr,e=Math.min(1,tt*60)*Math.exp(-tt/.9),bend=1-.03*Math.min(1,tt/1.2),v=0;for(j=0;j<P.length;j++)v+=P[j][1]*Math.sin(6.2832*f0*P[j][0]*bend*tt+j)*Math.exp(-tt*j*.35);d[i]+=amp*e*v*(1+.15*Math.sin(6.2832*4.5*tt))}}
+  if(k==='pouch'){bell(1318.5,0,.12,.5);bell(1760,.075,.16,.5)}
+  else if(k==='gong'){gong(165,.38)}
+  else{gong(220,.2);var N=[1046.5,1174.7,1318.5,1568,1760];for(j=0;j<N.length;j++)bell(N[j],.12+j*.07,.18,.32)}
+  var m=0;for(i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));if(m>0)for(i=0;i<n;i++)d[i]*=.9/m;var fo=Math.round(sr*.03);for(i=0;i<fo;i++)d[n-1-i]*=i/fo;return b}
+function nySnd(k){try{var M=MUS,ac=M&&M.ac;if(!ac||ac.state!=='running'||save.sfx===false||document.hidden)return;var now=ac.currentTime;if(now-(NYS['t'+k]||0)<.08)return;NYS['t'+k]=now;
+  if(!NYS[k])NYS[k]=nyBuf(ac,k);var s=ac.createBufferSource(),g=ac.createGain();s.buffer=NYS[k];g.gain.value={pouch:.3,gong:.42,win:.38}[k];s.connect(g);g.connect(M.sfxG||ac.destination);s.start(now+.003);s.onended=function(){try{s.disconnect();g.disconnect()}catch(e){}}}catch(e){}}
 var nyCO=candyOk;candyOk=function(){return nyCO.apply(this,arguments)||(nyPV()&&nyPlayLeft()>0)};
 var nyCE=candyEat;candyEat=function(p){if(HW||!nyPV())return nyCE.apply(this,arguments);
   P.candyN=(P.candyN|0)+1;P.bonus=(P.bonus||0)+CANDY_B;var n=Math.round(CANDY_B*PEARL_K),k=nyPlayAdd(1);
-  texts.push({x:p.x,y:p.y-P.s*1.2,txt:T('복주머니!')+' '+T('진주 ')+'+'+n+' ('+P.candyN+'/'+CANDY_MAX+')',life:1.3});buzz(25);try{svSnd('gem')}catch(e){}
+  texts.push({x:p.x,y:p.y-P.s*1.2,txt:T('복주머니!')+' '+T('진주 ')+'+'+n+' ('+P.candyN+'/'+CANDY_MAX+')',life:1.3});buzz(25);nySnd('pouch');
   for(var j=0;j<12;j++)if(fxs.length<400)fxs.push({x:p.x,y:p.y,vx:rnd(-90,90),vy:rnd(-110,30),life:rnd(.4,.7),r:Math.max(3,P.s*.08),col:j%3===0?'#FFCE3A':j%3===1?'#E8333F':'#FFF1C2'});
   if(!save.nyPTip){save.nyPTip=1;persist();banner(T('복주머니를 먹었어요!'),T('판이 끝나면 진주를 더 받고 복주머니가 모여요'))}crumb('nyp:'+P.candyN+':'+k)};
 function nyPouch(c,r,lw){c.lineJoin='round';c.strokeStyle='#5A0F14';c.lineWidth=lw;
@@ -320,7 +330,7 @@ var NYB={f:null,done:false,next:50,n:0,t0:0};
 var nyBS=startRun;startRun=function(){NYB={f:null,done:false,next:(save.runs|0)<=3?rnd(150,180):rnd(45,60),n:0,t0:0}; /* f3Init처럼 처음 몇 판은 늦게 */try{P.nybHit=0}catch(e){}return nyBS.apply(this,arguments)};
 function nybSpawn(){var R=viewR(),a=Math.random()*Math.PI*2,x=cam.x+Math.cos(a)*R*1.25,y=clamp(cam.y+Math.sin(a)*R*.8,H*.02,H*.98),L=byId('angler');if(!L||L.id!=='angler')return;
   var f={x:x,y:y,vx:0,vy:0,s:Math.max(P.s*2.0,P.s+18),r0:2.0,ang:x>P.x?Math.PI:0,wa:0,wt:1,look:L,chase:.76,stun:0,phase:Math.random()*6,nyb:1,q:{head:'ny_bokgeon'}};
-  fish.push(f);NYB.f=f;NYB.n++;NYB.t0=P.time;crumb('nyb:spawn');banner(T('복 아귀가 나타났어요!'),T('입을 피해 몸통을 물어뜯어 작게 만든 뒤 꿀꺽!'));try{buzz([30,40,30]);MUS.sfx('big',1)}catch(e){}}
+  fish.push(f);NYB.f=f;NYB.n++;NYB.t0=P.time;crumb('nyb:spawn');banner(T('복 아귀가 나타났어요!'),T('입을 피해 몸통을 물어뜯어 작게 만든 뒤 꿀꺽!'));try{buzz([30,40,30]);nySnd('gong')}catch(e){}}
 function nybTick(){if(!nyPVB()||P.time==null||(save.runs||0)<2)return;var f=NYB.f;
   if(f&&fish.indexOf(f)<0){NYB.f=null;f=null;if(!NYB.done)NYB.next=P.time+30}
   if(f&&f.nb&&P.time-NYB.t0>150){var k2=fish.indexOf(f);if(k2>=0)fish.splice(k2,1);NYB.f=null;NYB.next=P.time+45;return}
@@ -333,7 +343,7 @@ var nyUP=update;update=function(dt){var r=nyUP.apply(this,arguments);try{if(stat
 var nyBC=consume;consume=function(f,i){if(f&&f.nyb&&!NYB.done){NYB.done=true;NYB.f=null;try{P.bonus=(P.bonus||0)+250;save.nyBossN=(save.nyBossN|0)+1;var k=nyPlayAdd(3);
     setTimeout(function(){for(var j0=texts.length-1;j0>=0;j0--)if(texts[j0].big)texts.splice(j0,1);texts.push({x:P.x,y:P.y-P.s*2.4-40/zoom,txt:T('복 아귀 꺼-억!'),life:1.8,big:1})},0);
     for(var j=0;j<24;j++)if(fxs.length<400)fxs.push({x:f.x,y:f.y,vx:rnd(-160,160),vy:rnd(-180,60),life:rnd(.5,.9),r:Math.max(3,f.s*.08),col:j%3===0?'#FFCE3A':j%3===1?'#E8333F':'#525AA6'});
-    shake=reduce?0:Math.max(shake,.25);buzz([30,40,60]);crumb('nyb:down');setTimeout(function(){banner(T('복 아귀를 물리쳤어요!'),(k>0?T('복주머니 ')+'+'+k+' · ':'')+T('판이 끝나면 진주를 더 받아요'))},700)}catch(e){}}
+    shake=reduce?0:Math.max(shake,.25);buzz([30,40,60]);nySnd('win');crumb('nyb:down');setTimeout(function(){banner(T('복 아귀를 물리쳤어요!'),(k>0?T('복주머니 ')+'+'+k+' · ':'')+T('판이 끝나면 진주를 더 받아요'))},700)}catch(e){}}
   return nyBC.apply(this,arguments)};
 var nyNB=nibble;nibble=function(f,pm){var r=nyNB.apply(this,arguments);try{if(f&&f.nyb){f.stun=Math.max(f.stun||0,.7);f.rage=0}}catch(e){}return r};
 var nyBE=endRun;endRun=function(win,quit,by){try{if(by&&by.nyb&&!win&&!quit&&!(P.nybHit>0)&&state==='play'){P.nybHit=1;P.fx.ghost=2.2;P.s=Math.max(P.startS||P.s*.6,P.s*.6);rescaleWorld();setCap();by.stun=1.5;by.rage=0;
@@ -383,4 +393,4 @@ var nyTS=showTab;showTab=function(p){var r=nyTS.apply(this,arguments);nyTheme();
  document.head.appendChild(st)})();
 try{if(typeof BUILD==='undefined'||BUILD!=='release')window.__ny2={vis:nyVis,left:nyPlayLeft,boss:function(){nybSpawn();return !!NYB.f},home:function(){return !!nySpr('bg_nyhome')}}}catch(e){}
 }catch(e){try{crumb('nyErr:'+(e&&e.message||e))}catch(x){}}})();
-/* news_1147 */try{(function(){var K=["🧧 새해 복 바다 이벤트: 2월 9일까지 출석 · 미션으로 복주머니를 모아 새해 한정 소품 3가지를 받아요"];NEWS['1.1.47']=K.map(function(k){return T(k)}).concat(NEWS['1.1.47']||[])})()}catch(e){}
+/* news_1147 */try{(function(){var K=["🧧 새해 복 바다 이벤트: 2월 9일까지 출석 · 미션으로 복주머니를 모아 한정 소품, 복건 모자, 새해 수족관 배경을 받아요", "🌄 싱글에 떠다니는 복주머니와 보스 「복 아귀」, 새해 일출 바다, 새해 홈 화면이 찾아왔어요"];NEWS['1.1.47']=K.map(function(k){return T(k)}).concat(NEWS['1.1.47']||[])})()}catch(e){}

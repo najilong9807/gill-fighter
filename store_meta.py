@@ -514,6 +514,8 @@ def step_event(api):
     attrs['territorySchedules'] = [{'territories': terr, 'publishStart': ev['publishStart'], 'eventStart': ev['eventStart'], 'eventEnd': ev['eventEnd']}]
     if ex: log('EVENT exists', ex[0]['id'], 'state', ex[0]['attributes'].get('eventState'))
     else: log('EVENT create', ev['referenceName'], 'territories', len(terr))
+    if ex and (ex[0]['attributes'].get('eventState') or '') not in ('DRAFT', 'REJECTED'):
+        log('EVENT not editable (already submitted/live) -> skip'); return
     if DRY: return
     if ex:
         eid = ex[0]['id']
@@ -527,7 +529,11 @@ def step_event(api):
         else:
             lid = api.req('POST', 'appEventLocalizations', {'data': {'type': 'appEventLocalizations', 'attributes': dict(t, locale=loc),
                      'relationships': {'appEvent': {'data': {'type': 'appEvents', 'id': eid}}}}})['data']['id']
-        have = [x['attributes'].get('appEventAssetType') for x in api.all('appEventLocalizations/%s/appEventScreenshots?limit=10' % lid)]
+        have = []
+        for x in api.all('appEventLocalizations/%s/appEventScreenshots?limit=10' % lid):
+            if ((x['attributes'].get('assetDeliveryState') or {}).get('state')) in ('FAILED', 'AWAITING_UPLOAD', None):
+                api.req('DELETE', 'appEventScreenshots/%s' % x['id']); continue  # 지난번에 깨진 업로드는 지우고 다시 올림
+            have.append(x['attributes'].get('appEventAssetType'))
         for kind, fn in (('EVENT_CARD', 'card.jpg'), ('EVENT_DETAILS_PAGE', 'detail.jpg')):
             if kind in have: continue
             _event_shot(api, lid, os.path.join(ROOT, 'store', 'event_%s' % tag, fn), kind)
@@ -542,7 +548,11 @@ def step_event(api):
     log('EVENT images', st)
     try:
         subs = api.all('reviewSubmissions?filter[app]=%s&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=10' % APP)
-        if subs: sid = subs[0]['id']; log('EVENT reuse submission', sid)
+        if subs:
+            sid = subs[0]['id']
+            other = [i for i in api.all('reviewSubmissions/%s/items?limit=20' % sid) if not ((i.get('relationships') or {}).get('appEvent') or {}).get('data')]
+            if other: log('EVENT SUBMIT stop: ready submission %s already holds other items (app version?) -> not submitting' % sid); return
+            log('EVENT reuse submission', sid)
         else: sid = api.req('POST', 'reviewSubmissions', {'data': {'type': 'reviewSubmissions', 'attributes': {'platform': 'IOS'},
                      'relationships': {'app': {'data': {'type': 'apps', 'id': APP}}}}})['data']['id']
         api.req('POST', 'reviewSubmissionItems', {'data': {'type': 'reviewSubmissionItems', 'relationships': {

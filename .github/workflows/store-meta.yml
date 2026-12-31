@@ -9,7 +9,7 @@ on:
         default: '1'
         required: true
       steps:
-        description: '단계 (version,whatsnew,shots,gc / 스토어 글: ,listing / 빌드 붙이기 · 심사 메모 · 제출: ,build,notes,submit / 미리보기 영상: ,previews / 판매 중 홍보 문구만: promo_now / 앱 이름: ,name / 노출·다운로드 읽기: stats · 처음 한 번 켜기(DRY=0): stats_on)'
+        description: '단계 (version,whatsnew,shots,gc / 스토어 글: ,listing / 빌드 붙이기 · 심사 메모 · 제출: ,build,notes,submit / 미리보기 영상: ,previews / 판매 중 홍보 문구만: promo_now / 앱 이름: ,name / 노출·다운로드 읽기: stats · 처음 한 번 켜기(DRY=0): stats_on / 인앱 이벤트: event, 제출은 submit_ok=event)'
         default: 'version,whatsnew,shots,gc'
         required: true
       submit_ok:

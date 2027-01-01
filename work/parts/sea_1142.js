@@ -21,7 +21,7 @@ var MOODS=[
   {k:'snow',n:'❄️ 눈 내리는 바다',tint:[215,235,255],ta:.14,mul:[214,232,255],fx:'snow',w:.9},
   {k:'petal',n:'🌸 꽃잎 날리는 바다',tint:[255,196,222],ta:.1,mul:[255,222,236],fx:'petal',w:.7},
   {k:'aurora',n:'🌌 오로라 바다',tint:[22,52,88],ta:.16,mul:[150,172,224],fx:'aurora',w:.7},
-  {k:'nyrise',n:'🌄 새해 일출 바다',tint:[255,120,72],ta:.13,mul:[255,196,150],fx:'sun',sun:[255,118,56],w:0,ny:1}]; /* 1.1.47 새해 이벤트 기간에만 · 자주(무게 3) */
+  {k:'nyrise',n:'🏮 새해 등불 바다',tint:[0,0,0],ta:0,mul:null,fx:'ny',w:0,ny:1}]; /* 1.1.47 새해 이벤트 기간에만 · 자주(무게 3). 1.1.48(1/1 늑구 '일출 때 누리끼리 · 원래가 나아 · 배경에 다른 애셋만 신년 테마로'): 색은 안 입힘 — 뒤에 떠오르는 홍등, 앞에 매화 꽃잎 · 금빛 반짝이만 */
 function mw(m){if(m.ny){try{return window.nyOn&&window.nyOn()?3:0}catch(e){return 0}}return m.w}
 var RARE=['seahorse','pinkseahorse','seadragon','weedydragon','sunfish','dumbo','mandarinfish','banggai','frogfish','boxfish','lumpsucker','blobfish','moonjelly','seaangel'];
 var S={on:false,m:null,t0:0,pt:[],lt:0,cx:0,cy:0,cr:null,rs:0,far:0,force:null};
@@ -61,7 +61,24 @@ function rareDraw(now){var c=S.cr;if(!c)return;
   ctx.save();ctx.translate(ax,ay);ctx.globalAlpha=.75+.25*Math.sin(now*.006);ctx.fillStyle='rgba(20,40,70,.45)';ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.fill();ctx.rotate(an);ctx.fillStyle='#FFD54A';ctx.strokeStyle='#7A4E00';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-5,-8);ctx.lineTo(-1,0);ctx.lineTo(-5,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
   ctx.save();ctx.font='700 11px Jua,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#FFF3B0';ctx.fillText('?',ax-ux*1,ay-uy*1-0);ctx.restore()}
 /* ---- 분위기: 뒤 ---- */
-function moodBack(now){var m=S.m;if(!m)return;var sf=surf(),a=m.ta*(.35+.65*sf),c=m.tint;ctx.save();ctx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+a.toFixed(3)+')';ctx.fillRect(0,0,cw,ch);
+/* ---- 1.1.48 새해: 뒤에 천천히 떠오르는 홍등(먹는 복주머니와 헷갈리지 않게 둥근 등 · 반투명 · 물고기 아래) ---- */
+var LN=[],LNt=0;
+function lnMk(y){return {x:Math.random(),y:y,s:.65+Math.random()*.6,ph:Math.random()*6.28,v:.018+Math.random()*.014}}
+function lnDraw(now,sf){var n=reduce?3:6,dt=LNt?Math.min(.05,(now-LNt)/1000):0;LNt=now;while(LN.length<n)LN.push(lnMk(Math.random()*1.1));if(LN.length>n)LN.length=n;
+  var R0=Math.min(cw,ch)*.045,al=.42+.18*sf;
+  for(var i=0;i<LN.length;i++){var L=LN[i];L.y-=L.v*dt;L.ph+=dt;if(L.y<-.15){LN[i]=lnMk(1.12);continue}
+    var r=R0*L.s,x=((((L.x*cw+Math.sin(L.ph*.7)*r*.8-parX*.12*L.s)%(cw+4*r))+(cw+4*r))%(cw+4*r))-2*r,y=L.y*ch,rot=Math.sin(L.ph*.9)*.08;
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+    ctx.globalCompositeOperation='lighter';var g=ctx.createRadialGradient(0,0,r*.2,0,0,r*2.6);g.addColorStop(0,'rgba(255,150,90,'+(.34*al).toFixed(3)+')');g.addColorStop(1,'rgba(255,120,80,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*2.6,0,7);ctx.fill();
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=al;
+    ctx.strokeStyle='#FFC93C';ctx.lineWidth=Math.max(1,r*.08);ctx.beginPath();ctx.moveTo(0,-r*1.05);ctx.lineTo(0,-r*1.7);ctx.stroke();
+    var bg=ctx.createLinearGradient(-r,0,r,0);bg.addColorStop(0,'#A8122A');bg.addColorStop(.45,'#F0404C');bg.addColorStop(1,'#A8122A');ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,0,r,r*.92,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(120,10,24,.55)';ctx.lineWidth=Math.max(1,r*.06);ctx.beginPath();ctx.ellipse(0,0,r*.5,r*.9,0,0,7);ctx.moveTo(0,-r*.92);ctx.lineTo(0,r*.92);ctx.stroke();
+    ctx.fillStyle='#FFC93C';ctx.fillRect(-r*.5,-r*1.06,r,r*.2);ctx.fillRect(-r*.5,r*.86,r,r*.2);
+    ctx.strokeStyle='#FFC93C';ctx.lineWidth=Math.max(1,r*.07);ctx.beginPath();for(var j=-1;j<=1;j++){ctx.moveTo(j*r*.2,r*1.06);ctx.lineTo(j*r*.24,r*1.6+Math.sin(L.ph*2+j)*r*.06)}ctx.stroke();
+    ctx.restore()}}
+function moodBack(now){var m=S.m;if(!m)return;var sf=surf(),a=m.ta*(.35+.65*sf),c=m.tint;ctx.save();if(a>0){ctx.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+a.toFixed(3)+')';ctx.fillRect(0,0,cw,ch)}
+  if(m.fx==='ny'&&!lite())lnDraw(now,sf);
   if(!lite()&&sf>.02){
     if(m.fx==='sun'){var s=m.sun,g=ctx.createRadialGradient(cw*.82,-ch*.05,10,cw*.82,-ch*.05,ch*.75);g.addColorStop(0,'rgba('+s+','+(.38*sf).toFixed(3)+')');g.addColorStop(1,'rgba('+s+',0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch)}
     else if(m.fx==='moon'){ctx.globalCompositeOperation='lighter';for(var i=0;i<3;i++){var bx=cw*(.2+.3*i)+Math.sin(now*.0003+i)*20-((parX*.03)%cw),rg=ctx.createLinearGradient(0,0,0,ch*.8);rg.addColorStop(0,'rgba(170,200,255,'+(.12*sf).toFixed(3)+')');rg.addColorStop(1,'rgba(170,200,255,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.moveTo(bx,0);ctx.lineTo(bx+cw*.06,0);ctx.lineTo(bx+cw*.2,ch*.8);ctx.lineTo(bx+cw*.08,ch*.8);ctx.closePath();ctx.fill()}}
@@ -70,18 +87,20 @@ function moodBack(now){var m=S.m;if(!m)return;var sf=surf(),a=m.ta*(.35+.65*sf),
 /* ---- 분위기: 색 입히기(물고기까지 한 색감으로, 곱하기) — 얕을수록 진하고 깊어지면 약하게 ---- */
 function moodGrade(){var m=S.m;if(!m||!m.mul)return;var sf=surf(),a=.45+.55*sf,c=m.mul;ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=a;ctx.fillStyle='rgb('+c[0]+','+c[1]+','+c[2]+')';ctx.fillRect(0,0,cw,ch);ctx.restore()}
 /* ---- 분위기: 앞(입자) ---- */
-var NP={rain:70,snow:50,petal:40,moon:40,aurora:30,sun:0};
+var NP={rain:70,snow:50,petal:40,moon:40,aurora:30,sun:0,ny:18};
 function mkP(k,top){var p={x:Math.random()*cw,y:top?-10:Math.random()*ch,ph:Math.random()*6.28,r:Math.random()};
-  if(k==='rain'){p.v=ch*(.9+p.r*.6);p.l=14+p.r*18}else if(k==='snow'){p.v=18+p.r*26;p.l=1.2+p.r*2.2}else if(k==='petal'){p.v=16+p.r*18;p.l=4.5+p.r*4}else{p.v=-(4+p.r*8);p.l=1+p.r*1.6;if(top)p.y=ch+10}return p}
+  if(k==='rain'){p.v=ch*(.9+p.r*.6);p.l=14+p.r*18}else if(k==='snow'){p.v=18+p.r*26;p.l=1.2+p.r*2.2}else if(k==='petal'){p.v=16+p.r*18;p.l=4.5+p.r*4}else if(k==='ny'){p.v=12+p.r*16;p.l=p.r<.32?3+p.r*4:4.2+p.r*2.4}else{p.v=-(4+p.r*8);p.l=1+p.r*1.6;if(top)p.y=ch+10}return p}
 function moodFront(now,dt){var m=S.m;if(!m||lite())return;var k=m.fx,n=NP[k]||0;if(!n)return;if(reduce)n=Math.round(n*.35);var sf=surf(),deepA=k==='rain'?sf:k==='moon'||k==='aurora'?1-sf*.4:.35+.65*sf;if(deepA<.03)return;
   var dx=(cam.x-S.cx)*zoom*.5,dy=(cam.y-S.cy)*zoom*.5;S.cx=cam.x;S.cy=cam.y;if(Math.abs(dx)>200||Math.abs(dy)>200)dx=dy=0;
   while(S.pt.length<n)S.pt.push(mkP(k,false));if(S.pt.length>n)S.pt.length=n;
   ctx.save();if(k==='moon'||k==='aurora')ctx.globalCompositeOperation='lighter';
-  for(var i=0;i<S.pt.length;i++){var p=S.pt[i];p.x-=dx;p.y-=dy;p.ph+=dt;p.y+=p.v*dt;if(k==='snow'||k==='petal')p.x+=Math.sin(p.ph*1.3)*12*dt+(k==='petal'?8*dt:0);
+  for(var i=0;i<S.pt.length;i++){var p=S.pt[i];p.x-=dx;p.y-=dy;p.ph+=dt;p.y+=p.v*dt;if(k==='snow'||k==='petal'||k==='ny')p.x+=Math.sin(p.ph*1.3)*12*dt+(k==='petal'?8*dt:0);
     if(p.y>ch+20||p.y<-30||p.x<-30||p.x>cw+30){S.pt[i]=mkP(k,true);if(p.x<-30)S.pt[i].x=cw+20;else if(p.x>cw+30)S.pt[i].x=-20;continue}
     if(k==='rain'){ctx.globalAlpha=.5*deepA;ctx.strokeStyle='#F2F8FF';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.l*.18,p.y-p.l);ctx.stroke()}
     else if(k==='snow'){ctx.globalAlpha=.75*deepA;ctx.fillStyle='#FFFFFF';ctx.beginPath();ctx.arc(p.x,p.y,p.l,0,7);ctx.fill()}
     else if(k==='petal'){ctx.globalAlpha=.8*deepA;ctx.fillStyle=p.r>.5?'#FFC4DC':'#FFE1EC';ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ph*1.7);ctx.scale(1,.55+.45*Math.sin(p.ph*2.3));ctx.beginPath();ctx.ellipse(0,0,p.l,p.l*.6,0,0,7);ctx.fill();ctx.restore()}
+    else if(k==='ny'){if(p.r<.32){var tw=.5+.5*Math.sin(p.ph*3.1+p.r*20),q=p.l*(1+tw*.6);ctx.globalAlpha=(.35+.55*tw)*deepA;ctx.fillStyle='#FFE08A';ctx.beginPath();ctx.moveTo(p.x,p.y-q);ctx.lineTo(p.x+q*.28,p.y);ctx.lineTo(p.x,p.y+q);ctx.lineTo(p.x-q*.28,p.y);ctx.closePath();ctx.moveTo(p.x-q,p.y);ctx.lineTo(p.x,p.y+q*.28);ctx.lineTo(p.x+q,p.y);ctx.lineTo(p.x,p.y-q*.28);ctx.closePath();ctx.fill()}
+      else{ctx.globalAlpha=.62*deepA;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ph*.9);ctx.fillStyle=p.r>.66?'#FFFFFF':'#FFB3C4';for(var f=0;f<5;f++){var fa=f*1.2566;ctx.beginPath();ctx.arc(Math.cos(fa)*p.l*.62,Math.sin(fa)*p.l*.62,p.l*.5,0,7);ctx.fill()}ctx.fillStyle='#FFD34A';ctx.beginPath();ctx.arc(0,0,p.l*.32,0,7);ctx.fill();ctx.restore()}}
     else{ctx.globalAlpha=(.35+.4*Math.sin(p.ph*2.1+p.r*6))*deepA;ctx.fillStyle=k==='aurora'?'#9CFFD8':'#8FE8FF';ctx.beginPath();ctx.arc(p.x,p.y,p.l*1.6,0,7);ctx.fill()}}
   ctx.restore();
   /* 비: 수면에 빗방울 동그라미 */

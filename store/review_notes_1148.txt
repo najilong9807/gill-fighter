@@ -1,0 +1,4 @@
+What's new in 1.1.48 (no new accounts, permissions, SDKs, ads, tracking, data collection or in-app purchase products):
+- Visual update to the New Year event mood in Solo: the orange "sunrise" color filter is removed so the sea keeps its normal colors; instead, softly glowing red lanterns rise in the background and plum blossom petals and small gold sparkles drift in front. The mood is now called "New Year Lantern Sea".
+- Everything else is the same as 1.1.47 (limited-time New Year event "Lucky New Year Sea", Jan 1 - Feb 9, 2027, by device date; all rewards are free in-game items, nothing is sold).
+- How to see it: open the app between Jan 1 and Feb 9, 2027 and play Solo. Outside those dates the app looks the same as 1.1.46.
